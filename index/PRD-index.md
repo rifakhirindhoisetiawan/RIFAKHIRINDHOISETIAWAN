@@ -72,6 +72,14 @@ isi berupa tabel bertema admin SO.
 
 Font global body: Inter. Font JetBrains Mono sudah dimuat via Google Fonts.
 
+### Modul lain mengikuti font index
+
+Modul **note, stok-opname (SO), musnah, daily-task, time-kamera** juga sudah
+disamakan ke Inter (semua `var(--mori-mono)` → Inter, plus aturan global
+`input,textarea,select,button{font-family:inherit}` supaya placeholder seperti
+"Cari menu" ikut Inter). Time-kamera: font *stamp foto* sengaja tetap mono
+(dicantumkan permanen di foto, bukan teks UI).
+
 ### Folder Logo / Ikon Aplikasi
 
 Semua file logo & ikon aplikasi **dikumpulkan di `assets/images/logo/`** supaya
