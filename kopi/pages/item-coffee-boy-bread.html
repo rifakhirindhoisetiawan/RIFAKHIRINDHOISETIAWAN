@@ -22,14 +22,14 @@
         --mori-text-2: #6e6a64;
         --mori-line: rgba(26, 25, 23, 0.14);
         --mori-accent: #1a1917;
-        --mori-mono: "JetBrains Mono", ui-monospace, monospace;
+        --mori-mono: Inter, Segoe UI, system-ui, -apple-system, sans-serif;
       }
       html, body { min-height: 100%; background: var(--mori-bg); }
       /* Scrollbar disembunyikan, scrolling tetap normal (HP) */
       html { scrollbar-width: none; -ms-overflow-style: none; }
       html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; height: 0; }
       body {
-        font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+        font-family: Inter, Segoe UI, system-ui, -apple-system, sans-serif;
         color: var(--mori-text);
         -webkit-font-smoothing: antialiased;
         -webkit-text-size-adjust: 100%;
@@ -83,7 +83,7 @@
       #badgeWrap:empty { display: none; }
       .badge {
         align-self: flex-start;
-        font-family: var(--mori-mono);
+        font-family: Inter, Segoe UI, system-ui, -apple-system, sans-serif;
         font-size: 10px; font-weight: 700; padding: 4px 9px; border-radius: 0;
         background: var(--mori-surface); border: 1px solid var(--mori-line);
         color: var(--mori-text); letter-spacing: 0.8px; text-transform: uppercase;
@@ -97,18 +97,18 @@
       .plu-row + .plu-row { border-top: 1px solid var(--mori-line); }
       .plu-th {
         display: flex; align-items: center; justify-content: center; text-align: center;
-        padding: 8px; font-family: var(--mori-mono); font-size: 10px; font-weight: 700;
+        padding: 8px; font-family: Inter, Segoe UI, system-ui, -apple-system, sans-serif; font-size: 10px; font-weight: 700;
         color: var(--mori-text); background: var(--mori-surface);
                 letter-spacing: 0.6px; width: 38%; flex-shrink: 0;
       }
       .plu-td {
         flex: 1; display: flex; align-items: center; padding: 8px 10px;
-        font-family: var(--mori-mono); font-size: 13px; font-weight: 700;
+        font-family: Inter, Segoe UI, system-ui, -apple-system, sans-serif; font-size: 13px; font-weight: 700;
         color: var(--mori-text);
       }
       .plu-td.kosong { color: var(--mori-text-2); font-weight: 600; }
       h2 {
-        font-family: var(--mori-mono);
+        font-family: Inter, Segoe UI, system-ui, -apple-system, sans-serif;
         font-size: 11px; font-weight: 700; color: var(--mori-text); letter-spacing: 1.2px;
         text-transform: uppercase; margin: 18px 0 8px;
       }
@@ -121,7 +121,7 @@
         display: flex; align-items: center; justify-content: space-between; gap: 8px;
         height: 38px; padding: 0 4px 0 8px;
         background: var(--mori-surface); border-bottom: 1px solid var(--mori-line);
-        font-family: var(--mori-mono); font-size: 11px; font-weight: 700;
+        font-family: Inter, Segoe UI, system-ui, -apple-system, sans-serif; font-size: 11px; font-weight: 700;
         letter-spacing: 1.2px; text-transform: uppercase; color: var(--mori-text);
       }
       .resep-title {
@@ -147,13 +147,13 @@
       .resep-row + .resep-row { border-top: 1px solid var(--mori-line); }
       .resep-no {
         display: flex; align-items: center; justify-content: center; text-align: center;
-        padding: 9px 4px; font-family: var(--mori-mono); font-size: 10px; font-weight: 700;
+        padding: 9px 4px; font-family: Inter, Segoe UI, system-ui, -apple-system, sans-serif; font-size: 10px; font-weight: 700;
         color: var(--mori-text); background: var(--mori-surface);
                 width: 38px; flex-shrink: 0;
       }
       .resep-nama {
         flex: 1; display: flex; align-items: center; padding: 9px 12px;
-        font-family: var(--mori-mono); font-size: 12.5px; font-weight: 700;
+        font-family: Inter, Segoe UI, system-ui, -apple-system, sans-serif; font-size: 12.5px; font-weight: 700;
         letter-spacing: .4px; text-transform: uppercase; color: var(--mori-text);
       }
       /* FONT RESEP IKUT NOTE: isi resep memakai huruf mono yang sama
@@ -164,13 +164,13 @@
       }
       .empty {
         text-align: center; color: var(--mori-text-2);
-        font-family: var(--mori-mono); font-size: 11px; font-weight: 600;
+        font-family: Inter, Segoe UI, system-ui, -apple-system, sans-serif; font-size: 11px; font-weight: 600;
         letter-spacing: 0.6px; text-transform: uppercase; padding: 24px 0;
       }
       #status {
         margin: 10px 0 0; padding: 6px 9px; border-radius: 0;
         background: var(--mori-surface); border: 1px solid var(--mori-line);
-        color: var(--mori-text-2); font-family: var(--mori-mono);
+        color: var(--mori-text-2); font-family: Inter, Segoe UI, system-ui, -apple-system, sans-serif;
         font-size: 10px; font-weight: 700; letter-spacing: 0.4px;
       }
       #status[hidden] { display: none; }

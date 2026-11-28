@@ -4,6 +4,13 @@ Spesifikasi final UI & fitur modul **KOPI**. Detail teknik ada di
 `README-kopi.md`. Modul ini sudah dipindahkan dari `public/kopi/` ke `kopi/`
 (pola seperti `grid/`).
 
+## Tipografi
+
+- **Seluruh teks** pakai **Inter** (sama seperti `index.html`): body, label menu,
+  judul, tabel, komentar, dan semua elemen. Font mono (`--mori-mono`, JetBrains)
+  **tidak dipakai lagi** untuk teks di modul kopi.
+- Stack: `Inter, Segoe UI, system-ui, -apple-system, sans-serif`.
+
 ## Bar Header Atas (Search & Tombol Aksi)
 
 - Kotak pencarian (`.search-box`): tinggi **46px**, bingkai **1.5px**

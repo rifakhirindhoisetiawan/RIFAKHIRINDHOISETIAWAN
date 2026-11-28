@@ -28,6 +28,12 @@ dari `public/kopi/` ke root `kopi/` (pola seperti `grid/`).
 - Referensi eksternal di-update: `index.html`, `README.md`,
   `index/PRD-index.md`, `public/note/`, `public/stok-opname/`.
 
+## Tipografi
+
+Semua font teks sudah disamakan dengan `index.html`: **Inter** di seluruh
+halaman (body, label menu, judul, tabel, komentar). Tidak ada lagi
+`var(--mori-mono)` / JetBrains Mono untuk teks.
+
 ## Sumber kanonis
 
 `src/js/` dan `src/css/` tetap jadi sumber kanonis. `supabase.js` di folder

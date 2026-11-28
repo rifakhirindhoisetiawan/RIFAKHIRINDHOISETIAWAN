@@ -25,11 +25,7 @@
       }
 
       body {
-        font-family:
-          "Segoe UI",
-          system-ui,
-          -apple-system,
-          sans-serif;
+        font-family: Inter, Segoe UI, system-ui, -apple-system, sans-serif;
         min-height: 100vh;
         display: flex;
         flex-direction: column;
@@ -517,7 +513,7 @@
         --mori-text-2: #6e6a64;
         --mori-line: rgba(26, 25, 23, 0.14);
         --mori-accent: #1a1917;
-        --mori-mono: "JetBrains Mono", ui-monospace, monospace;
+        --mori-mono: Inter, Segoe UI, system-ui, -apple-system, sans-serif;
         /* sudut tombol & kotak sedang (naik = makin bulat) */
         /* Disamakan dengan index.html: kotak pencarian + tile menu di sana
          memakai 8px, jadi KOPI ikut 8px supaya dua halaman ini terlihat
@@ -573,7 +569,7 @@
 
       /* ===== GRID TILE ===== */
       .section-label {
-        font-family: var(--mori-mono);
+        font-family: Inter, Segoe UI, system-ui, -apple-system, sans-serif;
         font-size: 10px;
         font-weight: 700;
         letter-spacing: 1.4px;
@@ -597,7 +593,7 @@
       }
 
       .item span {
-        font-family: var(--mori-mono);
+        font-family: Inter, Segoe UI, system-ui, -apple-system, sans-serif;
         font-size: 9px;
         font-weight: 700;
         letter-spacing: 0.6px;
@@ -617,7 +613,7 @@
       .empty-msg,
       .sheet-empty {
         color: var(--mori-text-2);
-        font-family: var(--mori-mono);
+        font-family: Inter, Segoe UI, system-ui, -apple-system, sans-serif;
         font-size: 11px;
         letter-spacing: 0.6px;
         text-transform: uppercase;
@@ -651,11 +647,11 @@
         border: 1px solid var(--mori-line);
         border-radius: 0;
         color: var(--mori-text);
-        font-family: var(--mori-mono);
+        font-family: Inter, Segoe UI, system-ui, -apple-system, sans-serif;
         letter-spacing: 0.8px;
       }
       .sheet-sec {
-        font-family: var(--mori-mono);
+        font-family: Inter, Segoe UI, system-ui, -apple-system, sans-serif;
         color: var(--mori-text);
         letter-spacing: 1.2px;
       }
@@ -694,7 +690,7 @@
         z-index: 1;
         background: var(--mori-surface);
         color: var(--mori-text-2);
-        font-family: var(--mori-mono);
+        font-family: Inter, Segoe UI, system-ui, -apple-system, sans-serif;
         font-size: 11px;
         font-weight: 700;
         letter-spacing: 0.5px;
@@ -713,7 +709,7 @@
       .comment-table .cmt-menu {
         font-weight: 700;
         text-transform: uppercase;
-        font-family: var(--mori-mono);
+        font-family: Inter, Segoe UI, system-ui, -apple-system, sans-serif;
         font-size: 11px;
         width: 128px;
         overflow-wrap: break-word;
@@ -726,7 +722,7 @@
       .comment-table .cmt-date {
         font-size: 9px;
         color: var(--mori-text-2);
-        font-family: var(--mori-mono);
+        font-family: Inter, Segoe UI, system-ui, -apple-system, sans-serif;
         margin-top: 2px;
         text-transform: none;
       }
@@ -824,12 +820,12 @@
       .plu-th {
         background: var(--mori-surface);
                 color: var(--mori-text);
-        font-family: var(--mori-mono);
+        font-family: Inter, Segoe UI, system-ui, -apple-system, sans-serif;
         letter-spacing: 0.6px;
       }
       .plu-td {
         color: var(--mori-text);
-        font-family: var(--mori-mono);
+        font-family: Inter, Segoe UI, system-ui, -apple-system, sans-serif;
         font-size: 13px;
       }
 
@@ -843,7 +839,7 @@
       .method-col h4 {
         border-radius: 0;
         border: 1px solid var(--mori-line);
-        font-family: var(--mori-mono);
+        font-family: Inter, Segoe UI, system-ui, -apple-system, sans-serif;
         letter-spacing: 0.8px;
       }
       .method-col.normal h4 {
@@ -1721,7 +1717,7 @@
         const filtered = slug ? allComments.filter(c => c.slug === slug) : allComments;
         let html = '<div class="sheet-top" style="flex-direction:column;gap:12px;">';
         html += '<div style="display:flex;justify-content:space-between;align-items:center;width:100%;">';
-        html += '<h2 id="commentSheetTitle" style="font-size:15px;font-weight:800;text-transform:uppercase;letter-spacing:0.6px;font-family:var(--mori-mono, monospace);color:var(--mori-text);">' + (menuName ? 'Komentar: ' + menuName : 'Semua Komentar') + '</h2>';
+        html += '<h2 id="commentSheetTitle" style="font-size:15px;font-weight:800;text-transform:uppercase;letter-spacing:0.6px;font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;color:var(--mori-text);">' + (menuName ? 'Komentar: ' + menuName : 'Semua Komentar') + '</h2>';
         html += '<button id="commentSheetClose" type="button" class="cmt-close" aria-label="Tutup">✕</button>';
         html += '</div>';
 
@@ -1729,7 +1725,7 @@
 
         html += '<div style="width:100%;border-top:1px solid var(--mori-line);margin-top:8px;padding-top:12px;max-height:45vh;overflow-y:auto;">';
         if (filtered.length === 0) {
-          html += '<p style="color:var(--mori-text-2);font-size:12px;text-align:center;padding:20px 0;font-family:var(--mori-mono, monospace);font-weight:700;">Belum ada komentar.</p>';
+          html += '<p style="color:var(--mori-text-2);font-size:12px;text-align:center;padding:20px 0;font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;font-weight:700;">Belum ada komentar.</p>';
         } else {
           html += '<div class="comment-table-wrap"><table class="comment-table">';
           html += '<thead><tr><th>Menu</th><th>Komentar</th><th style="text-align:right">Aksi</th></tr></thead>';

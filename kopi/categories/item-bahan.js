@@ -4,7 +4,7 @@ import { SUPABASE_URL, SUPABASE_KEY } from '../supabase.js'; // config kanonis: 
 
 const COLS = 'id,name,link,cat,plu_12oz,plu_16oz,plu_hot,bahan_12oz_1,bahan_12oz_2,bahan_12oz_3,bahan_12oz_4,bahan_12oz_5,bahan_12oz_6,bahan_16oz_1,bahan_16oz_2,bahan_16oz_3,bahan_16oz_4,bahan_16oz_5,bahan_16oz_6,bahan_hot_1,bahan_hot_2,bahan_hot_3,bahan_hot_4,bahan_hot_5,bahan_hot_6,catatan';
 
-const DR_CSS = '.dr-recipe{margin:12px 0 0;padding:10px 12px;background:#fff;border-radius:8px;border:1px solid #bbdefb;font-family:"Segoe UI",system-ui,-apple-system,sans-serif}'
+const DR_CSS = '.dr-recipe{margin:12px 0 0;padding:10px 12px;background:#fff;border-radius:8px;border:1px solid #bbdefb;font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif}'
   + '.dr-tag{display:inline-block;background:#1565c0;color:#fff;font-size:0.65rem;font-weight:700;padding:2px 8px;border-radius:4px;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px}'
   + '.dr-sizes{display:grid;grid-template-columns:1fr;gap:8px}'
   + '.dr-size{background:#fff;border-radius:8px;border:1px solid #bbdefb;overflow:hidden}'

@@ -19,7 +19,7 @@
       body {
         background: var(--mori-bg);
         color: var(--mori-text);
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        font-family: Inter, Segoe UI, system-ui, -apple-system, sans-serif;
         padding: 20px;
         max-width: 800px;
         margin: 0 auto;
@@ -36,7 +36,7 @@
         font-size: 16px;
         font-weight: 800;
         text-transform: uppercase;
-        font-family: var(--mori-mono);
+        font-family: Inter, Segoe UI, system-ui, -apple-system, sans-serif;
       }
       .back-btn {
         background: var(--mori-accent);
@@ -44,7 +44,7 @@
         padding: 6px 12px;
         border-radius: 6px;
         font-size: 11px;
-        font-family: var(--mori-mono);
+        font-family: Inter, Segoe UI, system-ui, -apple-system, sans-serif;
         text-decoration: none;
         font-weight: 700;
       }
@@ -82,7 +82,7 @@
         z-index: 1;
         background: var(--mori-surface);
         color: var(--mori-text-2);
-        font-family: var(--mori-mono);
+        font-family: Inter, Segoe UI, system-ui, -apple-system, sans-serif;
         font-size: 11px;
         font-weight: 700;
         letter-spacing: 0.5px;
@@ -101,7 +101,7 @@
       td.menu-col {
         font-weight: 700;
         text-transform: uppercase;
-        font-family: var(--mori-mono);
+        font-family: Inter, Segoe UI, system-ui, -apple-system, sans-serif;
         font-size: 11px;
         width: 128px;
         overflow-wrap: break-word;
@@ -129,7 +129,7 @@
       .empty {
         text-align: center;
         padding: 26px 12px;
-        font-family: var(--mori-mono);
+        font-family: Inter, Segoe UI, system-ui, -apple-system, sans-serif;
         color: var(--mori-text-2);
         font-size: 12px;
         font-weight: 700;
@@ -162,7 +162,7 @@
               const linkUrl = 'pages/item-' + slug + '.html';
               html += '<tr>';
               html += '<td class="menu-col">' + menuName + '</td>';
-              html += '<td>' + commentText.toUpperCase() + '<div style="font-size:9px;color:var(--mori-text-2);font-family:var(--mori-mono);margin-top:2px;">' + t + '</div></td>';
+              html += '<td>' + commentText.toUpperCase() + '<div style="font-size:9px;color:var(--mori-text-2);font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;margin-top:2px;">' + t + '</div></td>';
               html += '<td class="action-col"><a href="' + linkUrl + '" class="btn-buka" title="Buka" aria-label="Buka"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><polyline points="12 5 19 12 12 19"></polyline></svg></a></td>';
               html += '</tr>';
             });
@@ -215,7 +215,7 @@
 
             html += '<tr>';
             html += '<td class="menu-col">' + menuName + '</td>';
-            html += '<td>' + commentText.toUpperCase() + '<div style="font-size:9px;color:var(--mori-text-2);font-family:var(--mori-mono);margin-top:2px;">' + t + '</div></td>';
+            html += '<td>' + commentText.toUpperCase() + '<div style="font-size:9px;color:var(--mori-text-2);font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;margin-top:2px;">' + t + '</div></td>';
             html += '<td class="action-col"><a href="' + linkUrl + '" class="btn-buka" title="Buka" aria-label="Buka"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><polyline points="12 5 19 12 12 19"></polyline></svg></a></td>';
             html += '</tr>';
           });
