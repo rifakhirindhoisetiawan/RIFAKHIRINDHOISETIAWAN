@@ -67,6 +67,11 @@ Spesifikasi final UI & fitur modul **KOPI**. Detail teknik ada di
   `image-kopi/`, `*.html`) langsung relatif dari `kopi/` tanpa `../`; hanya
   `assets/images/` dan `modul/` yang pakai `../`. Ini yang bikin sebagian menu
   error setelah pindah folder.
+- **Data Supabase `ja_di_menus.link` sudah dibersihkan (28 Nov 2026):** 17 baris
+  punya link lama/`-premix`/`-12oz`/`-ice`/`-hot` yang filenya nggak ada →
+  404 saat menu diklik. Semua diubah ke `pages/item-<slug>.html` sesuai
+  `slugify(nama)`. Sekarang 0 link rusak dari 71 baris. Kalau nambah menu baru,
+  link HARUS pakai pola `pages/item-<slug>.html` yang filenya benar-benar ada.
 
 ## Alur kerja
 
