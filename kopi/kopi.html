@@ -1083,14 +1083,16 @@
         if (cat && cat.includes('.html') && !link) { link = cat; cat = ''; }
         return { ...m, link: resolveLink(link), cat };
       }
-      // ja-di.html ada di folder modul/, sedangkan file item ada di root (pages/, *.html)
-      // jadi link relatif-root harus di-resolve dengan ../
+      // Setelah modul pindah ke root kopi/, link internal (pages/, image-kopi/,
+      // *.html) langsung relatif dari sini — TANPA prefix ../. Cuma aset
+      // bersama di root (assets/images/, modul/) yang butuh ../.
       function resolveLink(link) {
         if (!link) return link;
         if (/^(https?:|data:|blob:)/i.test(link)) return link;
         if (link.startsWith('../') || link.startsWith('/')) return link;
-        if (link.startsWith('pages/') || link.startsWith('assets/images/') || link.startsWith('image-index/') || link.startsWith('image-kopi/') || link.startsWith('images/') || link.startsWith('modul/')) return '../' + link;
-        if (link.endsWith('.html') && !link.includes('/')) return '../' + link;
+        if (link.startsWith('pages/') || link.startsWith('image-index/') || link.startsWith('image-kopi/') || link.startsWith('images/')) return link;
+        if (link.startsWith('assets/images/') || link.startsWith('modul/')) return '../' + link;
+        if (link.endsWith('.html') && !link.includes('/')) return link;
         return link;
       }
       // "admin/index.html" bukan "admin/": Android WebView (dipakai app

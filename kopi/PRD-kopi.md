@@ -63,7 +63,10 @@ Spesifikasi final UI & fitur modul **KOPI**. Detail teknik ada di
 - Foto admin: `../assets/images/daily-task/1.jpg`.
 - Di `index.html`: `./kopi/supabase.js`, `kopi/kopi.html`,
   `kopi/image-index.jpg`.
-- `resolveLink()` di `kopi.html` sengaja tidak diubah (logika runtime lama).
+- `resolveLink()` di `kopi.html` sudah disesuaikan: link internal (`pages/`,
+  `image-kopi/`, `*.html`) langsung relatif dari `kopi/` tanpa `../`; hanya
+  `assets/images/` dan `modul/` yang pakai `../`. Ini yang bikin sebagian menu
+  error setelah pindah folder.
 
 ## Alur kerja
 
