@@ -627,11 +627,11 @@
     </div>
     <script type="module">
       import { loadIndexPhoto, createLazyLoader } from './src/js/image-loader.js';
-      import { supabase } from './public/kopi/supabase.js';
+      import { supabase } from './kopi/supabase.js';
 
       const menuItems = [
         { label: "GRID", href: "grid/grid.html", folder: "grid", ext: "jpg", thumb: "grid/image-index.jpg" },
-        { label: "KOPI", href: "public/kopi/kopi.html", folder: "ja-di", ext: "png", thumb: "public/kopi/image-index.jpg" },
+        { label: "KOPI", href: "kopi/kopi.html", folder: "ja-di", ext: "png", thumb: "kopi/image-index.jpg" },
         { label: "STOK OPNAME", href: "public/stok-opname/stock.html", folder: "time-kamera", ext: "png", thumb: "assets/images/stock-opname/1.jpg" },
         { label: "DAILY TASK", href: "public/daily-task/daily-task.html", folder: "admin", ext: "jpg", thumb: "public/daily-task/image-index.jpg" },
         { label: "NOTE", href: "public/note/note.html", folder: "note", ext: "jpg", thumb: "public/note/image-index.jpg" },
@@ -919,7 +919,7 @@
 
       // Daftar notifikasi
       const NOTIF_ITEMS = [
-        { title: 'Menu Kopi', sub: 'Komen baru', menuId: 64, img: 'public/kopi/image-index.jpg', link: 'public/kopi/kopi.html' },
+        { title: 'Menu Kopi', sub: 'Komen baru', menuId: 64, img: 'kopi/image-index.jpg', link: 'kopi/kopi.html' },
         { title: 'Musnah', sub: 'Item musnah', menuId: 'musnah', img: 'assets/images/pagi/1.jpg', link: 'public/musnah/musnah-admin.html' },
       ];
 

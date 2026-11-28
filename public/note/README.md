@@ -17,7 +17,7 @@ Menu NOTE berisi deretan tile 9:16 (gaya MORI) berisi daftar menu catatan.
 ## Struktur UI admin
 
 `note-admin.html` dan `note-view.html` memakai pola yang sama dengan Admin
-KOPI (`public/kopi/admin/index.html`) dan admin Stok Opname
+KOPI (`kopi/admin/index.html`) dan admin Stok Opname
 (`public/stok-opname/stock-admin.html`):
 
 - Baris tulis (**MENU** / **KATEGORI** / **+**) adalah baris pertama **di

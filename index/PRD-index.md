@@ -119,7 +119,10 @@ tetap di folder landing tersebut.
   → semua tile jadi bisa diklik untuk **menyematkan/membatalkan** sematan →
   tekan lagi tombol pin untuk keluar; menu re-render otomatis saat toggle.
 
-## 5. Menu Kopi (`public/kopi/kopi.html`)
+## 5. Menu Kopi (`kopi/kopi.html`)
+
+> Modul kopi sudah pindah dari `public/kopi/` ke root `kopi/`. Spesifikasi
+> lengkap ada di `../kopi/PRD-kopi.md` (detail teknis: `../kopi/README-kopi.md`).
 
 - **Bar Header Atas (Search & Tombol Aksi)**:
   - Kotak pencarian (`.search-box`): tinggi 46px, bingkai **1.5px** `rgba(26,25,23,0.3) !important`, radius **10px**, latar `--mori-surface` (#f7f3e9).
@@ -140,7 +143,7 @@ tetap di folder landing tersebut.
 - Media ≤360px: tile `85px`, label 8px + `letter-spacing: 0.6px`.
 - Kontainer `.phone` sudah padding `12px 18px 40px` → `.menu-wrap` **TANPA**
   padding kiri-kanan (padding dobel = frame lebih sempit dari index).
-- Admin (`public/kopi/admin/index.html`) `.menu-tabel`: `width: 100%`,
+- Admin (`kopi/admin/index.html`) `.menu-tabel`: `width: 100%`,
   `box-sizing: border-box`, bingkai 1.5px + radius 10px, latar `--mori-bg`,
   **tanpa padding** (tabel flush ke bingkai, strip judul krem menyatu penuh
   — ala `.table-wrap` Admin Plano). Baris cari: latar `--mori-surface`,
