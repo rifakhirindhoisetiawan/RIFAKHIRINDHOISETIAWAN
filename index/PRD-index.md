@@ -214,6 +214,12 @@ Jangan kembalikan ke mono / ke `font:inherit`.
 
 ## 9. Time Kamera (`public/time-kamera/`)
 
+> **Penting (semua modul `public/`):** setelah `public/kopi/` dipindah ke root
+> `kopi/`, import Supabase wajib `../../kopi/supabase.js` (dari
+> `public/<modul>/`) atau `../../../kopi/supabase.js` (dari `utility/`).
+> Path lama `../kopi/supabase.js` bikin halaman **blank putih**. Sama untuk
+> `../../kopi/image-index.jpg`.
+
 - **UI kamera**: card krem, control bar krem, tombol senter/grid/ganti kamera
   kaca putih, shutter ring gelap + isi oranye, zoom pill krem.
 - **Info overlay**: jam, koordinat, alamat di atas gambar (gradient hitam

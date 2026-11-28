@@ -6,7 +6,7 @@
    - Status centang disimpan di localStorage (hanya di perangkat ini).
    - Realtime Supabase: perubahan dari admin / tab lain langsung tampil. */
 
-import { supabase } from '../../kopi/supabase.js';
+import { supabase } from '../../../kopi/supabase.js';
 
 const ITEM_TABLE = 'daily_task_items';
 
