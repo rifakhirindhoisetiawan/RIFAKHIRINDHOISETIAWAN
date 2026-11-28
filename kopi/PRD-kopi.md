@@ -10,6 +10,9 @@ Spesifikasi final UI & fitur modul **KOPI**. Detail teknik ada di
   judul, tabel, komentar, dan semua elemen. Font mono (`--mori-mono`, JetBrains)
   **tidak dipakai lagi** untuk teks di modul kopi.
 - Stack: `Inter, Segoe UI, system-ui, -apple-system, sans-serif`.
+- Setiap halaman punya aturan global `input,textarea,select,button{font-family:inherit}`
+  di awal `<style>` — supaya placeholder seperti "Cari menu" ikut Inter
+  (input tidak mewarisi font dari body secara default).
 
 ## Bar Header Atas (Search & Tombol Aksi)
 
