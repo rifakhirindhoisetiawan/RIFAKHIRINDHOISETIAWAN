@@ -9,5 +9,5 @@ Dokumentasi khusus menu **MORI**.
 
 MORI — downloader/player (JS, scrapers, components).
 
-Modul ini mandiri dan sudah dipindahkan dari `public/mori/` ke root `mori/`
+Modul ini mandiri dan sudah dipindahkan dari `mori/` ke root `mori/`
 (pola seperti `grid/` dan `kopi/`). Semua path relatif sudah disesuaikan.

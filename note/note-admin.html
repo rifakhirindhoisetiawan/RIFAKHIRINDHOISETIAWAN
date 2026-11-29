@@ -35,7 +35,7 @@
 
     /* ============================================================
        TABEL MENU — pola sama dengan admin Stok Opname
-       (public/stok-opname/stock-admin.html):
+       (stok-opname/stock-admin.html):
        - baris tulis (MENU / KATEGORI / +) adalah baris PERTAMA di
          dalam tabel, bukan form terpisah di atasnya
        - header krem, teks mono, huruf kecil
@@ -495,7 +495,7 @@
       // sama seperti tile ADMIN di halaman menu NOTE.
       const defaultUrl = isAdmin
         ? 'image-index.jpg'
-        : isKopi ? '../public/kopi/image-index.jpg' : '';
+        : isKopi ? '../kopi/image-index.jpg' : '';
       const rawUrl = m.foto_url || defaultUrl;
       const url=rawUrl?fotoBaru(rawUrl):'';
       let thumb;

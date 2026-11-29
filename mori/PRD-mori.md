@@ -1,6 +1,6 @@
 # PRD — MORI
 
-Modul mandiri `mori/` (dipindah dari `public/mori/`).
+Modul mandiri `mori/` (dipindah dari `mori/`).
 
 ## Fungsi
 

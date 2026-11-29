@@ -5,7 +5,7 @@ import { showInfoModal, showConfirm } from "./modals.js";
 import { BUNDLED_SCRAPER_VERSION } from "../scrapers/index.js";
 
 export const SCRAPER_VERSION_URL = `https://raw.githubusercontent.com/${GITHUB_REPO}/main/public/scrapers-version.json`;
-export const SCRAPER_BIN_URL = `https://raw.githubusercontent.com/${GITHUB_REPO}/main/public/js/scrapers/bundle.js`;
+export const SCRAPER_BIN_URL = `https://raw.githubusercontent.com/${GITHUB_REPO}/main/mori/js/scrapers/bundle.js`;
 
 
 export const ACTIVE_SCRAPER_VERSION_KEY = "mori_active_scraper_version";

@@ -1,4 +1,4 @@
-/* public/note/plu.js
+/* note/plu.js
    Daftar produk NOTE (menu PLU).
    Sumber data: Supabase tabel note_products (dikelola dari note-admin.html).
    Kalau tabel belum ada, daftar lama dari seed-note-products.json dipakai

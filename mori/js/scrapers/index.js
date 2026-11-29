@@ -21,7 +21,7 @@ async function fetchBundleText() {
     "js/scrapers/bundle.js",
     "/js/scrapers/bundle.js",
     "./js/scrapers/bundle.js",
-    "file:///android_asset/public/js/scrapers/bundle.js",
+    "file:///android_asset/mori/js/scrapers/bundle.js",
   ];
   for (const u of urls) {
     try {
