@@ -6,8 +6,12 @@ PWA menu (Supabase). Entry `index.html` → `public/` modules. Start `start.bat`
 .
 ├─ index.html              # grid utama (import → src/js/image-loader.js, assets/)
 ├─ index/                  # dokumentasi khusus index.html (PRD-index.md, README-index.md)
-├─ grid/                   # modul GRID mandiri + dokumentasinya (grid.html, image-index.jpg, PRD-grid.md, README-grid.md)
-├─ kopi/                   # modul KOPI mandiri + dokumentasinya (kopi.html, categories/, pages/, admin/, PRD-kopi.md, README-kopi.md)
+├─ grid/                   # modul GRID mandiri + dokumentasinya
+├─ kopi/                   # modul KOPI mandiri + dokumentasinya
+├─ daily-task/ · dual-kamera/ · exp/ · harga/ · lakasir/ · laporan/ · link/
+├─ mori/ · musnah/ · nik/ · note/ · ofo/ · plano/ · review/
+├─ stok-opname/ · template/ · time-kamera/
+│                          # tiap folder: file modul + PRD-<menu>.md + README-<menu>.md
 ├─ manifest.json           # PWA (start_url ./index.html)
 ├─ memos.html · note.html  # shim redirect
 ├─ assets/images/     # ikon & thumb grid (1.jpg/1.png per folder)
@@ -17,11 +21,7 @@ PWA menu (Supabase). Entry `index.html` → `public/` modules. Start `start.bat`
 │  └─ css/mori-style.css   # KANONIS tema krem Mori
 ├─ js/*, image-loader.js   # shim re-export → src/ (jangan edit, kompat saja)
 ├─ public/
-│  ├─ mori-style.css       # shim @import → src/css/mori-style.css
-│  ├─ daily-task/          # daily-task.html + utility/ (hari/minggu/bulan)
-│  ├─ plano/               # plano/index.html + admin.html + shelving/rak/ (57 rak)
-│  ├─ stok-opname/         # ex pastry-bakpau (stock.html)
-│  └─ mori/ note/ exp/ musnah/ ofo/ link/ ... # modul standalone (GRID → grid/, KOPI → kopi/)
+│  └─ mori-style.css       # shim @import → src/css/mori-style.css (aset bersama)
 ├─ scripts/{build,sync,lib,templates,utils,archive,download}/
 ├─ docs/SETUP_SUPABASE.md
 ├─ data/recipes/
@@ -29,19 +29,19 @@ PWA menu (Supabase). Entry `index.html` → `public/` modules. Start `start.bat`
 ```
 
 Kanonis: `src/`. Shim Supabase kanonis ada di **`supabase.js` (root)** →
-`src/js/supabase.js`. Tiap modul punya `supabase.js` lokal sendiri
-(`public/<modul>/supabase.js`) yang me-re-export shim root; modul import dari
-`./supabase.js`. Index pakai `./supabase.js` (root). Tidak ada modul yang
-import dari folder `kopi/` lagi — supaya pindah folder nggak memutus path.
+`src/js/supabase.js`. Tiap modul (di root) punya `supabase.js` lokal sendiri
+yang me-re-export shim root; modul import dari `./supabase.js`. Index pakai
+`./supabase.js` (root). Semua modul sudah pindah ke folder root masing-masing
+— nggak ada lagi modul di `public/`.
 
 ## Catatan Styling Admin Kopi
-- `kopi/admin/index.html`: Diselaraskan dengan Admin Stok Opname (`public/plano/admin.html`) mencakup bingkai tabel sudut meluncur (radius 10px), ketebalan garis luar tabel (`1.5px solid rgba(26,25,23,0.3)`), tinggi baris section header dan tabel menu bawah (`36px`), serta warna teks dan thumbnail foto.
+- `kopi/admin/index.html`: Diselaraskan dengan Admin Stok Opname (`plano/admin.html`) mencakup bingkai tabel sudut meluncur (radius 10px), ketebalan garis luar tabel (`1.5px solid rgba(26,25,23,0.3)`), tinggi baris section header dan tabel menu bawah (`36px`), serta warna teks dan thumbnail foto.
 - `kopi/pages/item-*.html` (78 halaman): Judul menu dan tabel PLU digabung dalam satu kartu `.side` — garis luar `1.5px solid rgba(26,25,23,.3)`, radius `10px`, latar `#fffbf2`. Baris judul memakai `.plu-head` (halaman tanpa tombol komentar memakai `.side > h1`), sedangkan `.plu-table` dibuat tanpa bingkai sendiri agar tidak muncul garis ganda.
 - Tiap bagian resep (P12/P16/…) dibungkus `.resep-card` dengan header `.resep-head` + tombol minimize, dan otomatis collapsed saat halaman dibuka. Blok **Catatan** memakai kartu yang sama.
 - Performa halaman item: menu dirender lebih dulu dari cache `localStorage` (`kopi_menu_v1_<id>`), lalu di-refresh lewat REST `fetch` langsung ke Supabase (tanpa menunggu `supabase-js`). Library `supabase-js` dari jsDelivr baru dimuat saat modal catatan dibuka; `<head>` memakai `preconnect`/`dns-prefetch` ke Supabase.
 
 ## Catatan Styling Admin Stok Opname (pola acuan)
-Semua halaman admin memakai pola tabel yang sama dengan `public/stok-opname/stock-admin.html`:
+Semua halaman admin memakai pola tabel yang sama dengan `stok-opname/stock-admin.html`:
 
 - **Bingkai tabel**: `1.5px solid rgba(26,25,23,0.3)`, radius `10px`, latar `--mori-bg`, scrollbar disembunyikan.
 - **Header tabel**: mono kecil `clamp(10px,2.6vw,12px)` weight `700`, letter-spacing `.5px`, uppercase, tinggi `34px`, padding `0 12px`, latar krem `--mori-surface`.
@@ -54,13 +54,13 @@ Semua halaman admin memakai pola tabel yang sama dengan `public/stok-opname/stoc
 
 ## Catatan per modul (hasil penyamaan UI)
 
-- **`public/plano/admin.html`** — tabel Daftar Rak disamakan penuh dengan Admin Stok Opname: baris **CARI RAK** (tanpa ikon kaca pembesar) dan **NAMA RAK** (input di ujung kiri, tombol `+` di ujung kanan) menyatu jadi satu blok krem di dalam tabel; kolom No/Foto/Aksi `44/78/116px`; foto kotak `44×44`; tombol aksi krem radius `8px`; ikon `↑ ✎ ✕` sudah benar. Tabel detail produk admin planogram diperbarui: garis pemisah kolom dihilangkan, baris tambah produk menyatu langsung di dalam tabel produk (`tbody.tambah`) tanpa kotak/border, dan kolom kedaluwarsa dibersihkan dari latar bergaris.
-- **`public/plano/index.html`** — menu rak 4 kolom (tile penuh, radius `8px`) + tombol **semat** di header; menu yang disematkan naik ke baris atas.
-- **`public/daily-task/daily-task.html`** — semat menu **realtime**: tabel `daily_task_pins` disinkron ke Supabase (bisa dilihat semua perangkat), bukan hanya `localStorage`.
-- **`public/daily-task/utility/*`** — tabel kegiatan: baris cari + baris tulis di dalam tabel, dan **kegiatan yang dicentang otomatis turun ke bawah** (tidak dicentang naik lagi ke paling atas). Status centang disimpan di `localStorage` per periode.
-- **`public/daily-task/daily-task-admin.html`** — tabel menu & tabel kegiatan disamakan dengan Admin Stok Opname; kotak search dihapus (pencarian lewat kolom "Rak").
-- **`public/note/note-view.html`** — pop-up **Hapus catatan** kini benar-benar memverifikasi password lewat `supabase.auth.signInWithPassword` (sebelumnya password sebarang bisa menghapus data).
-- **`public/note/note-admin.html`** — tabel & pop-up konfirmasi disamakan dengan Admin Stok Opname (kartu pop-up tanpa border, radius `8px`).
+- **`plano/admin.html`** — tabel Daftar Rak disamakan penuh dengan Admin Stok Opname: baris **CARI RAK** (tanpa ikon kaca pembesar) dan **NAMA RAK** (input di ujung kiri, tombol `+` di ujung kanan) menyatu jadi satu blok krem di dalam tabel; kolom No/Foto/Aksi `44/78/116px`; foto kotak `44×44`; tombol aksi krem radius `8px`; ikon `↑ ✎ ✕` sudah benar. Tabel detail produk admin planogram diperbarui: garis pemisah kolom dihilangkan, baris tambah produk menyatu langsung di dalam tabel produk (`tbody.tambah`) tanpa kotak/border, dan kolom kedaluwarsa dibersihkan dari latar bergaris.
+- **`plano/index.html`** — menu rak 4 kolom (tile penuh, radius `8px`) + tombol **semat** di header; menu yang disematkan naik ke baris atas.
+- **`daily-task/daily-task.html`** — semat menu **realtime**: tabel `daily_task_pins` disinkron ke Supabase (bisa dilihat semua perangkat), bukan hanya `localStorage`.
+- **`daily-task/utility/*`** — tabel kegiatan: baris cari + baris tulis di dalam tabel, dan **kegiatan yang dicentang otomatis turun ke bawah** (tidak dicentang naik lagi ke paling atas). Status centang disimpan di `localStorage` per periode.
+- **`daily-task/daily-task-admin.html`** — tabel menu & tabel kegiatan disamakan dengan Admin Stok Opname; kotak search dihapus (pencarian lewat kolom "Rak").
+- **`note/note-view.html`** — pop-up **Hapus catatan** kini benar-benar memverifikasi password lewat `supabase.auth.signInWithPassword` (sebelumnya password sebarang bisa menghapus data).
+- **`note/note-admin.html`** — tabel & pop-up konfirmasi disamakan dengan Admin Stok Opname (kartu pop-up tanpa border, radius `8px`).
 - **`kopi/komentar.html`** — daftar komentar jadi satu tabel (`Menu | Komentar | Aksi`) bergaya Admin Stok Opname.
 - **`kopi/pages/item-*.html`** — pop-up **Catat/Komentar** di setiap halaman item: tabel komentar `No | Catatan | Aksi` + baris tulis krem, tombol krem radius `8px` (file CSS bersama `kopi/css/comment-notes.css`).
 - **`index.html`** — pop-up notifikasi jadi tabel bergaya Admin Stok Opname (`Info | Aksi`), dan sematan portal ikut realtime.
@@ -69,9 +69,9 @@ Semua halaman admin memakai pola tabel yang sama dengan `public/stok-opname/stoc
 
 12 file pernah korup encoding (UTF-8 → CP1252) sehingga ikon & simbol tampil salah
 (`â†` → `↑`, `âœŽ` → `✎`, `âœ•` → `✕`, `â€”` → `—`, `Â·` → `·`, `Â±` → `±`):
-`public/plano/admin.html`, `kopi/pages/item-*.html` (8 halaman),
-`public/time-kamera/time-kamera.html`, `public/dual-kamera/dual-kamera.html`,
-`public/laporan/laporan.html`, `public/link/link.html`. Sudah 0 karakter rusak di repo.
+`plano/admin.html`, `kopi/pages/item-*.html` (8 halaman),
+`time-kamera/time-kamera.html`, `dual-kamera/dual-kamera.html`,
+`laporan/laporan.html`, `link/link.html`. Sudah 0 karakter rusak di repo.
 
 ## Setup Supabase tambahan
 

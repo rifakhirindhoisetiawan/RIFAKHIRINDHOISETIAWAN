@@ -1,0 +1,1015 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>TIME KAMERA</title>
+  <link rel="manifest" href="../manifest.json" />
+  <meta content="#fffbf2" name="theme-color" />
+  <link rel="stylesheet" href="../public/mori-style.css" />
+  <style>
+      input,textarea,select,button{font-family:inherit}
+    /* Frame card ala menu kopi/index: bingkai 1.5px + radius 10px. */
+    .menu-frame{
+      width:100%;
+      background:var(--mori-bg);
+      border:1.5px solid rgba(26,25,23,0.3);
+      border-radius:10px;
+      overflow:hidden
+    }
+
+    /* Kamera: card krem senada menu kopi */
+    .cam-card{padding:0;background:var(--mori-bg);border-color:rgba(26,25,23,0.3);border-radius:10px}
+    .cam-stage{position:relative;border-radius:9px 9px 0 0;overflow:hidden;background:var(--mori-surface);touch-action:none}
+
+    /* Info overlay di atas gambar: jam, koordinat, alamat */
+    .cam-info{
+      position:absolute;
+      left:12px;
+      right:12px;
+      bottom:36px;
+      z-index:3;
+      padding:0;
+      background:transparent;
+      color:#fff;
+      display:flex;
+      flex-direction:column;
+      align-items:flex-start;
+      pointer-events:none
+    }
+    .cam-info>div{
+      width:100%;
+      max-width:100%;
+      text-align:left;
+      text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 6px rgba(0,0,0,.7)
+    }
+    .cam-time{
+      position:static!important;
+      background:transparent!important;
+      padding:0!important;
+      font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;
+      font-size:13px!important;
+      font-weight:700!important;
+      letter-spacing:.3px;
+      line-height:1.5!important;
+      color:#fff!important
+    }
+    .cam-koordinat{
+      font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;
+      font-size:11px;
+      line-height:1.5;
+      color:rgba(255,255,255,.8);
+      word-break:break-all;
+      margin-top:3px
+    }
+    .cam-lokasi{
+      font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;
+      font-size:11px;
+      line-height:1.5;
+      color:rgba(255,255,255,.92);
+      margin-top:3px;
+      display:-webkit-box;
+      -webkit-line-clamp:2;
+      -webkit-box-orient:vertical;
+      overflow:hidden
+    }
+
+    /* Bar kontrol ala kamera HP: galeri kiri, shutter tengah, ganti kamera kanan */
+    .cam-controls{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:12px 22px 18px;background:var(--mori-bg);border-top:1px solid rgba(26,25,23,.1)}
+    .cam-controls-side{display:flex;align-items:center;min-width:0}
+    .cam-controls-side:first-child{justify-content:flex-start}
+    .cam-controls-side:last-child{justify-content:flex-end}
+    .cam-controls-side[hidden]{visibility:hidden}
+    .gallery-thumb{
+      position:relative;
+      width:48px;
+      height:48px;
+      border-radius:10px;
+      border:1.5px solid rgba(26,25,23,.3);
+      background-size:cover;
+      background-position:center;
+      background-color:var(--mori-surface);
+      cursor:pointer;
+      padding:0;
+      box-shadow:0 1px 3px rgba(26,25,23,.12);
+      transition:transform .15s ease,border-color .15s ease
+    }
+    .gallery-thumb:active{transform:scale(.94);border-color:var(--mori-text)}
+
+    /* Tombol ikon kamera (senter, grid, ganti kamera) */
+    .cam-icon-btn{
+      width:40px;
+      height:40px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background:rgba(255,251,242,.9);
+      border:1px solid rgba(26,25,23,.18);
+      border-radius:50%;
+      color:var(--mori-text);
+      cursor:pointer;
+      padding:0;
+      backdrop-filter:blur(8px);
+      -webkit-backdrop-filter:blur(8px);
+      transition:background .15s ease,color .15s ease,transform .1s ease
+    }
+    .cam-icon-btn:active{transform:scale(.92)}
+    .cam-icon-btn.on{background:#ff5436;color:#fff;border-color:#ff5436}
+    .cam-icon-btn:disabled{opacity:.4;cursor:not-allowed}
+    .cam-icon-btn[hidden]{display:none}
+
+    /* Bar atas dalam video: senter + grid */
+    .cam-top{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:flex-end;gap:8px;z-index:3}
+
+    /* Grid 3x3 */
+    .cam-grid{position:absolute;inset:0;z-index:2;pointer-events:none}
+    .cam-grid[hidden]{display:none}
+    .cam-grid i{position:absolute;background:rgba(255,255,255,.32)}
+    .cam-grid .gv{top:0;bottom:0;width:1px}
+    .cam-grid .gh{left:0;right:0;height:1px}
+
+    /* Ring fokus saat tap layar */
+    .focus-ring{
+      position:absolute;
+      width:62px;
+      height:62px;
+      margin:-31px 0 0 -31px;
+      border:1.5px solid #ffd60a;
+      border-radius:8px;
+      pointer-events:none;
+      opacity:0;
+      z-index:3
+    }
+    .focus-ring.show{animation:focusPop .8s ease forwards}
+    @keyframes focusPop{
+      0%{opacity:1;transform:scale(1.3)}
+      25%{opacity:1;transform:scale(1)}
+      75%{opacity:1;transform:scale(1)}
+      100%{opacity:0;transform:scale(.9)}
+    }
+
+    /* Pill zoom */
+    .zoom-pill{
+      position:absolute;
+      left:50%;
+      bottom:12px;
+      transform:translateX(-50%);
+      padding:4px 11px;
+      border-radius:99px;
+      background:rgba(255,251,242,.92);
+      border:1px solid rgba(26,25,23,.2);
+      color:var(--mori-text);
+      font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;
+      font-size:11px;
+      font-weight:700;
+      letter-spacing:.5px;
+      line-height:1;
+      pointer-events:none;
+      backdrop-filter:blur(6px);
+      -webkit-backdrop-filter:blur(6px);
+      z-index:3
+    }
+    .zoom-pill[hidden]{display:none}
+
+    /* Tombol zoom cepat (0.5x, 1x, 2x) ala kamera HP */
+    .zoom-row{
+      position:absolute;
+      top:60px;
+      left:50%;
+      transform:translateX(-50%);
+      display:flex;
+      gap:6px;
+      z-index:3
+    }
+    .zoom-row[hidden]{display:none}
+    .zoom-btn{
+      padding:6px 12px;
+      border-radius:99px;
+      background:rgba(0,0,0,.42);
+      border:1px solid rgba(255,255,255,.3);
+      color:#fff;
+      font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;
+      font-size:12px;
+      font-weight:700;
+      letter-spacing:.5px;
+      cursor:pointer;
+      backdrop-filter:blur(6px);
+      -webkit-backdrop-filter:blur(6px);
+      box-shadow:0 1px 4px rgba(0,0,0,.3);
+      transition:background .15s ease,color .15s ease
+    }
+    .zoom-btn.on{background:var(--mori-text);color:#fff;border-color:var(--mori-text)}
+    .zoom-btn[hidden]{display:none}
+    .zoom-status{
+      font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;
+      font-size:10px;
+      color:#fff;
+      background:rgba(0,0,0,.5);
+      padding:4px 8px;
+      border-radius:4px;
+      backdrop-filter:blur(4px);
+      -webkit-backdrop-filter:blur(4px);
+      white-space:nowrap
+    }
+    .zoom-status[hidden]{display:none}
+
+    /* Kilat shutter */
+    .cam-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:4}
+    .cam-flash.on{animation:shotFlash .26s ease-out}
+    @keyframes shotFlash{0%{opacity:.85}100%{opacity:0}}
+
+    /* Kamera depan dibalik seperti cermin */
+    .cam-stage.mirror .cam-video{transform:scaleX(-1)}
+
+    /* Shutter dengan cincin luar */
+    .shutter{
+      width:74px;
+      height:74px;
+      border-radius:50%;
+      background:transparent;
+      border:3px solid var(--mori-text);
+      box-shadow:0 0 0 3px rgba(26,25,23,.12),0 2px 10px rgba(26,25,23,.18);
+      cursor:pointer;
+      padding:0;
+      position:relative;
+      transition:transform .12s ease
+    }
+    .shutter::after{
+      content:'';
+      position:absolute;
+      inset:4px;
+      border-radius:50%;
+      background:#ff5436;
+      transition:transform .12s ease
+    }
+    .shutter:active{transform:scale(.95)}
+    .shutter:active::after{transform:scale(.9)}
+    .shutter:disabled{opacity:.4;cursor:not-allowed}
+    /* Rasio layar HP 9:16, video mengisi penuh */
+    .cam-video{width:100%;height:auto;aspect-ratio:9/16;object-fit:cover;max-height:none}
+
+    /* Desktop: kamera tidak melebihi layar, supaya tombol shutter terlihat */
+    @media (min-width: 768px) {
+      .cam-card { max-width: 420px; margin: 0 auto; }
+      .cam-stage { max-height: 60vh; }
+      .cam-video { max-height: 60vh; }
+    }
+
+    /* Full-screen review foto setelah jepret (seperti kamera HP) */
+    .preview{position:fixed;inset:0;z-index:100;background:var(--mori-bg);display:flex;flex-direction:column}
+    .preview[hidden]{display:none}
+    .preview-body{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:auto;background:var(--mori-bg)}
+    .preview-img{width:100%;max-width:100%;max-height:100%;object-fit:contain;display:block;background:var(--mori-surface)}
+    .preview-actions{display:flex;align-items:center;gap:12px;padding:14px 16px calc(16px + env(safe-area-inset-bottom));background:var(--mori-bg);border-top:1px solid rgba(26,25,23,.1);flex-shrink:0}
+    .preview-actions .btn{flex:1;min-width:0;min-height:50px;background:var(--mori-bg);color:var(--mori-accent);border:1.5px solid var(--mori-line);border-radius:8px;font-weight:700;letter-spacing:.5px;padding:12px 18px;text-transform:none;transition:opacity .15s ease}
+    .preview-actions .btn:active{opacity:.8}
+    .preview-actions .btn.primary{flex:1;background:var(--mori-text);color:#fff;border-color:var(--mori-text);padding:12px 26px;font-size:12px;text-transform:none}
+    .preview-actions .btn.retake{flex:0 0 auto;width:50px;min-height:50px;padding:0;background:transparent;color:var(--mori-text);border:1.5px solid var(--mori-line);border-radius:8px;display:flex;align-items:center;justify-content:center}
+    .preview-actions .btn.retake svg{width:22px;height:22px;stroke:var(--mori-text)}
+    .preview-info{width:100%;max-width:560px;padding:14px 18px 6px;font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;font-size:12px;line-height:1.5;color:var(--mori-text);word-break:break-word;flex-shrink:0}
+    .preview-info:empty{display:none}
+    .preview-info .pi-waktu{font-weight:700;letter-spacing:.3px}
+    .preview-info .pi-sub{color:var(--mori-text-2);margin-top:3px}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="menu-frame card cam-card">
+      <div class="cam-stage" id="camStage">
+        <video id="video" class="cam-video" playsinline muted autoplay></video>
+        <div class="cam-grid" id="camGrid" hidden><i class="gv" style="left:33.33%"></i><i class="gv" style="left:66.66%"></i><i class="gh" style="top:33.33%"></i><i class="gh" style="top:66.66%"></i></div>
+        <div class="cam-top">
+          <button id="btnTorch" class="cam-icon-btn" type="button" title="Senter" aria-label="Senter" hidden>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4.5 13.5H11l-1 8.5 8.5-11.5H12l1-8.5z"/></svg>
+          </button>
+          <button id="btnGrid" class="cam-icon-btn" type="button" title="Grid" aria-label="Grid">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg>
+          </button>
+        </div>
+        <div class="focus-ring" id="focusRing"></div>
+        <div class="zoom-row" id="zoomRow" hidden>
+          <button class="zoom-btn" data-zoom="1" type="button" hidden>1×</button>
+          <button class="zoom-btn" data-zoom="2" type="button" hidden>2×</button>
+        </div>
+        <div class="cam-info">
+          <div class="cam-time" id="ovTime">--:--:--</div>
+          <div class="cam-koordinat" id="ovKoordinat">-</div>
+          <div class="cam-lokasi" id="ovLokasi">Mencari lokasi...</div>
+        </div>
+        <div class="zoom-pill" id="zoomPill" hidden>1×</div>
+        <div class="cam-flash" id="camFlash"></div>
+      </div>
+      <div class="cam-controls">
+        <div class="cam-controls-side">
+          <button id="btnGallery" class="gallery-thumb" type="button" aria-label="Lihat riwayat" title="Lihat riwayat" hidden></button>
+        </div>
+        <button id="btnSnap" class="shutter" type="button" aria-label="Jepret"></button>
+        <div class="cam-controls-side">
+          <button id="btnSwitch" class="cam-icon-btn" type="button" title="Ganti Kamera" aria-label="Ganti Kamera" disabled>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.9-4"/><path d="M4 5v4h4"/><path d="M4 13a8 8 0 0 0 14.9 4"/><path d="M20 19v-4h-4"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="preview" class="preview" hidden>
+      <div class="preview-info" id="previewInfo"></div>
+      <div class="preview-body">
+        <img id="previewImg" class="preview-img" src="" alt="Hasil jepretan" />
+      </div>
+      <div class="preview-actions">
+        <button id="btnRetake" class="btn retake" type="button" aria-label="Ambil ulang">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+        </button>
+        <button id="btnSimpan" class="btn primary" type="button">Unduh</button>
+      </div>
+    </div>
+
+    <input id="inLokasi" type="hidden" />
+    <input id="inBaris" type="hidden" />
+    <input id="inCatatan" type="hidden" />
+    <input id="fileInput" type="file" accept="image/*" capture="environment" hidden />
+  </div>
+
+  <script type="module">
+    const KEY = "mylove_timekamera_v1";
+    const video = document.getElementById("video");
+    const ovTime = document.getElementById("ovTime");
+    const ovKoordinat = document.getElementById("ovKoordinat");
+    const ovLokasi = document.getElementById("ovLokasi");
+    const btnSwitch = document.getElementById("btnSwitch");
+    const btnSnap = document.getElementById("btnSnap");
+    const btnGallery = document.getElementById("btnGallery");
+    const galleryRow = btnGallery.parentElement;
+    const camStage = document.getElementById("camStage");
+    const camGrid = document.getElementById("camGrid");
+    const camFlash = document.getElementById("camFlash");
+    const focusRing = document.getElementById("focusRing");
+    const zoomPill = document.getElementById("zoomPill");
+    const btnTorch = document.getElementById("btnTorch");
+    const btnGrid = document.getElementById("btnGrid");
+    const zoomRow = document.getElementById("zoomRow");
+    const zoomBtns = zoomRow.querySelectorAll(".zoom-btn");
+    const preview = document.getElementById("preview");
+    const previewImg = document.getElementById("previewImg");
+    const previewInfo = document.getElementById("previewInfo");
+    const btnRetake = document.getElementById("btnRetake");
+    const btnSimpan = document.getElementById("btnSimpan");
+    const inLokasi = document.getElementById("inLokasi");
+    const inBaris = document.getElementById("inBaris");
+    const inCatatan = document.getElementById("inCatatan");
+    const fileInput = document.getElementById("fileInput");
+
+    let shots = load();
+    let stream = null;
+    let facing = "environment";
+    let lokasiKoordinat = "";
+    let pendingShot = null;
+    let previewHistoryPushed = false;
+    let zoomCaps = null;
+    let zoomVal = 1;
+    let torchOn = false;
+    let snapping = false;
+    let lastTap = 0;
+    let pinchStartDist = 0;
+    let pinchStartZoom = 1;
+    let wakeLock = null;
+    let starting = false;
+    let ultraWideDeviceId = null;
+    let mainBackDeviceId = null;
+    let currentDeviceId = null;
+
+    function load() {
+      try {
+        const raw = localStorage.getItem(KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) {
+        console.warn("gagal baca time kamera", e);
+        return [];
+      }
+    }
+
+    // localStorage biasanya 5MB -> foto disimpan sebagai dataURL kecil (JPEG q0.7, max 720px)
+    function persist() {
+      try {
+        localStorage.setItem(KEY, JSON.stringify(shots));
+      } catch (e) {
+        console.warn("penyimpanan penuh, hapus foto terlama", e);
+        if (shots.length > 1) {
+          shots = shots.slice(0, Math.max(1, Math.floor(shots.length / 2)));
+          try {
+            localStorage.setItem(KEY, JSON.stringify(shots));
+          } catch (e2) {}
+        }
+      }
+    }
+
+    // Pecah teks jadi beberapa baris sesuai lebar canvas
+    function wrapCanvasText(ctx, text, maxWidth) {
+      const words = String(text || "").split(/\s+/).filter(Boolean);
+      const lines = [];
+      let line = "";
+      for (const w of words) {
+        const test = line ? line + " " + w : w;
+        if (ctx.measureText(test).width > maxWidth && line) {
+          lines.push(line);
+          line = w;
+        } else {
+          line = test;
+        }
+      }
+      if (line) lines.push(line);
+      return lines;
+    }
+
+    // Tulis jam/koordinat/alamat langsung ke foto (ala time camera)
+    function drawStamp(ctx, cw, ch, info) {
+      const padX = Math.max(10, Math.round(cw * 0.03));
+      const padBottom = Math.max(24, Math.round(ch * 0.05));
+      const fs = Math.max(12, Math.round(cw * 0.032));
+      const sub = Math.max(10, Math.round(fs * 0.85));
+      ctx.save();
+      ctx.textBaseline = "bottom";
+      ctx.lineJoin = "round";
+      ctx.font = "400 " + sub + "px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace";
+      const rows = [];
+      if (info.waktu) rows.push({ t: info.waktu, f: fs, bold: true });
+      if (info.koordinat) rows.push({ t: info.koordinat, f: sub, bold: false });
+      if (info.lokasi) {
+        wrapCanvasText(ctx, info.lokasi, cw - padX * 2).slice(0, 3).forEach((line) => {
+          rows.push({ t: line, f: sub, bold: false });
+        });
+      }
+      let y = ch - padBottom;
+      for (let i = rows.length - 1; i >= 0; i--) {
+        const r = rows[i];
+        ctx.font = (r.bold ? "700 " : "400 ") + r.f + "px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace";
+        ctx.strokeStyle = "rgba(0,0,0,.85)";
+        ctx.lineWidth = Math.max(2, Math.round(r.f * 0.3));
+        ctx.strokeText(r.t, padX, y);
+        ctx.fillStyle = r.bold ? "#fff" : "rgba(255,255,255,.94)";
+        ctx.fillText(r.t, padX, y);
+        y -= Math.round(r.f * 1.5);
+      }
+      ctx.restore();
+    }
+
+    // Ambil frame persis seperti tampilan (crop tengah 9:16) lalu resize max 720px
+    function shrink(source, maxSide, info) {
+      const vw = source.videoWidth || source.width;
+      const vh = source.videoHeight || source.height;
+      if (!vw || !vh) return null;
+      const targetRatio = 9 / 16;
+      let sw = vw;
+      let sh = vh;
+      let sx = 0;
+      let sy = 0;
+      if (vw / vh > targetRatio) {
+        sw = vh * targetRatio;
+        sx = (vw - sw) / 2;
+      } else {
+        sh = vw / targetRatio;
+        sy = (vh - sh) / 2;
+      }
+      const scale = Math.min(1, maxSide / Math.max(sw, sh));
+      const cw = Math.max(1, Math.round(sw * scale));
+      const ch = Math.max(1, Math.round(sh * scale));
+      const c = document.createElement("canvas");
+      c.width = cw;
+      c.height = ch;
+      const ctx = c.getContext("2d");
+      if (facing === "user") {
+        ctx.translate(cw, 0);
+        ctx.scale(-1, 1);
+      }
+      ctx.drawImage(source, sx, sy, sw, sh, 0, 0, cw, ch);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      drawStamp(ctx, cw, ch, info || {});
+      return c.toDataURL("image/jpeg", 0.7);
+    }
+
+    function render() {
+      if (!shots.length) {
+        galleryRow.hidden = true;
+        btnGallery.hidden = true;
+        return;
+      }
+      galleryRow.hidden = false;
+      btnGallery.hidden = false;
+      btnGallery.style.backgroundImage = 'url("' + shots[0].img + '")';
+    }
+
+    function currentTrack() {
+      return stream ? stream.getVideoTracks()[0] : null;
+    }
+
+    function fmtZoom(v) {
+      return String(Math.round(v * 10) / 10).replace(".", ",") + "×";
+    }
+
+    function updateZoomPill() {
+      zoomPill.textContent = fmtZoom(zoomVal);
+    }
+
+    async function applyZoom(v) {
+      const t = currentTrack();
+      if (!t || !zoomCaps) return;
+      // Coba zoom yang diminta dulu (tanpa clamp), fallback ke min/max kalau gagal
+      try {
+        await t.applyConstraints({ zoom: v });
+        zoomVal = v;
+      } catch (e1) {
+        const val = Math.min(zoomCaps.max, Math.max(zoomCaps.min, v));
+        try {
+          await t.applyConstraints({ zoom: val });
+          zoomVal = val;
+        } catch (e2) {
+          try {
+            await t.applyConstraints({ advanced: [{ zoom: val }] });
+            zoomVal = val;
+          } catch (e3) {
+            console.warn("applyZoom failed", e3);
+          }
+        }
+      }
+      updateZoomActive();
+    }
+
+    async function setupTrackFeatures() {
+      const t = currentTrack();
+      if (!t) return;
+      const caps = t.getCapabilities ? t.getCapabilities() : {};
+      if (caps.zoom && caps.zoom.max > caps.zoom.min) {
+        zoomCaps = caps.zoom;
+        zoomVal = Math.max(caps.zoom.min, 1);
+        zoomPill.hidden = true;
+        zoomRow.hidden = false;
+        // Show/hide preset buttons based on support
+        zoomBtns.forEach((b) => {
+          const z = parseFloat(b.dataset.zoom);
+          let show = false;
+          if (z === 1) show = true;
+          else if (z === 2) show = caps.zoom.max >= 2;
+          b.hidden = !show;
+        });
+        await applyZoom(zoomVal);
+        updateZoomActive();
+      } else {
+        zoomCaps = null;
+        zoomPill.hidden = true;
+        zoomRow.hidden = true;
+      }
+      btnTorch.hidden = !caps.torch;
+      torchOn = false;
+      btnTorch.classList.remove("on");
+      camStage.classList.toggle("mirror", facing === "user");
+    }
+
+    function updateZoomActive() {
+      if (!zoomCaps) return;
+      let best = null, bestDist = Infinity;
+      zoomBtns.forEach((b) => {
+        const z = parseFloat(b.dataset.zoom);
+        const target = z === 0.5 ? zoomCaps.min : z;
+        const dist = Math.abs(target - zoomVal);
+        if (dist < bestDist) { bestDist = dist; best = b; }
+      });
+      zoomBtns.forEach((b) => b.classList.toggle("on", b === best));
+    }
+
+    async function start(deviceId) {
+      if (stream || starting) return;
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        console.warn("kamera tidak didukung");
+        return;
+      }
+      starting = true;
+      try {
+        const videoConstraints = { width: { ideal: 1280 }, height: { ideal: 720 } };
+        if (deviceId) {
+          videoConstraints.deviceId = { exact: deviceId };
+        } else {
+          videoConstraints.facingMode = { ideal: facing };
+        }
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: videoConstraints,
+          audio: false,
+        });
+        video.srcObject = stream;
+        await video.play().catch(() => {});
+        btnSnap.disabled = false;
+        btnSwitch.disabled = false;
+        const track = currentTrack();
+        if (track) {
+          currentDeviceId = track.getSettings().deviceId || null;
+          if (facing === "environment" && !mainBackDeviceId && !deviceId) {
+            mainBackDeviceId = currentDeviceId;
+          }
+        }
+        await findUltraWide();
+        setupTrackFeatures();
+      } catch (e) {
+        console.warn("getUserMedia", e);
+        btnSnap.disabled = false; // allow file input fallback
+      } finally {
+        starting = false;
+      }
+    }
+
+    async function findUltraWide() {
+      if (facing !== "environment") { ultraWideDeviceId = null; return; }
+      try {
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        const uw = devices.find(d => d.kind === "videoinput" && /ultra|wide|0\.[56]/i.test(d.label));
+        if (uw) ultraWideDeviceId = uw.deviceId;
+        else ultraWideDeviceId = null;
+      } catch (e) {
+        console.warn("enumerateDevices failed", e);
+        ultraWideDeviceId = null;
+      }
+    }
+
+    // Cari kamera ultra-wide dengan mengecek caps.zoom.min tiap device
+    async function findUltraWideByCaps() {
+      if (facing !== "environment") return null;
+      const wasStreaming = !!stream;
+      if (wasStreaming) stop();
+      let found = null;
+      try {
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        const backCams = devices.filter(d => d.kind === "videoinput");
+        for (const dev of backCams) {
+          if (dev.deviceId === currentDeviceId) continue;
+          let s = null;
+          try {
+            s = await navigator.mediaDevices.getUserMedia({
+              video: { deviceId: { exact: dev.deviceId }, width: { ideal: 1280 }, height: { ideal: 720 } },
+              audio: false,
+            });
+            const track = s.getVideoTracks()[0];
+            const caps = track.getCapabilities ? track.getCapabilities() : {};
+            const minZoom = caps.zoom ? caps.zoom.min : 1;
+            if (minZoom < 1) {
+              found = dev.deviceId;
+              break;
+            }
+          } catch (e) {
+            // skip this device
+          } finally {
+            if (s) s.getTracks().forEach(t => t.stop());
+          }
+        }
+      } catch (e) {
+        console.warn("findUltraWideByCaps failed", e);
+      }
+      // Restart main camera if we didn't find an ultra-wide
+      if (wasStreaming && !found) await start();
+      return found;
+    }
+
+    function showZoomStatus(msg) {
+      zoomStatus.textContent = msg;
+      zoomStatus.hidden = false;
+      clearTimeout(zoomStatus._t);
+      zoomStatus._t = setTimeout(() => { zoomStatus.hidden = true; }, 2000);
+    }
+
+    function stop() {
+      if (stream) {
+        stream.getTracks().forEach((t) => t.stop());
+        stream = null;
+      }
+      video.srcObject = null;
+      btnSnap.disabled = true;
+      btnSwitch.disabled = true;
+      zoomCaps = null;
+      zoomVal = 1;
+      zoomPill.hidden = true;
+      zoomRow.hidden = true;
+      torchOn = false;
+      btnTorch.hidden = true;
+      btnTorch.classList.remove("on");
+      camStage.classList.remove("mirror");
+    }
+
+    btnSwitch.addEventListener("click", async () => {
+      facing = facing === "environment" ? "user" : "environment";
+      stop();
+      await start();
+    });
+
+    // Senter (torch)
+    btnTorch.addEventListener("click", async () => {
+      const t = currentTrack();
+      if (!t) return;
+      try {
+        await t.applyConstraints({ advanced: [{ torch: !torchOn }] });
+        torchOn = !torchOn;
+        btnTorch.classList.toggle("on", torchOn);
+      } catch (e) {
+        console.warn("senter tidak didukung", e);
+      }
+    });
+
+    // Grid 3x3
+    btnGrid.addEventListener("click", () => {
+      camGrid.hidden = !camGrid.hidden;
+      btnGrid.classList.toggle("on", !camGrid.hidden);
+    });
+
+    // Zoom cepat
+    zoomBtns.forEach((b) => {
+      b.addEventListener("click", async () => {
+        if (!zoomCaps) return;
+        const z = parseFloat(b.dataset.zoom);
+        // 0.5x: coba switch ke kamera ultra-wide (jika ada), fallback ke min zoom
+        // Hanya 1x dan 2x (0.5x dihapus)
+        if (currentDeviceId === ultraWideDeviceId && mainBackDeviceId) {
+          stop();
+          await start(mainBackDeviceId);
+        }
+        await applyZoom(z);
+        updateZoomActive();
+      });
+    });
+
+    function jarak(a, b) {
+      return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+    }
+
+    // Pinch untuk zoom (kalau kamera mendukung)
+    camStage.addEventListener("touchstart", (e) => {
+      if (e.touches.length === 2) {
+        pinchStartDist = jarak(e.touches[0], e.touches[1]);
+        pinchStartZoom = zoomVal;
+      }
+    }, { passive: true });
+
+    camStage.addEventListener("touchmove", (e) => {
+      if (e.touches.length === 2 && pinchStartDist && zoomCaps) {
+        e.preventDefault();
+        applyZoom(pinchStartZoom * (jarak(e.touches[0], e.touches[1]) / pinchStartDist));
+        updateZoomActive();
+      }
+    }, { passive: false });
+
+    camStage.addEventListener("touchend", () => { pinchStartDist = 0; });
+
+    // Tap untuk fokus, double tap untuk zoom 1x/2x
+    camStage.addEventListener("click", (e) => {
+      if (e.target.closest("button")) return;
+      const rect = camStage.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      focusRing.style.left = x + "px";
+      focusRing.style.top = y + "px";
+      focusRing.classList.remove("show");
+      void focusRing.offsetWidth;
+      focusRing.classList.add("show");
+
+      const t = currentTrack();
+      if (t && t.applyConstraints) {
+        const px = Math.min(1, Math.max(0, x / rect.width));
+        const py = Math.min(1, Math.max(0, y / rect.height));
+        t.applyConstraints({ advanced: [{ pointsOfInterest: [{ x: px, y: py }] }] }).catch(() => {});
+      }
+
+      const now = Date.now();
+      if (now - lastTap < 320 && zoomCaps) {
+        const target = zoomVal > zoomCaps.min + 0.01 ? zoomCaps.min : Math.min(2, zoomCaps.max);
+        applyZoom(target);
+      }
+      lastTap = now;
+    });
+    function fmtWaktuLengkap(iso) {
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return "-";
+      const hari = d.toLocaleDateString("id-ID", { day: "2-digit", timeZone: "Asia/Jakarta" });
+      const bulan = d.toLocaleDateString("id-ID", { month: "long", timeZone: "Asia/Jakarta" });
+      const tahun = d.toLocaleDateString("id-ID", { year: "numeric", timeZone: "Asia/Jakarta" });
+      const jam = d.toLocaleTimeString("id-ID", {
+        hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false, timeZone: "Asia/Jakarta",
+      });
+      return hari + "-" + bulan + "-" + tahun + " " + jam + " WIB";
+    }
+
+    function bukaPreview(shot) {
+      pendingShot = shot;
+      previewImg.src = shot.img;
+      previewInfo.innerHTML = "";
+      preview.hidden = false;
+      if (!previewHistoryPushed) {
+        try {
+          history.pushState({ timekameraPreview: true }, "", location.href);
+          previewHistoryPushed = true;
+        } catch (e) {}
+      }
+    }
+
+    function tutupPreview() {
+      if (previewHistoryPushed) {
+        previewHistoryPushed = false;
+        try { history.back(); } catch (e) {}
+      }
+      preview.hidden = true;
+      previewImg.src = "";
+      pendingShot = null;
+    }
+
+    window.addEventListener("popstate", () => {
+      if (previewHistoryPushed) {
+        previewHistoryPushed = false;
+        preview.hidden = true;
+        previewImg.src = "";
+        pendingShot = null;
+      }
+    });
+
+    // Ambil snapshot alamat + koordinat untuk stamp foto, tunggu-lah.
+    function snapLokasi(waktuFoto) {
+      return new Promise((resolve) => {
+        const t0 = Date.now();
+        const check = () => {
+          const v = inLokasi.value.trim();
+          if (v && v !== lokasiKoordinat) {
+            resolve({ waktu: waktuFoto, koordinat: lokasiKoordinat, lokasi: v });
+          } else if (Date.now() - t0 > 1800) {
+            resolve({ waktu: waktuFoto, koordinat: lokasiKoordinat, lokasi: v });
+          } else {
+            setTimeout(check, 120);
+          }
+        };
+        check();
+      });
+    }
+
+    btnSnap.addEventListener("click", async () => {
+      if (snapping) return;
+      if (!stream) {
+        fileInput.click();
+        return;
+      }
+      snapping = true;
+
+      const waktuFoto = fmtWaktuLengkap(new Date().toISOString());
+      const meta = await snapLokasi(waktuFoto);
+      setTimeout(() => { snapping = false; }, 600);
+
+      // Efek kamera: kilat + getar
+      camFlash.classList.remove("on");
+      void camFlash.offsetWidth;
+      camFlash.classList.add("on");
+      if (navigator.vibrate) navigator.vibrate(12);
+
+      const img = shrink(video, 720, meta);
+      if (!img) return;
+      bukaPreview({
+        id: Date.now(),
+        img,
+        lokasi: meta.lokasi,
+        baris: inBaris.value.trim(),
+        catatan: inCatatan.value.trim(),
+        at: new Date().toISOString(),
+      });
+    });
+
+    btnRetake.addEventListener("click", tutupPreview);
+    // Unduh foto langsung ke device (cuma download, bukan simpan ke galeri)
+    function downloadShot(shot) {
+      const name =
+        "timekamera_" +
+        new Date(shot.at).toISOString().replace(/[:.]/g, "-") +
+        ".jpg";
+      const a = document.createElement("a");
+      a.href = shot.img;
+      a.download = name;
+      a.click();
+    }
+
+    btnSimpan.addEventListener("click", () => {
+      if (!pendingShot) return;
+      downloadShot(pendingShot);
+      tutupPreview();
+    });
+
+    // Fallback tes di laptop: pilih foto dari file
+    fileInput.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const waktuFoto = fmtWaktuLengkap(new Date().toISOString());
+          const meta = { waktu: waktuFoto, koordinat: lokasiKoordinat, lokasi: inLokasi.value.trim() };
+          const dataUrl = shrink(img, 720, meta);
+          if (!dataUrl) return;
+          bukaPreview({
+            id: Date.now(),
+            img: dataUrl,
+            lokasi: meta.lokasi,
+            baris: inBaris.value.trim(),
+            catatan: inCatatan.value.trim(),
+            at: new Date().toISOString(),
+          });
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+      fileInput.value = "";
+    });
+
+    // Isi lokasi otomatis sesuai nama tempat dari koordinat GPS (reverse geocoding)
+    async function isiLokasiOtomatis() {
+      if (!navigator.geolocation) {
+        ovLokasi.textContent = "GPS tidak didukung";
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          const { latitude, longitude } = pos.coords;
+          const koordinat = latitude.toFixed(5) + ", " + longitude.toFixed(5);
+          lokasiKoordinat = koordinat;
+          inLokasi.value = koordinat;
+          ovKoordinat.textContent = koordinat;
+          try {
+            // Nominatim (OpenStreetMap) — reverse geocoding gratis tanpa API key
+            const res = await fetch(
+              "https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=" +
+                latitude + "&lon=" + longitude + "&zoom=18&addressdetails=1",
+              { headers: { "Accept-Language": "id" } },
+            );
+            if (!res.ok) return;
+            const data = await res.json();
+            const a = data.address || {};
+            const bagian = [
+              a.road || a.pedestrian || a.footway,
+              a.suburb || a.neighbourhood || a.village,
+              a.city || a.town || a.regency || a.county,
+            ].filter(Boolean);
+            const nama = (bagian.length ? bagian.join(", ") : data.display_name || "").trim();
+            if (nama) {
+              inLokasi.value = nama;
+              ovLokasi.textContent = nama;
+            }
+          } catch (e) {
+            // biarkan koordinat kalau gagal ambil nama tempat
+          }
+        },
+        () => { ovLokasi.textContent = "Lokasi tidak tersedia"; },
+        { enableHighAccuracy: true, timeout: 8000 },
+      );
+    }
+    isiLokasiOtomatis();
+
+    btnGallery.addEventListener("click", () => {
+      location.href = "riwayat.html";
+    });
+
+    // Layar tetap nyala selama kamera terbuka
+    async function keepAwake() {
+      try {
+        if ("wakeLock" in navigator) {
+          wakeLock = await navigator.wakeLock.request("screen");
+        }
+      } catch (e) {}
+    }
+    keepAwake();
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") {
+        keepAwake();
+        start().catch(() => {});
+      } else {
+        stop();
+      }
+    });
+
+    // Spasi untuk jepret, Esc untuk ambil ulang (desktop)
+    document.addEventListener("keydown", (e) => {
+      if (e.code === "Space" && preview.hidden) {
+        e.preventDefault();
+        btnSnap.click();
+      }
+      if (e.code === "Space" && !preview.hidden) {
+        e.preventDefault();
+        btnRetake.click();
+      }
+      if (e.key === "Escape" && !preview.hidden) tutupPreview();
+    });
+
+    // jam overlay (tanggal + bulan + waktu)
+    ovTime.textContent = fmtWaktuLengkap(new Date().toISOString());
+    setInterval(() => {
+      ovTime.textContent = fmtWaktuLengkap(new Date().toISOString());
+    }, 1000);
+
+    window.addEventListener("beforeunload", stop);
+
+    render();
+    // Selalu nyalakan kamera otomatis saat menu dibuka
+    start().catch(() => {});
+  </script>
+</body>
+</html>
