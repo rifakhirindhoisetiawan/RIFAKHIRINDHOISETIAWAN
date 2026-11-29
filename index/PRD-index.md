@@ -7,7 +7,7 @@ acuan agar keputusan UI tidak hilang / berubah tanpa sengaja.
 
 ## 1. Bar Header Atas (tanggal · jam · lonceng · pin)
 
-Tema: **kotak tabel Admin Stok Opname** (`public/stok-opname/stock-admin.html`,
+Tema: **kotak tabel Admin Stok Opname** (`stok-opname/stock-admin.html`,
 rule `.table-wrap` ± baris 788–792).
 
 | Elemen | Kelas / ID | Gaya final |
@@ -93,7 +93,7 @@ mudah di-maintenance (jangan ditaruh langsung di `assets/images/`):
 
 Semua referensi sudah di-update: `index.html` (link favicon, apple-touch-icon,
 dan konstanta manifest `ICON192`/`ICON512`), `memos.html`, dan notifikasi
-`public/exp/exp.html`.
+`exp/exp.html`.
 
 **Penting:** semua file ikon sekarang berisi gambar 1024×1024 (uploadan user)
 dengan **sudut melengkung transparan** (radius ~190px), bukan sudut tajam.
@@ -170,11 +170,11 @@ tetap di folder landing tersebut.
 | (saat ini) | Badge jumlah dikotakkan gaya sama dengan tombol panah (krem + garis + radius 8px), ukuran disamakan 32px, jarak dirapatkan, sejajar vertikal dengan panah |
 | `f4b052f` | Posisi pop-up dari rect tombol lonceng + hover hanya di mouse |
 
-Referensi tema: `public/stok-opname/stock-admin.html` (bingkai tabel 1.5px +
-radius 10px, thead krem tanpa garis bawah), `public/musnah/musnah.html`
+Referensi tema: `stok-opname/stock-admin.html` (bingkai tabel 1.5px +
+radius 10px, thead krem tanpa garis bawah), `musnah/musnah.html`
 (search 46px radius 8px).
 
-## 8. Musnah Admin (`public/musnah/musnah-admin.html`)
+## 8. Musnah Admin (`musnah/musnah-admin.html`)
 
 - **Hapus menu**: langsung via tombol `✕` (danger, merah) di kolom AKSI,
   tanpa password konfirmasi dan tanpa menu pop 3-titik.
@@ -188,7 +188,7 @@ radius 10px, thead krem tanpa garis bawah), `public/musnah/musnah.html`
 ### Baris Cari — final (samakan dengan "Cari barang" Admin Stok Opname)
 
 Sumber acuan: `#barangWrap tbody.cari-body input.cari` di
-`public/stok-opname/stock-admin.html` (baris ~1529). Disalin persis,
+`stok-opname/stock-admin.html` (baris ~1529). Disalin persis,
 bukan ditebak dari screenshot.
 
 | Properti | Nilai final |
@@ -212,10 +212,10 @@ Jangan kembalikan ke mono / ke `font:inherit`.
   `f25b4db`, `ea55127`, `4d5eb34`, `f1dc754`, `b104c93`, `52f7a8a`,
   `8f87428`, `d2ab7ae`, `29c5e90`, `803ffa1`.
 
-## 9. Time Kamera (`public/time-kamera/`)
+## 9. Time Kamera (`time-kamera/`)
 
 > **Supabase dipecah per menu:** tiap modul punya `supabase.js` lokal
-> (`public/<modul>/supabase.js`, plus `public/daily-task/utility/supabase.js`)
+> (`public/<modul>/supabase.js`, plus `daily-task/utility/supabase.js`)
 > yang me-re-export **`supabase.js` (root)** → `src/js/supabase.js`. Modul
 > import dari file lokalnya (`./supabase.js`), jadi pindah folder modul nggak
 > memutus link. `index.html` pakai `./supabase.js` (root). `kopi/supabase.js`
