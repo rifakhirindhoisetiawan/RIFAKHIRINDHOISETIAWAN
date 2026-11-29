@@ -4,7 +4,7 @@
    Kalau tabel belum ada, daftar lama dari seed-note-products.json dipakai
    supaya halaman tidak kosong selamanya. */
 
-import { supabase } from '../../supabase.js';
+import { supabase } from './supabase.js';
 
 const TABLE = 'note_products';
 const SEED_URL = 'seed-note-products.json?v=1';

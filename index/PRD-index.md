@@ -214,11 +214,12 @@ Jangan kembalikan ke mono / ke `font:inherit`.
 
 ## 9. Time Kamera (`public/time-kamera/`)
 
-> **Supabase sudah dipisah dari folder `kopi/`:** shim kanonis ada di
-> **`supabase.js` (root)** → `src/js/supabase.js`. Semua modul import dari situ:
-> `../../supabase.js` (dari `public/<modul>/`) atau `../../../supabase.js`
-> (dari `public/<modul>/utility/`). `index.html` pakai `./supabase.js`.
-> Jangan balik ke `../kopi/supabase.js` — path itu bikin halaman blank putih.
+> **Supabase dipecah per menu:** tiap modul punya `supabase.js` lokal
+> (`public/<modul>/supabase.js`, plus `public/daily-task/utility/supabase.js`)
+> yang me-re-export **`supabase.js` (root)** → `src/js/supabase.js`. Modul
+> import dari file lokalnya (`./supabase.js`), jadi pindah folder modul nggak
+> memutus link. `index.html` pakai `./supabase.js` (root). `kopi/supabase.js`
+> tetap ada sebagai shim kompatibel. Jangan balik ke `../kopi/supabase.js`.
 
 - **UI kamera**: card krem, control bar krem, tombol senter/grid/ganti kamera
   kaca putih, shutter ring gelap + isi oranye, zoom pill krem.

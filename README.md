@@ -29,8 +29,10 @@ PWA menu (Supabase). Entry `index.html` → `public/` modules. Start `start.bat`
 ```
 
 Kanonis: `src/`. Shim Supabase kanonis ada di **`supabase.js` (root)** →
-`src/js/supabase.js`. Semua modul (`index.html` & `public/*`) import dari situ,
-bukan dari folder `kopi/` — supaya pindah folder modul nggak memutus path.
+`src/js/supabase.js`. Tiap modul punya `supabase.js` lokal sendiri
+(`public/<modul>/supabase.js`) yang me-re-export shim root; modul import dari
+`./supabase.js`. Index pakai `./supabase.js` (root). Tidak ada modul yang
+import dari folder `kopi/` lagi — supaya pindah folder nggak memutus path.
 
 ## Catatan Styling Admin Kopi
 - `kopi/admin/index.html`: Diselaraskan dengan Admin Stok Opname (`public/plano/admin.html`) mencakup bingkai tabel sudut meluncur (radius 10px), ketebalan garis luar tabel (`1.5px solid rgba(26,25,23,0.3)`), tinggi baris section header dan tabel menu bawah (`36px`), serta warna teks dan thumbnail foto.
