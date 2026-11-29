@@ -332,7 +332,7 @@
 
   let supabasePromise = null;
   function getSupabase() {
-    if (!supabasePromise) supabasePromise = import('../../kopi/supabase.js').then((m) => m.supabase);
+    if (!supabasePromise) supabasePromise = import('../../supabase.js').then((m) => m.supabase);
     return supabasePromise;
   }
 

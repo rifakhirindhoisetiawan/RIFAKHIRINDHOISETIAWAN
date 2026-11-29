@@ -61,8 +61,10 @@ Spesifikasi final UI & fitur modul **KOPI**. Detail teknik ada di
 - Semua impor kanonis: `../src/js/...` (dulu `../../src/js/...`).
 - Manifest: `../manifest.json`.
 - Foto admin: `../assets/images/daily-task/1.jpg`.
-- Di `index.html`: `./kopi/supabase.js`, `kopi/kopi.html`,
-  `kopi/image-index.jpg`.
+- Supabase sudah dipisah: shim kanonis **`supabase.js` (root)**. `index.html`
+  pakai `./supabase.js`; modul `public/*` pakai `../../supabase.js`.
+  `kopi/supabase.js` tetap ada sebagai shim kompatibel.
+- Di `index.html`: `kopi/kopi.html`, `kopi/image-index.jpg`.
 - `resolveLink()` di `kopi.html` sudah disesuaikan: link internal (`pages/`,
   `image-kopi/`, `*.html`) langsung relatif dari `kopi/` tanpa `../`; hanya
   `assets/images/` dan `modul/` yang pakai `../`. Ini yang bikin sebagian menu

@@ -6,7 +6,7 @@ Folder ini berisi fitur **Daily Task** yang sebelumnya di `modul/daily-task.html
 - **Admin:** `daily-task/daily-task-admin.html` (kelola menu, tombol gear di daily-task.html)
 - **Alias:** `daily-task/index.html` (copy dari daily-task.html agar `daily-task/` langsung kebuka)
 - **Compat:** `modul/daily-task.html` + `modul/daily-task-admin.html` masih ada biar bookmark lama tetap jalan
-- **Path:** `../manifest.json`, database via `../kopi/supabase.js` (kanonis di KOPI), `../utility/*.html`, foto admin di `image-daily-task/` (di folder ini)
+- **Path:** `../manifest.json`, database via `../../supabase.js` (shim kanonis di root), `../utility/*.html`, foto admin di `image-daily-task/` (di folder ini)
 
 ## Tabel kegiatan (utility/hari|minggu|bulan + utility/index.html)
 

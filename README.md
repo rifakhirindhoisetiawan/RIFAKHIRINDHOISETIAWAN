@@ -28,7 +28,9 @@ PWA menu (Supabase). Entry `index.html` → `public/` modules. Start `start.bat`
 └─ app-mori/               # proyek terpisah (Capacitor/Mori downloader)
 ```
 
-Kanonis: `src/`. Semua `public/*/supabase.js` & `js/` di root cuma shim biar `../kopi/supabase.js` & `../../js/supabase.js` tetap jalan tanpa pecah link.
+Kanonis: `src/`. Shim Supabase kanonis ada di **`supabase.js` (root)** →
+`src/js/supabase.js`. Semua modul (`index.html` & `public/*`) import dari situ,
+bukan dari folder `kopi/` — supaya pindah folder modul nggak memutus path.
 
 ## Catatan Styling Admin Kopi
 - `kopi/admin/index.html`: Diselaraskan dengan Admin Stok Opname (`public/plano/admin.html`) mencakup bingkai tabel sudut meluncur (radius 10px), ketebalan garis luar tabel (`1.5px solid rgba(26,25,23,0.3)`), tinggi baris section header dan tabel menu bawah (`36px`), serta warna teks dan thumbnail foto.
