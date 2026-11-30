@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>STORAGE</title>
+    <link rel="manifest" href="../manifest.json" />
+    <meta name="theme-color" content="#fffbf2" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      input,textarea,select,button{font-family:inherit}
+      *{margin:0;padding:0;box-sizing:border-box}
+      :root{--mori-bg:#fffbf2;--mori-surface:#f7f3e9;--mori-text:#1a1917;--mori-text-2:#6e6a64;--mori-line:rgba(26,25,23,.14)}
+      html,body{width:100%;background:var(--mori-bg);color:var(--mori-text);font-family:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+      body{padding:12px 18px 40px}
+      .wrap{width:100%;max-width:960px;margin:0 auto}
+      .head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+      .judul{font-size:16px;font-weight:800;letter-spacing:1px;text-transform:uppercase}
+      .count{font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--mori-text-2)}
+      .toolbar{display:flex;gap:8px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+      .btn{height:46px;padding:0 16px;border:1.5px solid rgba(26,25,23,.3);border-radius:10px;background:var(--mori-surface);color:var(--mori-text);font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+      .btn.primary{background:var(--mori-text);color:var(--mori-bg)}
+      .btn:disabled{opacity:.45;cursor:not-allowed}
+      .hint{font-size:11px;font-weight:700;color:var(--mori-text-2);letter-spacing:.4px;margin-bottom:14px;line-height:1.5}
+      .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+      @media (min-width:768px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+      .card{background:var(--mori-surface);border:1.5px solid rgba(26,25,23,.3);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+      .thumb{width:100%;aspect-ratio:9/12;background:#efe9dc;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+      .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+      .thumb .ext{font-size:11px;font-weight:800;letter-spacing:1.4px;color:var(--mori-text-2);text-transform:uppercase}
+      .info{padding:8px 10px;display:flex;flex-direction:column;gap:4px}
+      .nama{font-size:11px;font-weight:700;line-height:1.3;word-break:break-word;text-transform:uppercase}
+      .meta{font-size:9px;font-weight:700;color:var(--mori-text-2);letter-spacing:.4px}
+      .aksi{display:flex;gap:6px;padding:0 10px 10px}
+      .aksi a,.aksi button{flex:1;height:32px;display:flex;align-items:center;justify-content:center;border:1px solid var(--mori-line);border-radius:8px;background:#fff;color:var(--mori-text);font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;text-decoration:none;cursor:pointer}
+      .aksi button.danger{color:#b91c1c;border-color:rgba(185,28,28,.35)}
+      .empty{font-size:11px;font-weight:700;color:var(--mori-text-2);letter-spacing:1px;text-transform:uppercase;text-align:center;padding:40px 10px}
+      #status{font-size:11px;font-weight:700;color:var(--mori-text-2);letter-spacing:.5px;margin-top:10px;min-height:16px}
+      #viewer{position:fixed;inset:0;z-index:1000;background:rgba(26,25,23,.92);display:none;flex-direction:column;padding:12px;gap:10px}
+      #viewer.open{display:flex}
+      #viewer .bar{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#fffbf2;font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase}
+      #viewer .bar button{height:36px;padding:0 14px;border:1px solid rgba(255,251,242,.35);border-radius:8px;background:transparent;color:#fffbf2;font-size:11px;font-weight:700;text-transform:uppercase;cursor:pointer}
+      #viewer iframe,#viewer img{flex:1;width:100%;min-height:0;border:0;background:#fff;object-fit:contain}
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="head">
+        <div class="judul">Storage</div>
+        <div class="count" id="count">0 file</div>
+      </div>
+      <div class="toolbar">
+        <input id="file" type="file" multiple accept="image/*,.pdf,.xls,.xlsx,.doc,.docx" style="display:none" />
+        <button class="btn primary" id="btnUpload" type="button">+ Upload file</button>
+        <button class="btn" id="btnRefresh" type="button">Refresh</button>
+      </div>
+      <div class="hint">File langsung tersimpan di Supabase Storage (bucket public <b>note-foto</b>, folder <b>storage/</b>). Siapa pun bisa melihat & mengunduh lewat menu ini.</div>
+      <div class="grid" id="grid"></div>
+      <div id="status"></div>
+    </div>
+
+    <div id="viewer">
+      <div class="bar"><span id="viewerName"></span><button id="viewerClose" type="button">Tutup</button></div>
+      <iframe id="viewerFrame" hidden></iframe>
+      <img id="viewerImg" alt="preview" hidden />
+    </div>
+
+    <script type="module">
+      import { SUPABASE_URL, SUPABASE_KEY } from './supabase.js';
+
+      const BUCKET = 'note-foto';
+      const PREFIX = 'storage/';
+      const REST = SUPABASE_URL + '/storage/v1';
+      const HEADERS = { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY };
+      const grid = document.getElementById('grid');
+      const count = document.getElementById('count');
+      const status = document.getElementById('status');
+      const fileInput = document.getElementById('file');
+      const viewer = document.getElementById('viewer');
+      const viewerFrame = document.getElementById('viewerFrame');
+      const viewerImg = document.getElementById('viewerImg');
+
+      const publicUrl = (name) =>
+        SUPABASE_URL + '/storage/v1/object/public/' + BUCKET + '/' + PREFIX + encodeURIComponent(name).replace(/%2F/g, '/');
+
+      const esc = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+      function kindOf(name) {
+        const e = (name.split('.').pop() || '').toLowerCase();
+        if (['jpg', 'jpeg', 'png', 'gif', 'webp'].includes(e)) return 'foto';
+        if (e === 'pdf') return 'pdf';
+        if (['xls', 'xlsx', 'csv'].includes(e)) return 'excel';
+        return 'file';
+      }
+
+      function formatSize(n) {
+        if (!n && n !== 0) return '-';
+        return n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+      }
+
+      async function daftar() {
+        status.textContent = 'Memuat daftar file...';
+        try {
+          const res = await fetch(REST + '/object/list/' + BUCKET, {
+            method: 'POST',
+            headers: { ...HEADERS, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ prefix: PREFIX, limit: 200, offset: 0, sortBy: { column: 'name', order: 'asc' } }),
+          });
+          const rows = await res.json();
+          if (!Array.isArray(rows)) throw new Error('Gagal memuat daftar');
+          count.textContent = rows.length + ' file';
+          if (!rows.length) {
+            grid.innerHTML = '<div class="empty" style="grid-column:1/-1">Belum ada file. Klik Upload file.</div>';
+            status.textContent = '';
+            return;
+          }
+          grid.innerHTML = rows.map((r) => {
+            const name = r.name;
+            const url = publicUrl(name);
+            const kind = kindOf(name);
+            const ext = (name.split('.').pop() || 'file').toUpperCase();
+            const thumb = kind === 'foto'
+              ? '<img src="' + esc(url) + '" alt="" loading="lazy" />'
+              : '<span class="ext">' + esc(ext) + '</span>';
+            const tgl = (r.created_at || '').slice(0, 10);
+            const sheetUrl = 'https://docs.google.com/gview?embedded=true&url=' + encodeURIComponent(url);
+            const buka = kind === 'foto' ? url : (kind === 'pdf' ? url : sheetUrl);
+            return '<div class="card">' +
+              '<div class="thumb">' + thumb + '</div>' +
+              '<div class="info"><div class="nama">' + esc(name) + '</div>' +
+              '<div class="meta">' + esc(kind.toUpperCase()) + ' · ' + formatSize(r.metadata && r.metadata.size) + (tgl ? ' · ' + esc(tgl) : '') + '</div></div>' +
+              '<div class="aksi">' +
+                '<a href="' + esc(buka) + '" target="_blank" rel="noopener">Buka</a>' +
+                '<a href="' + esc(url) + '" download>Simpan</a>' +
+                '<button type="button" class="danger" data-hapus="' + esc(name) + '">Hapus</button>' +
+              '</div></div>';
+          }).join('');
+          status.textContent = '';
+        } catch (e) {
+          status.textContent = 'Error: ' + (e.message || e);
+        }
+      }
+
+      async function unggah(files) {
+        if (!files.length) return;
+        status.textContent = 'Mengunggah ' + files.length + ' file...';
+        let sukses = 0;
+        for (const f of files) {
+          try {
+            const nama = Date.now() + '-' + f.name.replace(/[^a-zA-Z0-9._-]+/g, '_');
+            const res = await fetch(REST + '/object/' + BUCKET + '/' + PREFIX + encodeURIComponent(nama), {
+              method: 'POST',
+              headers: { ...HEADERS, 'Content-Type': f.type || 'application/octet-stream', 'x-upsert': 'true' },
+              body: f,
+            });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            sukses++;
+          } catch (e) {
+            status.textContent = 'Gagal upload ' + f.name + ': ' + e.message;
+          }
+        }
+        status.textContent = sukses + ' file berhasil diunggah.';
+        fileInput.value = '';
+        daftar();
+      }
+
+      document.getElementById('btnUpload').addEventListener('click', () => fileInput.click());
+      document.getElementById('btnRefresh').addEventListener('click', daftar);
+      fileInput.addEventListener('change', () => unggah(Array.from(fileInput.files || [])));
+
+      grid.addEventListener('click', async (e) => {
+        const btn = e.target.closest('[data-hapus]');
+        if (!btn) return;
+        const name = btn.dataset.hapus;
+        if (!confirm('Hapus file "' + name + '"?')) return;
+        const res = await fetch(REST + '/object/' + BUCKET + '/' + PREFIX + encodeURIComponent(name), {
+          method: 'DELETE', headers: HEADERS,
+        });
+        if (res.ok) daftar();
+        else status.textContent = 'Gagal hapus (HTTP ' + res.status + ')';
+      });
+
+      function tutupViewer() {
+        viewer.classList.remove('open');
+        viewerFrame.hidden = true;
+        viewerImg.hidden = true;
+        viewerFrame.src = '';
+        viewerImg.src = '';
+      }
+      document.getElementById('viewerClose').addEventListener('click', tutupViewer);
+      window.addEventListener('keydown', (e) => { if (e.key === 'Escape') tutupViewer(); });
+
+      daftar();
+    </script>
+  </body>
+</html>
