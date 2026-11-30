@@ -22,7 +22,8 @@ oleh siapa pun kapan saja.
   `↻` refresh), baris cari input transparan dengan placeholder **CARI** mono
   bold, header krem mono uppercase, baris tabel bg `--mori-bg` tanpa garis
   bawah. Tabel `min-width:560px` → scroll horizontal di HP.
-- Kolom: NO, FILE (nama + tanggal, klik untuk preview), JENIS, UKURAN, AKSI.
+- Kolom: NO, FILE (nama + tanggal, klik untuk preview), JENIS, AKSI.
+  **Kolom UKURAN sengaja dihapus** (permintaan user) — jangan ditambahkan lagi.
 - Tombol aksi 32px putih + garis + radius 8px: **Buka** (preview), **Simpan**
   (download), **Edit** (ganti nama), **Hapus** (merah). Font **Inter**.
 - **Ganti nama** pakai `POST /storage/v1/object/move` dengan

@@ -40,7 +40,6 @@
       .menu-table th.c-no,.menu-table td.c-no{width:36px !important;min-width:36px;max-width:36px;padding:0 2px !important;text-align:center;font-family:"JetBrains Mono",ui-monospace,monospace;color:var(--mori-text-2);font-size:11px}
       .c-file{width:auto;min-width:300px}
       .c-kind{width:82px;text-align:center}
-      .c-size{width:86px;text-center:center}
       .c-aksi{width:132px;text-align:right;padding-right:8px !important}
       .file-cell{display:flex;align-items:center;gap:8px;min-width:0}
       .thumb-mini{width:64px;height:72px;flex:0 0 64px;border-radius:6px;overflow:hidden;background:#efe9dc;display:flex;align-items:center;justify-content:center;border:1px solid var(--mori-line)}
@@ -81,14 +80,13 @@
         <table class="menu-table">
           <colgroup>
             <col style="width:36px" />
-            <col style="width:226px" />
-            <col style="width:76px" />
-            <col style="width:78px" />
             <col style="width:300px" />
+            <col style="width:90px" />
+            <col style="width:254px" />
           </colgroup>
           <thead>
             <tr>
-              <th colspan="5" class="tool-th">
+              <th colspan="4" class="tool-th">
                 <div class="tulis-in">
                   <input id="file" type="file" multiple accept="image/*,.pdf,.xls,.xlsx,.doc,.docx" style="display:none" />
                   <button class="btn-ico" id="btnUpload" type="button" title="Upload file">+</button>
@@ -102,7 +100,7 @@
               </th>
             </tr>
             <tr>
-              <th colspan="5" class="search-th">
+              <th colspan="4" class="search-th">
                 <div class="search-box"><input id="search" type="text" placeholder="CARI" autocomplete="off" /></div>
               </th>
             </tr>
@@ -110,12 +108,11 @@
               <th class="c-no">NO</th>
               <th class="c-file">FILE</th>
               <th class="c-kind">JENIS</th>
-              <th class="c-size">UKURAN</th>
               <th class="c-aksi">AKSI</th>
             </tr>
           </thead>
           <tbody id="list">
-            <tr><td colspan="5"><div class="empty">Memuat...</div></td></tr>
+            <tr><td colspan="4"><div class="empty">Memuat...</div></td></tr>
           </tbody>
         </table>
       </div>
@@ -169,7 +166,7 @@
           return cocok && (filterAktif === 'semua' || jenis === filterAktif);
         });
         if (!rows.length) {
-          listEl.innerHTML = '<tr><td colspan="5"><div class="empty">' + (semua.length ? 'Tidak ada file cocok' : 'Belum ada file. Klik + untuk upload.') + '</div></td></tr>';
+          listEl.innerHTML = '<tr><td colspan="4"><div class="empty">' + (semua.length ? 'Tidak ada file cocok' : 'Belum ada file. Klik + untuk upload.') + '</div></td></tr>';
           return;
         }
         listEl.innerHTML = rows.map((r, i) => {
@@ -189,7 +186,6 @@
               '<div class="nama" data-preview="' + esc(name) + '">' + esc(name) + '</div>' +
               '<div class="meta">' + esc(tgl) + '</div></div></div></td>' +
             '<td class="c-kind"><span class="badge ' + kind + '">' + esc(kind) + '</span></td>' +
-            '<td class="c-size"><span class="kind">' + esc(formatSize(r.metadata && r.metadata.size)) + '</span></td>' +
             '<td class="c-aksi"><div class="acts">' +
               '<a class="act" href="' + esc(buka) + '" target="_blank" rel="noopener" title="Buka">Buka</a>' +
               '<a class="act" href="' + esc(url) + '" download title="Simpan">Simpan</a>' +
