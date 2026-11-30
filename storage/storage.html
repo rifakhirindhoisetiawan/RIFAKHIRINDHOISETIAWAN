@@ -40,7 +40,7 @@
       .menu-table th.c-no,.menu-table td.c-no{width:36px !important;min-width:36px;max-width:36px;padding:0 2px !important;text-align:center;font-family:"JetBrains Mono",ui-monospace,monospace;color:var(--mori-text-2);font-size:11px}
       .c-file{width:auto;min-width:300px}
       .c-kind{width:82px;text-align:center}
-      .c-aksi{width:132px;text-align:right;padding-right:8px !important}
+      .c-aksi{width:180px;text-align:center;padding:0 8px !important}
       .file-cell{display:flex;align-items:center;gap:8px;min-width:0}
       .thumb-mini{width:64px;height:72px;flex:0 0 64px;border-radius:6px;overflow:hidden;background:#efe9dc;display:flex;align-items:center;justify-content:center;border:1px solid var(--mori-line)}
       .thumb-mini img{width:100%;height:100%;object-fit:cover;display:block}
@@ -61,8 +61,8 @@
       .menu-table tbody tr.row-pdf td{height:92px;background:#fffafa}
       .menu-table tbody tr.row-excel td{height:92px;background:#fafffa}
       .menu-table tbody tr.row-file td{height:92px;background:var(--mori-bg)}
-      .acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;width:100%;max-width:160px;margin-left:auto}
-      .act{width:100%;height:32px;padding:0 6px;white-space:nowrap;display:flex;align-items:center;justify-content:center;border:1px solid var(--mori-line);border-radius:8px;background:#fff;color:var(--mori-text);font-size:9px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;text-decoration:none;cursor:pointer}
+      .acts{display:grid;grid-template-columns:repeat(2,32px);gap:6px;justify-content:center}
+      .act{width:32px;height:32px;padding:0;display:flex;align-items:center;justify-content:center;border:1px solid var(--mori-line);border-radius:8px;background:#fff;color:var(--mori-text);font-size:16px;font-weight:700;line-height:1;text-decoration:none;cursor:pointer}
       .act.danger{color:#b91c1c;border-color:rgba(185,28,28,.35)}
       .empty{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:11px;font-weight:700;color:var(--mori-text-2);letter-spacing:1px;text-transform:uppercase;text-align:center;padding:30px 10px}
       .hint{font-size:11px;font-weight:700;color:var(--mori-text-2);letter-spacing:.4px;margin:12px 2px 0;line-height:1.5}
@@ -187,10 +187,10 @@
               '<div class="meta">' + esc(tgl) + (r.metadata && r.metadata.size ? ' · ' + esc(formatSize(r.metadata.size)) : '') + '</div></div></div></td>' +
             '<td class="c-kind"><span class="badge ' + kind + '">' + esc(kind) + '</span></td>' +
             '<td class="c-aksi"><div class="acts">' +
-              '<a class="act" href="' + esc(buka) + '" target="_blank" rel="noopener" title="Buka">Buka</a>' +
-              '<a class="act" href="' + esc(url) + '" download title="Simpan">Simpan</a>' +
-              '<button class="act" type="button" data-edit="' + esc(name) + '" title="Ganti nama">Edit</button>' +
-              '<button class="act danger" type="button" data-hapus="' + esc(name) + '" title="Hapus">X</button>' +
+              '<a class="act" href="' + esc(buka) + '" target="_blank" rel="noopener" title="Buka">&#8599;</a>' +
+              '<a class="act" href="' + esc(url) + '" download title="Simpan">&#8595;</a>' +
+              '<button class="act" type="button" data-edit="' + esc(name) + '" title="Ganti nama">&#9998;</button>' +
+              '<button class="act danger" type="button" data-hapus="' + esc(name) + '" title="Hapus">&times;</button>' +
             '</div></td></tr>';
         }).join('');
         const wrap = listEl.closest('.table-wrap');
