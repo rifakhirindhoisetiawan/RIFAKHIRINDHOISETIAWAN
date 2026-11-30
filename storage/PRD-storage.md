@@ -17,9 +17,14 @@ oleh siapa pun kapan saja.
 
 ## Tampilan
 
-- Tema Mori krem, font **Inter**, grid 2 kolom HP / 4 desktop.
-- Kartu: thumbnail (foto langsung tampil; PDF/Excel/excel pakai label ekstensi),
-  nama, jenis + ukuran + tanggal, tombol **Buka**, **Simpan**, **Hapus**.
+- UI atas **sama persis dengan admin lain**: `.table-wrap` bingkai
+  **1.5px rgba(26,25,23,.3)** + radius **10px**, baris tombol krem (`+` upload,
+  `↻` refresh), baris cari input transparan dengan placeholder **CARI** mono
+  bold, header krem mono uppercase, baris tabel bg `--mori-bg` tanpa garis
+  bawah. Tabel `min-width:560px` → scroll horizontal di HP.
+- Kolom: NO, FILE (nama + tanggal, klik untuk preview), JENIS, UKURAN, AKSI.
+- Tombol aksi 32px putih + garis + radius 8px: **Buka** (preview), **Simpan**
+  (download), **Hapus** (merah). Font **Inter** seperti halaman lain.
 - Preview: foto/PDF dibuka langsung; Excel/Sheets pakai Google Docs viewer
   (`docs.google.com/gview?embedded=true&url=<encoded>`).
 - Header: judul STORAGE, jumlah file, tombol **Upload file** dan **Refresh**.
