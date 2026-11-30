@@ -79,6 +79,13 @@
     <div class="wrap">
       <div class="table-wrap">
         <table class="menu-table">
+          <colgroup>
+            <col style="width:36px" />
+            <col style="width:300px" />
+            <col style="width:82px" />
+            <col style="width:86px" />
+            <col style="width:176px" />
+          </colgroup>
           <thead>
             <tr>
               <th colspan="5" class="tool-th">
@@ -189,6 +196,8 @@
               '<button class="act danger" type="button" data-hapus="' + esc(name) + '" title="Hapus">X</button>' +
             '</div></td></tr>';
         }).join('');
+        const wrap = listEl.closest('.table-wrap');
+        if (wrap) wrap.scrollLeft = 0;
       }
 
       async function daftar() {
