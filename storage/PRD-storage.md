@@ -24,7 +24,11 @@ oleh siapa pun kapan saja.
   bawah. Tabel `min-width:560px` → scroll horizontal di HP.
 - Kolom: NO, FILE (nama + tanggal, klik untuk preview), JENIS, UKURAN, AKSI.
 - Tombol aksi 32px putih + garis + radius 8px: **Buka** (preview), **Simpan**
-  (download), **Hapus** (merah). Font **Inter** seperti halaman lain.
+  (download), **Edit** (ganti nama), **Hapus** (merah). Font **Inter**.
+- **Ganti nama** pakai `POST /storage/v1/object/move` dengan
+  `{bucketId, sourceKey: "storage/<lama>", destinationKey: "storage/<baru>"}`
+  (anon diizinkan). Nama baru otomatis dapat ekstensi aslinya, prefix
+  timestamp dibuang di prompt, karakter aneh diganti `_`.
 
 ### Tampilan per kategori (beda UI)
 

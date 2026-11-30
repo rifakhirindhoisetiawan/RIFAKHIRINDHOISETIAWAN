@@ -81,10 +81,10 @@
         <table class="menu-table">
           <colgroup>
             <col style="width:36px" />
-            <col style="width:270px" />
-            <col style="width:82px" />
-            <col style="width:86px" />
-            <col style="width:206px" />
+            <col style="width:226px" />
+            <col style="width:76px" />
+            <col style="width:78px" />
+            <col style="width:300px" />
           </colgroup>
           <thead>
             <tr>
@@ -193,6 +193,7 @@
             '<td class="c-aksi"><div class="acts">' +
               '<a class="act" href="' + esc(buka) + '" target="_blank" rel="noopener" title="Buka">Buka</a>' +
               '<a class="act" href="' + esc(url) + '" download title="Simpan">Simpan</a>' +
+              '<button class="act" type="button" data-edit="' + esc(name) + '" title="Ganti nama">Edit</button>' +
               '<button class="act danger" type="button" data-hapus="' + esc(name) + '" title="Hapus">X</button>' +
             '</div></td></tr>';
         }).join('');
@@ -253,6 +254,38 @@
       }));
 
       listEl.addEventListener('click', async (e) => {
+        const edit = e.target.closest('[data-edit]');
+        if (edit) {
+          const lama = edit.dataset.edit;
+          const titik = lama.lastIndexOf('.');
+          const ext = titik > 0 ? lama.slice(titik) : '';
+         const dasar = titik > 0 ? lama.slice(0, titik) : lama;
+          const bersih = dasar.replace(/^\d+-/, '');
+          const input = prompt('Nama baru (tanpa perlu pakai ekstensi):', bersih);
+          if (input === null) return;
+          let baru = input.trim();
+          if (!baru) { status.textContent = 'Nama nggak boleh kosong.'; return; }
+          if (!baru.toLowerCase().endsWith(ext.toLowerCase())) baru += ext;
+          baru = baru.replace(/[^a-zA-Z0-9._-]+/g, '_');
+          if (baru === lama) return;
+          status.textContent = 'Mengganti nama...';
+          try {
+            const res = await fetch(REST + '/object/move', {
+              method: 'POST',
+              headers: { ...HEADERS, 'Content-Type': 'application/json' },
+              body: JSON.stringify({ bucketId: BUCKET, sourceKey: PREFIX + lama, destinationKey: PREFIX + baru }),
+            });
+            if (!res.ok) {
+              const j = await res.json().catch(() => ({}));
+              throw new Error(j.message || ('HTTP ' + res.status));
+            }
+            status.textContent = 'Nama berhasil diganti jadi ' + baru;
+            daftar();
+          } catch (err) {
+            status.textContent = 'Gagal ganti nama: ' + err.message;
+          }
+          return;
+        }
         const del = e.target.closest('[data-hapus]');
         if (del) {
           const name = del.dataset.hapus;
