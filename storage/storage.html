@@ -35,14 +35,33 @@
       .search-box input{flex:1;min-width:0;height:44px;padding:0;font:inherit;font-size:13px;font-weight:700;color:var(--mori-text);background:transparent;border:none;border-radius:0;outline:none;text-transform:uppercase;-webkit-appearance:none;appearance:none}
       .search-box input::placeholder{color:var(--mori-text-2);opacity:1;font-weight:700}
 
+      .chip{height:26px;padding:0 10px;border:1px solid var(--mori-line);border-radius:8px;background:transparent;color:var(--mori-text-2);font-family:"JetBrains Mono",ui-monospace,monospace;font-size:9px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;cursor:pointer}
+      .chip.on{background:var(--mori-text);color:var(--mori-bg);border-color:var(--mori-text)}
       .c-no{width:36px;text-align:center;font-family:"JetBrains Mono",ui-monospace,monospace;color:var(--mori-text-2);font-size:11px}
       .c-file{width:auto;min-width:180px}
       .c-kind{width:82px;text-align:center}
       .c-size{width:86px;text-center:center}
       .c-aksi{width:132px;text-align:right;padding-right:8px !important}
-      .nama{font-family:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;color:var(--mori-text);font-weight:700;font-size:11px;letter-spacing:.3px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+      .file-cell{display:flex;align-items:center;gap:8px;min-width:0}
+      .thumb-mini{width:30px;height:40px;flex:0 0 30px;border-radius:5px;overflow:hidden;background:#efe9dc;display:flex;align-items:center;justify-content:center;border:1px solid var(--mori-line)}
+      .thumb-mini img{width:100%;height:100%;object-fit:cover;display:block}
+      .ico-mini{width:30px;height:40px;flex:0 0 30px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:9px;font-weight:800;border:1px solid currentColor}
+      .ico-mini.pdf{color:#b91c1c;background:#fdf1f1}
+      .ico-mini.excel{color:#15803d;background:#f0f8f0}
+      .ico-mini.file{color:var(--mori-text-2);background:var(--mori-surface)}
+      .nama{font-family:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;color:var(--mori-text);font-weight:700;font-size:11px;letter-spacing:.3px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;min-width:0}
       .meta{font-size:9px;color:var(--mori-text-2);font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:700;margin-top:2px}
       .kind{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:10px;font-weight:700;color:var(--mori-text-2);text-transform:uppercase}
+      .badge{display:inline-block;padding:3px 6px;border-radius:6px;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:9px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;border:1px solid currentColor}
+      .badge.foto{color:#1d4ed8;background:#eef3fd}
+      .badge.pdf{color:#b91c1c;background:#fdf1f1}
+      .badge.excel{color:#15803d;background:#f0f8f0}
+      .badge.file{color:var(--mori-text-2);background:var(--mori-surface)}
+      /* tiap jenis punya tinggi & latar beda */
+      .menu-table tbody tr.row-foto td{height:70px;background:#fdfdfb}
+      .menu-table tbody tr.row-pdf td{height:52px;background:#fffafa}
+      .menu-table tbody tr.row-excel td{height:52px;background:#fafffa}
+      .menu-table tbody tr.row-file td{height:46px;background:var(--mori-bg)}
       .acts{display:flex;gap:4px;justify-content:flex-end;align-items:center}
       .act{width:32px;height:32px;flex:0 0 32px;display:flex;align-items:center;justify-content:center;border:1px solid var(--mori-line);border-radius:8px;background:#fff;color:var(--mori-text);font-size:10px;font-weight:700;text-decoration:none;cursor:pointer}
       .act.danger{color:#b91c1c;border-color:rgba(185,28,28,.35)}
@@ -67,7 +86,11 @@
                   <input id="file" type="file" multiple accept="image/*,.pdf,.xls,.xlsx,.doc,.docx" style="display:none" />
                   <button class="btn-ico" id="btnUpload" type="button" title="Upload file">+</button>
                   <button class="btn-ico" id="btnRefresh" type="button" title="Refresh">&#8635;</button>
-                  <span class="mode">Foto · PDF · Excel · Word</span>
+                  <button class="chip on" type="button" data-filter="semua">Semua</button>
+                  <button class="chip" type="button" data-filter="foto">Foto</button>
+                  <button class="chip" type="button" data-filter="pdf">PDF</button>
+                  <button class="chip" type="button" data-filter="excel">Excel</button>
+                  <button class="chip" type="button" data-filter="file">Lain</button>
                 </div>
               </th>
             </tr>
@@ -114,6 +137,7 @@
       const viewerFrame = document.getElementById('viewerFrame');
       const viewerImg = document.getElementById('viewerImg');
       let semua = [];
+      let filterAktif = 'semua';
 
       const publicUrl = (name) =>
         SUPABASE_URL + '/storage/v1/object/public/' + BUCKET + '/' + PREFIX + encodeURIComponent(name).replace(/%2F/g, '/');
@@ -133,7 +157,11 @@
 
       function render() {
         const q = (searchEl.value || '').trim().toLowerCase();
-        const rows = semua.filter((r) => !q || (r.name || '').toLowerCase().includes(q));
+        const rows = semua.filter((r) => {
+          const cocok = !q || (r.name || '').toLowerCase().includes(q);
+          const jenis = kindOf(r.name);
+          return cocok && (filterAktif === 'semua' || jenis === filterAktif);
+        });
         if (!rows.length) {
           listEl.innerHTML = '<tr><td colspan="5"><div class="empty">' + (semua.length ? 'Tidak ada file cocok' : 'Belum ada file. Klik + untuk upload.') + '</div></td></tr>';
           return;
@@ -146,11 +174,15 @@
           const buka = kind === 'excel' || kind === 'file'
             ? 'https://docs.google.com/gview?embedded=true&url=' + encodeURIComponent(url)
             : url;
-          return '<tr data-nama="' + esc(name) + '">' +
+          const icon = kind === 'foto'
+            ? '<div class="thumb-mini"><img src="' + esc(url) + '" alt="" loading="lazy" /></div>'
+            : '<div class="ico-mini ' + kind + '">' + (kind === 'pdf' ? 'PDF' : kind === 'excel' ? 'XLS' : 'FILE') + '</div>';
+          return '<tr class="row-' + kind + '" data-nama="' + esc(name) + '">' +
             '<td class="c-no">' + (i + 1) + '</td>' +
-            '<td class="c-file"><div class="nama" data-preview="' + esc(name) + '">' + esc(name) + '</div>' +
-              '<div class="meta">' + esc(tgl) + '</div></td>' +
-            '<td class="c-kind"><span class="kind">' + esc(kind) + '</span></td>' +
+            '<td class="c-file"><div class="file-cell">' + icon + '<div style="min-width:0">' +
+              '<div class="nama" data-preview="' + esc(name) + '">' + esc(name) + '</div>' +
+              '<div class="meta">' + esc(tgl) + '</div></div></div></td>' +
+            '<td class="c-kind"><span class="badge ' + kind + '">' + esc(kind) + '</span></td>' +
             '<td class="c-size"><span class="kind">' + esc(formatSize(r.metadata && r.metadata.size)) + '</span></td>' +
             '<td class="c-aksi"><div class="acts">' +
               '<a class="act" href="' + esc(buka) + '" target="_blank" rel="noopener" title="Buka">Buka</a>' +
@@ -205,6 +237,12 @@
       document.getElementById('btnRefresh').addEventListener('click', daftar);
       fileInput.addEventListener('change', () => unggah(Array.from(fileInput.files || [])));
       searchEl.addEventListener('input', render);
+      document.querySelectorAll('.chip').forEach((c) => c.addEventListener('click', () => {
+        document.querySelectorAll('.chip').forEach((x) => x.classList.remove('on'));
+        c.classList.add('on');
+        filterAktif = c.dataset.filter;
+        render();
+      }));
 
       listEl.addEventListener('click', async (e) => {
         const del = e.target.closest('[data-hapus]');

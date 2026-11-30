@@ -25,6 +25,18 @@ oleh siapa pun kapan saja.
 - Kolom: NO, FILE (nama + tanggal, klik untuk preview), JENIS, UKURAN, AKSI.
 - Tombol aksi 32px putih + garis + radius 8px: **Buka** (preview), **Simpan**
   (download), **Hapus** (merah). Font **Inter** seperti halaman lain.
+
+### Tampilan per kategori (beda UI)
+
+| Jenis | Ciri visual |
+|---|---|
+| **Foto** | Baris lebih tinggi (70px), thumbnail 30×40 di kolom FILE, badge biru `FOTO`, latar `#fdfdfb` |
+| **PDF** | Ikon kotak merah `PDF`, badge merah, latar `#fffafa`, baris 52px |
+| **Excel** | Ikon hijau `XLS`, badge hijau, latar `#fafffa`, baris 52px |
+| **Lain** | Ikon abu `FILE`, badge abu, latar krem, baris 46px |
+
+- Chip filter di baris tombol: **Semua / Foto / PDF / Excel / Lain**.
+- Filter bebarengan dengan kolom cari CARI.
 - Preview: foto/PDF dibuka langsung; Excel/Sheets pakai Google Docs viewer
   (`docs.google.com/gview?embedded=true&url=<encoded>`).
 - Header: judul STORAGE, jumlah file, tombol **Upload file** dan **Refresh**.
