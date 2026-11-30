@@ -61,8 +61,8 @@
       .menu-table tbody tr.row-pdf td{height:92px;background:#fffafa}
       .menu-table tbody tr.row-excel td{height:92px;background:#fafffa}
       .menu-table tbody tr.row-file td{height:92px;background:var(--mori-bg)}
-      .acts{display:flex;gap:5px;justify-content:flex-end;align-items:center;flex-wrap:nowrap}
-      .act{min-width:30px;height:32px;padding:0 8px;flex:0 0 auto;white-space:nowrap;display:flex;align-items:center;justify-content:center;border:1px solid var(--mori-line);border-radius:8px;background:#fff;color:var(--mori-text);font-size:9px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;text-decoration:none;cursor:pointer}
+      .acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;width:100%;max-width:160px;margin-left:auto}
+      .act{width:100%;height:32px;padding:0 6px;white-space:nowrap;display:flex;align-items:center;justify-content:center;border:1px solid var(--mori-line);border-radius:8px;background:#fff;color:var(--mori-text);font-size:9px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;text-decoration:none;cursor:pointer}
       .act.danger{color:#b91c1c;border-color:rgba(185,28,28,.35)}
       .empty{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:11px;font-weight:700;color:var(--mori-text-2);letter-spacing:1px;text-transform:uppercase;text-align:center;padding:30px 10px}
       .hint{font-size:11px;font-weight:700;color:var(--mori-text-2);letter-spacing:.4px;margin:12px 2px 0;line-height:1.5}
@@ -80,9 +80,9 @@
         <table class="menu-table">
           <colgroup>
             <col style="width:36px" />
-            <col style="width:300px" />
+            <col style="width:374px" />
             <col style="width:90px" />
-            <col style="width:254px" />
+            <col style="width:180px" />
           </colgroup>
           <thead>
             <tr>
