@@ -17,6 +17,7 @@
     <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" /></noscript>
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" onload="window.dispatchEvent(new Event('katex-siap'))"></script>
     <style>
+      input,textarea,select,button{font-family:inherit}
       :root {
         --mori-bg: #fffbf2;
         --mori-surface: #f7f3e9;
@@ -25,7 +26,7 @@
         --mori-line: rgba(26, 25, 23, 0.14);
         --mori-accent: #1a1917;
         --mori-danger: #b91c1c;
-        --mori-mono: "JetBrains Mono", ui-monospace, monospace;
+        --mori-mono: Inter, Segoe UI, system-ui, -apple-system, sans-serif;
       }
       * { box-sizing: border-box; margin: 0; padding: 0; }
       html, body { width: 100%; height: 100%; background: var(--mori-bg); }
@@ -66,16 +67,16 @@
       .cf-bg{position:fixed;inset:0;z-index:2000;background:rgba(26,25,23,.5);display:flex;align-items:center;justify-content:center;padding:18px}
       .cf-bg[hidden]{display:none}
       .cf-card{width:min(340px,100%);background:var(--mori-bg);border:1.5px solid rgba(26,25,23,.3);border-radius:10px;padding:0;overflow:hidden}
-      .cf-title{font-family:var(--mori-mono);font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--mori-text);background:var(--mori-surface);padding:10px 12px;border-bottom:1px solid var(--mori-line)}
-      .cf-msg{font-family:var(--mori-mono);font-size:11px;font-weight:700;line-height:1.5;color:var(--mori-text-2);padding:12px;word-break:break-word;background:var(--mori-bg)}
+      .cf-title{font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--mori-text);background:var(--mori-surface);padding:10px 12px;border-bottom:1px solid var(--mori-line)}
+      .cf-msg{font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;font-size:11px;font-weight:700;line-height:1.5;color:var(--mori-text-2);padding:12px;word-break:break-word;background:var(--mori-bg)}
       .cf-actions{display:flex;gap:8px;padding:0 12px 12px;background:var(--mori-bg)}
-      .cf-btn{flex:1;height:38px;border:1px solid var(--mori-line);border-radius:8px;background:#fff;color:var(--mori-text);font-family:var(--mori-mono);font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;cursor:pointer}
+      .cf-btn{flex:1;height:38px;border:1px solid var(--mori-line);border-radius:8px;background:#fff;color:var(--mori-text);font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;cursor:pointer}
       .cf-danger{background:var(--mori-danger);border-color:var(--mori-danger);color:#fff}
       .tabel { width: 100%; border-collapse: collapse; font-size: 13px; table-layout: fixed; }
       .tabel thead th {
         position: sticky; top: 0; z-index: 1;
         background: var(--mori-surface); color: var(--mori-text-2);
-        font-family: var(--mori-mono); font-size: 11px; font-weight: 800;
+        font-family: Inter, Segoe UI, system-ui, -apple-system, sans-serif; font-size: 11px; font-weight: 800;
         letter-spacing: .6px; text-transform: uppercase; text-align: left;
         height: 36px; padding: 0 12px;
         border-bottom: 1px solid var(--mori-line); white-space: nowrap;
@@ -90,12 +91,12 @@
       .tabel tbody tr:hover td { background: var(--mori-surface); }
       .c-no {
         width: 44px; text-align: center;
-        font-family: var(--mori-mono); font-size: 11px; color: var(--mori-text-2);
+        font-family: Inter, Segoe UI, system-ui, -apple-system, sans-serif; font-size: 11px; color: var(--mori-text-2);
       }
       .tabel th.c-no, .tabel td.c-no { text-align: center; }
       .c-teks { min-width: 0; overflow: hidden; }
       .tabel .c-teks .isi {
-        font-family: var(--mori-mono); font-size: 12px; font-weight: 700;
+        font-family: Inter, Segoe UI, system-ui, -apple-system, sans-serif; font-size: 12px; font-weight: 700;
         letter-spacing: .4px; text-transform: uppercase;
         /* Catatan panjang (hasil ketikan berparagraf) turun baris supaya
            kebaca utuh — catatan pendek tetap tampil satu baris seperti sebelumnya. */
@@ -196,11 +197,11 @@
       .menu-pop[hidden] { display: none; }
 
       .empty {
-        font-family: var(--mori-mono); font-size: 11px; font-weight: 700;
+        font-family: Inter, Segoe UI, system-ui, -apple-system, sans-serif; font-size: 11px; font-weight: 700;
         letter-spacing: 1px; text-transform: uppercase; color: var(--mori-text-2);
       }
       .hint {
-        margin-top: 10px; font-family: var(--mori-mono); font-size: 10px; font-weight: 700;
+        margin-top: 10px; font-family: Inter, Segoe UI, system-ui, -apple-system, sans-serif; font-size: 10px; font-weight: 700;
         letter-spacing: .6px; text-transform: uppercase; color: var(--mori-danger);
         border-left: 3px solid var(--mori-danger); padding: 6px 8px; background: #fdf1f1;
       }
@@ -210,14 +211,14 @@
       .pw-bg { display: none; position: fixed; inset: 0; z-index: 200; background: rgba(26,25,23,.45); align-items: center; justify-content: center; padding: 16px; }
       .pw-bg.open { display: flex; }
       .pw-card { width: 100%; max-width: 360px; background: var(--mori-bg); border: none; border-radius: 8px; padding: 18px; box-shadow: none; }
-      .pw-title { font-family: var(--mori-mono); font-size: 13px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; margin-bottom: 8px; }
+      .pw-title { font-family: Inter, Segoe UI, system-ui, -apple-system, sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; margin-bottom: 8px; }
       .pw-msg { font-size: 12px; color: var(--mori-text-2); line-height: 1.5; margin-bottom: 12px; white-space: pre-line; }
-      .pw-input { width: 100%; padding: 11px 12px; font-family: var(--mori-mono); font-size: 15px; background: var(--mori-surface); border: none; border-radius: 8px; outline: none; }
+      .pw-input { width: 100%; padding: 11px 12px; font-family: Inter, Segoe UI, system-ui, -apple-system, sans-serif; font-size: 15px; background: var(--mori-surface); border: none; border-radius: 8px; outline: none; }
       .pw-input:focus { background: #fffdf7; box-shadow: none; }
-      .pw-error { margin-top: 8px; font-family: var(--mori-mono); font-size: 10px; font-weight: 700; color: var(--mori-danger); }
+      .pw-error { margin-top: 8px; font-family: Inter, Segoe UI, system-ui, -apple-system, sans-serif; font-size: 10px; font-weight: 700; color: var(--mori-danger); }
       .pw-error[hidden] { display: none; }
       .pw-actions { display: flex; gap: 8px; margin-top: 16px; }
-      .pw-btn { flex: 1; padding: 12px; border: none; border-radius: 8px; background: var(--mori-surface); color: var(--mori-text); font-family: var(--mori-mono); font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; cursor: pointer; }
+      .pw-btn { flex: 1; padding: 12px; border: none; border-radius: 8px; background: var(--mori-surface); color: var(--mori-text); font-family: Inter, Segoe UI, system-ui, -apple-system, sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; cursor: pointer; }
       .pw-btn:active { transform: translate(2px,2px); }
       .pw-btn-danger { background: var(--mori-danger); border-color: var(--mori-danger); color: #fff; }
 

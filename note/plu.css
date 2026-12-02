@@ -10,7 +10,7 @@
   --mori-line: rgba(26, 25, 23, 0.14);
   --mori-accent: #1a1917;
   --mori-danger: #b91c1c;
-  --mori-mono: "JetBrains Mono", ui-monospace, monospace;
+  --mori-mono: Inter, Segoe UI, system-ui, -apple-system, sans-serif;
 }
 
 * {
@@ -103,7 +103,7 @@ body {
 .tabel thead th {
   background: var(--mori-surface);
   color: var(--mori-text);
-  font-family: var(--mori-mono);
+  font-family: Inter, Segoe UI, system-ui, -apple-system, sans-serif;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 1px;
@@ -128,14 +128,14 @@ body {
 }
 .c-plu {
   width: 96px;
-  font-family: var(--mori-mono);
+  font-family: Inter, Segoe UI, system-ui, -apple-system, sans-serif;
   font-size: 11px;
 }
 .c-des {
   min-width: 0;
 }
 .tabel .c-des .isi {
-  font-family: var(--mori-mono);
+  font-family: Inter, Segoe UI, system-ui, -apple-system, sans-serif;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.3px;
@@ -159,7 +159,7 @@ body {
   border-radius: 0;
   border: 1px solid var(--mori-line);
   background: var(--mori-surface);
-  font-family: var(--mori-mono);
+  font-family: Inter, Segoe UI, system-ui, -apple-system, sans-serif;
   font-size: 9px;
   font-weight: 700;
   letter-spacing: 0.6px;
@@ -193,7 +193,7 @@ body {
 }
 
 .empty {
-  font-family: var(--mori-mono);
+  font-family: Inter, Segoe UI, system-ui, -apple-system, sans-serif;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 1px;
@@ -203,7 +203,7 @@ body {
 
 .hint {
   margin-top: 10px;
-  font-family: var(--mori-mono);
+  font-family: Inter, Segoe UI, system-ui, -apple-system, sans-serif;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.6px;

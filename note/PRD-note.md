@@ -8,6 +8,10 @@ NOTE — catatan/PLU produk.
 
 ## Aturan
 
+- **Seluruh font teks pakai Inter** (sama seperti Admin SO): semua
+  `var(--mori-mono)`/JetBrains diubah ke
+  `Inter, Segoe UI, system-ui, -apple-system, sans-serif`, plus aturan global
+  `input,textarea,select,button{font-family:inherit}` di setiap halaman.
 - File utama tetap di folder ini; entri menu di `index.html` sudah pakai `note/...`.
 - Supabase: tiap modul punya `supabase.js` lokal → `../supabase.js` (root) → `src/js/supabase.js`.
 - Aset bersama: `../assets/images/`, tema `../public/mori-style.css`, manifest `../manifest.json`.
