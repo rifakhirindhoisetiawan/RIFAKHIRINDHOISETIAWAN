@@ -11,4 +11,7 @@ NOTE — catatan/PLU produk.
 - File utama tetap di folder ini; entri menu di `index.html` sudah pakai `note/...`.
 - Supabase: tiap modul punya `supabase.js` lokal → `../supabase.js` (root) → `src/js/supabase.js`.
 - Aset bersama: `../assets/images/`, tema `../public/mori-style.css`, manifest `../manifest.json`.
+- **Hapus menu & hapus catatan cukup konfirmasi biasa (`confirm`)** — tanpa
+  login/password. Modal password & `signInWithPassword` sudah dihapus dari
+  `note-admin.html` dan `note-view.html`. Jangan dikembalikan.
 - Setiap perubahan final dicatat di sini, lalu di-commit + push ke `origin/main`.
