@@ -14,4 +14,6 @@ NOTE — catatan/PLU produk.
 - **Hapus menu & hapus catatan cukup konfirmasi biasa (`confirm`)** — tanpa
   login/password. Modal password & `signInWithPassword` sudah dihapus dari
   `note-admin.html` dan `note-view.html`. Jangan dikembalikan.
+- `note-admin.html`: tiap baris punya tombol **×** merah langsung (hapus tanpa
+  lewat menu ⋮). Tombol **+** tambah menu ada di pojok kanan atas header.
 - Setiap perubahan final dicatat di sini, lalu di-commit + push ke `origin/main`.

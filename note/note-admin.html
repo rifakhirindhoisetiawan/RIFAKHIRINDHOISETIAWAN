@@ -472,6 +472,7 @@
              '<td class="c-foto">'+thumb+'</td>' +
              '<td class="c-aksi"><div class="acts">' +
                '<button type="button" class="ico" data-dots="'+idAtas+'" title="Aksi" aria-label="Aksi" aria-haspopup="true" aria-expanded="false">⋮</button>' +
+(isAdmin ? '' : '<button type="button" class="ico ico-danger" data-del="'+idAtas+'" title="Hapus" aria-label="Hapus">&times;</button>') +
              '</div></td>' +
              '</tr>';
     }).join('');
@@ -506,6 +507,11 @@
         if (!menuPop.hidden && menuPopAnchor === b) tutupMenuPop();
         else bukaMenuPop(b, isiMenu);
       });
+    });
+
+    // Tombol hapus langsung per baris — tanpa buka menu ⋮, cukup konfirmasi.
+    listEl.querySelectorAll('[data-del]').forEach(b=>{
+      b.addEventListener('click', () => hapusMenu(parseInt(b.dataset.del, 10)));
     });
   }
 
