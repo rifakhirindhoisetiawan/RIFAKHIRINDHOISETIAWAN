@@ -17,7 +17,7 @@
       *{scrollbar-width:none;-ms-overflow-style:none}
       .wrap{width:100%;max-width:800px;margin:0 auto}
       .table-wrap{border:1.5px solid rgba(26,25,23,.3);border-radius:10px;background:var(--mori-bg);overflow-x:auto;-webkit-overflow-scrolling:touch}
-      .menu-table{width:680px;table-layout:fixed;border-collapse:collapse;font-size:12px;background:var(--mori-surface)}
+      .menu-table{width:740px;table-layout:fixed;border-collapse:collapse;font-size:12px;background:var(--mori-surface)}
       .menu-table th{background:var(--mori-surface);color:var(--mori-text);font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;text-align:left;height:34px;padding:0 8px;border-bottom:1px solid var(--mori-line)}
       .menu-table td{height:46px;padding:6px 4px;background:var(--mori-bg);vertical-align:middle}
       .menu-table tbody tr.row-lunas td{opacity:.45;background:var(--mori-surface)}
@@ -33,9 +33,13 @@
       .c-nama{width:auto;min-width:190px}
       .c-jml{width:110px;text-align:right}
       .c-tgl{width:104px;text-align:center}
-      .c-ket{width:150px}
-      .c-st{width:64px;text-align:center}
-      .c-aksi{width:76px;text-align:center}
+      .c-ket{width:130px}
+      .c-bukti{width:80px;text-align:center}
+      .c-st{width:60px;text-align:center}
+      .c-aksi{width:64px;text-align:center}
+      .bukti{width:32px;height:40px;border:1px solid var(--mori-line);border-radius:6px;background:#fff;color:var(--mori-text);font-size:14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;padding:0}
+      .bukti img{width:100%;height:100%;object-fit:cover;display:block}
+      .bukti-kosong{color:var(--mori-text-2)}
       .nama,.ket{font-size:11px;font-weight:700;text-transform:uppercase;outline:none;border-radius:4px;padding:2px 4px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
       .ket{text-transform:none;font-weight:600;color:var(--mori-text-2)}
       .jml,.tgl{font-size:11px;font-weight:700;outline:none;border:0;background:transparent;text-align:right;color:var(--mori-text)}
@@ -54,12 +58,13 @@
       <div class="table-wrap">
         <table class="menu-table">
           <colgroup>
-            <col style="width:36px" /><col style="width:190px" /><col style="width:110px" />
-            <col style="width:104px" /><col style="width:150px" /><col style="width:64px" /><col style="width:76px" />
+            <col style="width:36px" /><col style="width:170px" /><col style="width:100px" />
+            <col style="width:100px" /><col style="width:130px" /><col style="width:80px" />
+            <col style="width:60px" /><col style="width:64px" />
           </colgroup>
           <thead>
             <tr>
-              <th colspan="7" class="tool-th">
+              <th colspan="8" class="tool-th">
                 <form id="form" onsubmit="return false">
                   <div class="tulis-in">
                     <input class="in" id="fNama" placeholder="NAMA" autocomplete="off" />
@@ -71,22 +76,23 @@
               </th>
             </tr>
             <tr>
-              <th colspan="7" class="search-th"><div class="search-box"><input id="search" type="text" placeholder="CARI" autocomplete="off" /></div></th>
+              <th colspan="8" class="search-th"><div class="search-box"><input id="search" type="text" placeholder="CARI" autocomplete="off" /></div></th>
             </tr>
             <tr>
               <th class="c-no">NO</th><th class="c-nama">NAMA</th><th class="c-jml">JUMLAH</th>
-              <th class="c-tgl">TANGGAL</th><th class="c-ket">KETERANGAN</th><th class="c-st">LUNAS</th><th class="c-aksi">AKSI</th>
+              <th class="c-tgl">TANGGAL</th><th class="c-ket">KETERANGAN</th><th class="c-bukti">BUKTI</th><th class="c-st">LUNAS</th><th class="c-aksi">AKSI</th>
             </tr>
           </thead>
-          <tbody id="list"><tr><td colspan="7"><div class="empty">Memuat...</div></td></tr></tbody>
-          <tfoot><tr><td colspan="4" class="tfoot">TOTAL BELUM LUNAS</td><td colspan="3" class="tfoot" id="totalMinus">0</td></tr></tfoot>
+          <tbody id="list"><tr><td colspan="8"><div class="empty">Memuat...</div></td></tr></tbody>
+          <tfoot><tr><td colspan="4" class="tfoot">TOTAL BELUM LUNAS</td><td colspan="4" class="tfoot" id="totalMinus">0</td></tr></tfoot>
         </table>
       </div>
+      <input id="fotoFile" type="file" accept="image/*" style="display:none" />
       <div id="status"></div>
     </div>
 
     <script type="module">
-      import { supabase } from './supabase.js';
+      import { supabase, SUPABASE_URL, SUPABASE_KEY } from './supabase.js';
       const TABLE = 'minus';
       const listEl = document.getElementById('list');
       const searchEl = document.getElementById('search');
@@ -94,7 +100,11 @@
       const fNama = document.getElementById('fNama');
       const fJumlah = document.getElementById('fJumlah');
       const fTanggal = document.getElementById('fTanggal');
+      const fotoFile = document.getElementById('fotoFile');
       let semua = [];
+      let fotoTarget = null;
+      const FOTO_BUCKET = 'note-foto';
+      const FOTO_PREFIX = 'minus/';
 
       const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
       const rupiah = (n) => 'Rp ' + (Number(n || 0)).toLocaleString('id-ID');
@@ -104,7 +114,7 @@
         const q = (searchEl.value || '').trim().toLowerCase();
         const rows = semua.filter((r) => !q || (r.nama || '').toLowerCase().includes(q) || (r.keterangan || '').toLowerCase().includes(q));
         if (!rows.length) {
-          listEl.innerHTML = '<tr><td colspan="7"><div class="empty">' + (semua.length ? 'Tidak ada yang cocok' : 'Belum ada minus. Isi nama & jumlah lalu klik +.') + '</div></td></tr>';
+          listEl.innerHTML = '<tr><td colspan="8"><div class="empty">' + (semua.length ? 'Tidak ada yang cocok' : 'Belum ada minus. Isi nama & jumlah lalu klik +.') + '</div></td></tr>';
         } else {
           listEl.innerHTML = rows.map((m, i) =>
             '<tr data-id="' + esc(m.id) + '"' + (m.lunas ? ' class="row-lunas"' : '') + '>' +
@@ -113,6 +123,8 @@
             '<td class="c-jml"><input class="jml" type="number" step="any" value="' + esc(m.jumlah) + '" data-edit="jumlah" /></td>' +
             '<td class="c-tgl"><input class="tgl" type="date" value="' + esc(m.tanggal) + '" data-edit="tanggal" /></td>' +
             '<td class="c-ket"><div class="ket" contenteditable="true" data-edit="keterangan">' + esc(m.keterangan) + '</div></td>' +
+            '<td class="c-bukti"><button class="bukti' + (m.foto_url ? '' : ' bukti-kosong') + '" type="button" data-foto="' + esc(m.id) + '" title="' + (m.foto_url ? 'Ganti bukti' : 'Upload bukti') + '">' +
+              (m.foto_url ? '<img src="' + esc(m.foto_url) + '" alt="bukti" />' : '&#128193;') + '</button></td>' +
             '<td class="c-st"><input type="checkbox" class="mori-check" data-lunas="' + esc(m.id) + '"' + (m.lunas ? ' checked' : '') + ' title="Tandai lunas" /></td>' +
             '<td class="c-aksi"><button class="act" type="button" data-hapus="' + esc(m.id) + '" title="Hapus">&times;</button></td>' +
             '</tr>'
@@ -127,7 +139,7 @@
         const { data, error } = await supabase.from(TABLE).select('*').order('tanggal', { ascending: false });
         if (error) {
           status.textContent = 'Tabel "' + TABLE + '" belum ada — jalankan minus/setup.sql di Supabase SQL Editor.';
-          listEl.innerHTML = '<tr><td colspan="7"><div class="empty">Tabel belum dibuat</div></td></tr>';
+          listEl.innerHTML = '<tr><td colspan="8"><div class="empty">Tabel belum dibuat</div></td></tr>';
           return;
         }
         semua = data || [];
@@ -178,6 +190,44 @@
         item[field] = nilai;
         render();
       }, true);
+
+      listEl.addEventListener('click', (e) => {
+        const fb = e.target.closest('[data-foto]');
+        if (fb) {
+          fotoTarget = fb.dataset.foto;
+          fotoFile.value = '';
+          fotoFile.click();
+          return;
+        }
+      });
+
+      fotoFile.addEventListener('change', async () => {
+        const file = fotoFile.files && fotoFile.files[0];
+        if (!file || !fotoTarget) return;
+        status.textContent = 'Mengunggah bukti...';
+        const id = fotoTarget;
+        fotoTarget = null;
+        const nama = Date.now() + '-' + id + '-' + file.name.replace(/[^a-zA-Z0-9._-]+/g, '_');
+        const url = SUPABASE_URL + '/storage/v1/object/' + FOTO_BUCKET + '/' + FOTO_PREFIX + encodeURIComponent(nama);
+        const key = SUPABASE_KEY;
+        try {
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { apikey: key, Authorization: 'Bearer ' + key, 'Content-Type': file.type || 'application/octet-stream', 'x-upsert': 'true' },
+            body: file,
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const fotoUrl = SUPABASE_URL + '/storage/v1/object/public/' + FOTO_BUCKET + '/' + FOTO_PREFIX + encodeURIComponent(nama);
+          const { error } = await supabase.from(TABLE).update({ foto_url: fotoUrl, updated_at: new Date().toISOString() }).eq('id', id);
+          if (error) throw new Error(error.message);
+          const item = semua.find((m) => m.id === id);
+          if (item) item.foto_url = fotoUrl;
+          render();
+          status.textContent = 'Bukti tersimpan & tersinkron.';
+        } catch (err) {
+          status.textContent = 'Gagal upload bukti: ' + err.message;
+        }
+      });
 
       listEl.addEventListener('click', async (e) => {
         const btn = e.target.closest('[data-hapus]');
