@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>MINUS</title>
+    <link rel="manifest" href="../manifest.json" />
+    <meta name="theme-color" content="#fffbf2" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      input,textarea,select,button{font-family:inherit}
+      *{margin:0;padding:0;box-sizing:border-box}
+      :root{--mori-bg:#fffbf2;--mori-surface:#f7f3e9;--mori-text:#1a1917;--mori-text-2:#6e6a64;--mori-line:rgba(26,25,23,.14);--mori-danger:#b91c1c}
+      html,body{width:100%;background:var(--mori-bg);color:var(--mori-text);font-family:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+      body{padding:12px 18px 40px;max-width:100%;overflow-x:auto}
+      ::-webkit-scrollbar{width:0;height:0}
+      *{scrollbar-width:none;-ms-overflow-style:none}
+      .wrap{width:100%;max-width:800px;margin:0 auto}
+      .table-wrap{border:1.5px solid rgba(26,25,23,.3);border-radius:10px;background:var(--mori-bg);overflow-x:auto;-webkit-overflow-scrolling:touch}
+      .menu-table{width:680px;table-layout:fixed;border-collapse:collapse;font-size:12px;background:var(--mori-surface)}
+      .menu-table th{background:var(--mori-surface);color:var(--mori-text);font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;text-align:left;height:34px;padding:0 8px;border-bottom:1px solid var(--mori-line)}
+      .menu-table td{height:46px;padding:6px 4px;background:var(--mori-bg);vertical-align:middle}
+      .menu-table tbody tr.row-lunas td{opacity:.45;background:var(--mori-surface)}
+      .tool-th{padding:8px 10px !important;height:auto !important;border-bottom:1px solid var(--mori-line) !important}
+      .tulis-in{display:grid;grid-template-columns:1fr 96px 124px 30px;gap:4px;align-items:center}
+      .in{width:100%;height:32px;padding:0 8px;background:transparent;border:0;border-radius:0;outline:none;font-size:13px;font-weight:700;color:var(--mori-text);min-width:0}
+      .btn-add{width:30px;height:30px;border:1px solid var(--mori-line);border-radius:8px;background:#fff;color:var(--mori-text);font-size:15px;font-weight:700;cursor:pointer}
+      .search-th{padding:0 12px !important;height:44px !important;border-bottom:1px solid var(--mori-line) !important}
+      .search-box{display:flex;align-items:center;min-width:0;height:44px;background:transparent;border:none}
+      .search-box input{flex:1;min-width:0;height:44px;padding:0;font:inherit;font-size:13px;font-weight:700;color:var(--mori-text);background:transparent;border:none;outline:none;text-transform:uppercase}
+      .search-box input::placeholder{color:var(--mori-text-2);opacity:1;font-weight:700}
+      .c-no{width:36px;text-align:center;font-size:11px;color:var(--mori-text-2)}
+      .c-nama{width:auto;min-width:190px}
+      .c-jml{width:110px;text-align:right}
+      .c-tgl{width:104px;text-align:center}
+      .c-ket{width:150px}
+      .c-st{width:64px;text-align:center}
+      .c-aksi{width:76px;text-align:center}
+      .nama,.ket{font-size:11px;font-weight:700;text-transform:uppercase;outline:none;border-radius:4px;padding:2px 4px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .ket{text-transform:none;font-weight:600;color:var(--mori-text-2)}
+      .jml,.tgl{font-size:11px;font-weight:700;outline:none;border:0;background:transparent;text-align:right;color:var(--mori-text)}
+      .tgl{text-align:center}
+      .mori-check{appearance:none;width:24px;height:24px;border:1px solid var(--mori-line);border-radius:6px;background:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+      .mori-check:checked{background:var(--mori-text);border-color:var(--mori-text)}
+      .mori-check:checked::after{content:'';width:5px;height:10px;border:solid var(--mori-bg);border-width:0 2px 2px 0;transform:rotate(45deg);margin-top:-2px}
+      .act{width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--mori-line);border-radius:8px;background:#fff;color:var(--mori-danger);font-size:17px;font-weight:700;line-height:1;cursor:pointer}
+      .empty{font-size:11px;font-weight:700;color:var(--mori-text-2);letter-spacing:1px;text-transform:uppercase;text-align:center;padding:30px 10px}
+      .tfoot td{background:var(--mori-surface);border-top:1px solid var(--mori-line);padding:10px 8px;font-size:12px;font-weight:800;text-align:right}
+      #status{font-size:11px;font-weight:700;color:var(--mori-text-2);letter-spacing:.5px;margin-top:10px;min-height:16px}
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="table-wrap">
+        <table class="menu-table">
+          <colgroup>
+            <col style="width:36px" /><col style="width:190px" /><col style="width:110px" />
+            <col style="width:104px" /><col style="width:150px" /><col style="width:64px" /><col style="width:76px" />
+          </colgroup>
+          <thead>
+            <tr>
+              <th colspan="7" class="tool-th">
+                <form id="form" onsubmit="return false">
+                  <div class="tulis-in">
+                    <input class="in" id="fNama" placeholder="NAMA" autocomplete="off" />
+                    <input class="in" id="fJumlah" type="number" step="any" placeholder="JUMLAH" />
+                    <input class="in" id="fTanggal" type="date" />
+                    <button class="btn-add" id="btnAdd" type="button" title="Tambah">+</button>
+                  </div>
+                </form>
+              </th>
+            </tr>
+            <tr>
+              <th colspan="7" class="search-th"><div class="search-box"><input id="search" type="text" placeholder="CARI" autocomplete="off" /></div></th>
+            </tr>
+            <tr>
+              <th class="c-no">NO</th><th class="c-nama">NAMA</th><th class="c-jml">JUMLAH</th>
+              <th class="c-tgl">TANGGAL</th><th class="c-ket">KETERANGAN</th><th class="c-st">LUNAS</th><th class="c-aksi">AKSI</th>
+            </tr>
+          </thead>
+          <tbody id="list"><tr><td colspan="7"><div class="empty">Memuat...</div></td></tr></tbody>
+          <tfoot><tr><td colspan="4" class="tfoot">TOTAL BELUM LUNAS</td><td colspan="3" class="tfoot" id="totalMinus">0</td></tr></tfoot>
+        </table>
+      </div>
+      <div id="status"></div>
+    </div>
+
+    <script type="module">
+      import { supabase } from './supabase.js';
+      const TABLE = 'minus';
+      const listEl = document.getElementById('list');
+      const searchEl = document.getElementById('search');
+      const status = document.getElementById('status');
+      const fNama = document.getElementById('fNama');
+      const fJumlah = document.getElementById('fJumlah');
+      const fTanggal = document.getElementById('fTanggal');
+      let semua = [];
+
+      const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      const rupiah = (n) => 'Rp ' + (Number(n || 0)).toLocaleString('id-ID');
+      const hariIni = () => new Date().toISOString().slice(0, 10);
+
+      function render() {
+        const q = (searchEl.value || '').trim().toLowerCase();
+        const rows = semua.filter((r) => !q || (r.nama || '').toLowerCase().includes(q) || (r.keterangan || '').toLowerCase().includes(q));
+        if (!rows.length) {
+          listEl.innerHTML = '<tr><td colspan="7"><div class="empty">' + (semua.length ? 'Tidak ada yang cocok' : 'Belum ada minus. Isi nama & jumlah lalu klik +.') + '</div></td></tr>';
+        } else {
+          listEl.innerHTML = rows.map((m, i) =>
+            '<tr data-id="' + esc(m.id) + '"' + (m.lunas ? ' class="row-lunas"' : '') + '>' +
+            '<td class="c-no">' + (i + 1) + '</td>' +
+            '<td class="c-nama"><div class="nama" contenteditable="true" data-edit="nama">' + esc(m.nama) + '</div></td>' +
+            '<td class="c-jml"><input class="jml" type="number" step="any" value="' + esc(m.jumlah) + '" data-edit="jumlah" /></td>' +
+            '<td class="c-tgl"><input class="tgl" type="date" value="' + esc(m.tanggal) + '" data-edit="tanggal" /></td>' +
+            '<td class="c-ket"><div class="ket" contenteditable="true" data-edit="keterangan">' + esc(m.keterangan) + '</div></td>' +
+            '<td class="c-st"><input type="checkbox" class="mori-check" data-lunas="' + esc(m.id) + '"' + (m.lunas ? ' checked' : '') + ' title="Tandai lunas" /></td>' +
+            '<td class="c-aksi"><button class="act" type="button" data-hapus="' + esc(m.id) + '" title="Hapus">&times;</button></td>' +
+            '</tr>'
+          ).join('');
+        }
+        const belum = semua.filter((m) => !m.lunas).reduce((a, m) => a + Number(m.jumlah || 0), 0);
+        document.getElementById('totalMinus').textContent = rupiah(belum);
+      }
+
+      async function muat() {
+        status.textContent = 'Memuat...';
+        const { data, error } = await supabase.from(TABLE).select('*').order('tanggal', { ascending: false });
+        if (error) {
+          status.textContent = 'Tabel "' + TABLE + '" belum ada — jalankan minus/setup.sql di Supabase SQL Editor.';
+          listEl.innerHTML = '<tr><td colspan="7"><div class="empty">Tabel belum dibuat</div></td></tr>';
+          return;
+        }
+        semua = data || [];
+        render();
+        status.textContent = '';
+      }
+
+      document.getElementById('btnAdd').addEventListener('click', async () => {
+        const nama = (fNama.value || '').trim();
+        const jumlah = parseFloat(fJumlah.value);
+        if (!nama || !isFinite(jumlah)) { status.textContent = 'Nama & jumlah wajib diisi.'; return; }
+        const { error } = await supabase.from(TABLE).insert({
+          nama, jumlah, tanggal: fTanggal.value || hariIni(), keterangan: '', lunas: false,
+        });
+        if (error) { status.textContent = 'Gagal tambah: ' + error.message; return; }
+        fNama.value = ''; fJumlah.value = ''; fTanggal.value = '';
+        fNama.focus();
+        muat();
+      });
+
+      searchEl.addEventListener('input', render);
+
+      listEl.addEventListener('change', async (e) => {
+        const cb = e.target.closest('[data-lunas]');
+        if (!cb) return;
+        const id = cb.dataset.lunas;
+        const { error } = await supabase.from(TABLE).update({ lunas: cb.checked, updated_at: new Date().toISOString() }).eq('id', id);
+        if (error) { status.textContent = 'Gagal update: ' + error.message; cb.checked = !cb.checked; return; }
+        const item = semua.find((m) => m.id === id);
+        if (item) item.lunas = cb.checked;
+        render();
+      });
+
+      listEl.addEventListener('blur', async (e) => {
+        const el = e.target.closest('[data-edit]');
+        if (!el) return;
+        const tr = el.closest('tr');
+        if (!tr) return;
+        const id = tr.dataset.id;
+        const field = el.dataset.edit;
+        const item = semua.find((m) => m.id === id);
+        if (!item) return;
+        let nilai = el.tagName === 'INPUT' ? el.value : (el.textContent || '').trim();
+        if (field === 'jumlah') nilai = parseFloat(nilai) || 0;
+        if (String(item[field]) === String(nilai)) return;
+        const { error } = await supabase.from(TABLE).update({ [field]: nilai, updated_at: new Date().toISOString() }).eq('id', id);
+        if (error) { status.textContent = 'Gagal edit: ' + error.message; return; }
+        item[field] = nilai;
+        render();
+      }, true);
+
+      listEl.addEventListener('click', async (e) => {
+        const btn = e.target.closest('[data-hapus]');
+        if (!btn) return;
+        if (!confirm('Hapus catatan ini?')) return;
+        const { error } = await supabase.from(TABLE).delete().eq('id', btn.dataset.hapus);
+        if (error) { status.textContent = 'Gagal hapus: ' + error.message; return; }
+        muat();
+      });
+
+      fTanggal.value = hariIni();
+      muat();
+    </script>
+  </body>
+</html>

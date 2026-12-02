@@ -10,7 +10,7 @@ PWA menu (Supabase). Entry `index.html` → `public/` modules. Start `start.bat`
 ├─ kopi/                   # modul KOPI mandiri + dokumentasinya
 ├─ daily-task/ · dual-kamera/ · exp/ · harga/ · lakasir/ · laporan/ · link/
 ├─ mori/ · musnah/ · nik/ · note/ · ofo/ · plano/ · review/
-├─ stok-opname/ · template/ · time-kamera/ · storage/
+├─ stok-opname/ · template/ · time-kamera/ · storage/ · minus/
 │                          # tiap folder: file modul + PRD-<menu>.md + README-<menu>.md
 ├─ manifest.json           # PWA (start_url ./index.html)
 ├─ memos.html · note.html  # shim redirect
