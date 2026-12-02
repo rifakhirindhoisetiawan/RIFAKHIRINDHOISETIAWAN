@@ -16,6 +16,15 @@
     html,body{max-width:100%;overflow-x:hidden}
     html,body{width:100%;background:#fffbf2}
     body{font-family:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;color:#1a1917;min-height:100vh;overflow-x:hidden}
+    /* Modal konfirmasi hapus */
+    .cf-bg{position:fixed;inset:0;z-index:2000;background:rgba(26,25,23,.5);display:flex;align-items:center;justify-content:center;padding:18px}
+    .cf-bg[hidden]{display:none}
+    .cf-card{width:min(320px,100%);background:var(--mori-bg);border:1.5px solid rgba(26,25,23,.3);border-radius:10px;padding:18px}
+    .cf-title{font-size:14px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px}
+    .cf-msg{font-size:12px;line-height:1.5;color:var(--mori-text-2);margin-bottom:18px;word-break:break-word}
+    .cf-actions{display:flex;gap:8px}
+    .cf-btn{flex:1;height:38px;border:1px solid var(--mori-line);border-radius:8px;background:#fff;color:var(--mori-text);font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;cursor:pointer}
+    .cf-danger{background:var(--mori-danger);border-color:var(--mori-danger);color:#fff}
     ::-webkit-scrollbar{width:0;height:0}
     *{scrollbar-width:none;-ms-overflow-style:none}
     :root{
@@ -593,10 +602,24 @@
     }catch(e){ setFotoHint('Upload foto gagal: '+(e&&e.message?e.message:e)); render(); }
   });
 
+  function konfirmasiHapus(msg){
+    const bg=document.getElementById('cfBg');
+    document.getElementById('cfMsg').textContent=msg||'';
+    bg.hidden=false;
+    return new Promise(res=>{
+      const selesai=(v)=>{ bg.hidden=true; document.getElementById('cfOk').onclick=null; document.getElementById('cfBatal').onclick=null; document.getElementById('cfBg').onclick=null; document.removeEventListener('keydown',esc); res(v); };
+      const esc=(e)=>{ if(e.key==='Escape') selesai(false); };
+      document.getElementById('cfOk').onclick=()=>selesai(true);
+      document.getElementById('cfBatal').onclick=()=>selesai(false);
+      document.getElementById('cfBg').onclick=(e)=>{ if(e.target===bg) selesai(false); };
+      document.addEventListener('keydown',esc);
+    });
+  }
+
   async function hapusMenu(id){
     const m=all.find(x=>x.id===id);
-    // Hapus cukup konfirmasi biasa — tanpa login/password (permintaan user).
-    const ok=confirm('Hapus menu "'+(m?m.title:id)+'" beserta semua catatannya?');
+    // Hapus cukup konfirmasi lewat modal Mori — tanpa login/password.
+    const ok=await konfirmasiHapus('Hapus menu "'+(m?m.title:id)+'" beserta semua catatannya?');
     if(!ok) return;
     const supabase = await getSupabase();
     const {error}=await supabase.from(TABLE).delete().eq('id',id);
@@ -622,5 +645,17 @@
   if('requestIdleCallback' in window) requestIdleCallback(initRealtime,{timeout:2500});
   else setTimeout(initRealtime,1500);
 </script>
+
+<!-- Modal konfirmasi hapus (Mori) -->
+<div class="cf-bg" id="cfBg" hidden>
+  <div class="cf-card" role="alertdialog" aria-modal="true">
+    <div class="cf-title">Hapus data?</div>
+    <div class="cf-msg" id="cfMsg"></div>
+    <div class="cf-actions">
+      <button class="cf-btn" id="cfBatal" type="button">Batal</button>
+      <button class="cf-btn cf-danger" id="cfOk" type="button">Hapus</button>
+    </div>
+  </div>
+</div>
 </body>
 </html>
