@@ -752,6 +752,10 @@
           // (bukan <a>) sehingga tidak bisa diklik, kecuali saat mode
           // semat aktif (untuk menyematkannya).
           const isLocked = !isDisabled && !isPinned(item.label) && !modeSemat;
+          // Menu yang belum disematkan cuma kelihatan "COMING SOON" untuk
+          // semua orang. Nama aslinya tetap dipakai saat mode semat aktif
+          // supaya jelas mau menyematkan menu apa.
+          const labelTampil = isLocked ? "COMING SOON" : item.label;
 
           const a = document.createElement(isDisabled || isLocked ? "div" : "a");
           a.className = "menu-item" + (isDisabled ? " disabled" : "") + (isLocked ? " locked" : "");
@@ -762,7 +766,7 @@
           a.innerHTML = `
             <div class="icon-box">
               <img
-                alt="${item.label}"
+                alt="${labelTampil}"
                 ${item.thumb ? '' : `data-menu="${item.folder}"`}
                 src="${item.thumb || `assets/images/${item.folder}/1.${item.ext}`}"
                 loading="lazy"
@@ -770,7 +774,7 @@
                 onload="this.classList.add('loaded')"
               />
             </div>
-            <span class="label">${item.label}</span>
+            <span class="label">${labelTampil}</span>
           `;
 
           a.addEventListener('click', (e) => {
