@@ -125,6 +125,11 @@ tetap di folder landing tersebut.
   user), tanpa efek tekan. Nama asli tetap muncul saat **mode semat** aktif
   supaya jelas mau menyematkan menu apa.
 - Hanya menu yang **tersimatkan** (baris `.pin-row` atas) yang bisa dibuka.
+- **Klik 2× (double-click) pada menu yang tersemat = langsung buka halamannya.**
+  Klik 1× cuma menandai (tidak pindah halaman). Diterapkan dengan
+  `preventDefault()` di `click` + handler `dblclick` → `location.href`, dan
+  `touch-action:manipulation` supaya HP nggak delay/zoom. Mode semat tetap
+  pakai klik 1× untuk menyemat/membatalkan.
 - Cara membuka/mengunci menu: tekan tombol pin di header (mode semat aktif)
   → semua tile jadi bisa diklik untuk **menyematkan/membatalkan** sematan →
   tekan lagi tombol pin untuk keluar; menu re-render otomatis saat toggle.
