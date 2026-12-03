@@ -448,6 +448,16 @@
     listEl.querySelectorAll('[data-del]').forEach(b=>{
       b.addEventListener('click', () => hapusMenu(parseInt(b.dataset.del, 10)));
     });
+
+    // Klik 2x pada baris menu (kecuali baris ADMIN) -> buka halaman catatannya.
+    listEl.querySelectorAll('tr[data-id]').forEach(tr=>{
+      tr.addEventListener('dblclick', (e) => {
+        if (e.target.closest('button, input, [contenteditable]')) return;
+        const id = tr.dataset.id;
+        if (!id || id === AKUN_TILE) return;
+        window.location.href = 'note-view.html?id=' + encodeURIComponent(id);
+      });
+    });
   }
 
   async function load(){
