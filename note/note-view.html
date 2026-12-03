@@ -55,7 +55,7 @@
          - header krem, teks mono kecil
          - baris 45px, hover krem
          - tombol aksi krem (bukan hitam), hapus tetap merah
-         - aksi per baris diringkas jadi satu tombol tiga titik (⋮)
+         - aksi per baris langsung: tombol edit (✎) dan hapus (×)
          ============================================================ */
       .table-wrap {
         border: 1.5px solid rgba(26, 25, 23, 0.3); border-radius: 10px;
@@ -180,7 +180,7 @@
       }
 
       /* ============================================================
-         MENU AKSI (⋮)
+         MENU AKSI (✎ / ×)
        Aksi per baris (edit / hapus) diringkas jadi satu tombol tiga
        titik. Saat ditekan, tombol aslinya muncul menimpanya di baris
        yang sama. Popup di luar tabel (position:fixed) karena
@@ -273,7 +273,6 @@
     </div>
 
     <!-- Popup aksi (edit / hapus). Harus di luar tabel. -->
-    <div class="menu-pop" id="menuPop" hidden role="group" aria-label="Aksi catatan"></div>
 
     <div class="edit-bg" id="editBg">
       <div class="edit-card">
@@ -395,7 +394,7 @@
       }
 
       /* ============================================================
-         MENU AKSI (⋮)
+         MENU AKSI (✎ / ×)
          Dulu tiap baris punya dua tombol (edit / hapus) sehingga kolom
          Aksi lebar dan baris penuh tombol. Sekarang tiap baris cuma satu
          tombol tiga titik, dan ketika ditekan tombol aslinya muncul
@@ -406,133 +405,6 @@
          memakai overflow:hidden, jadi tombol yang muncul di dalam
          tabel akan terpotong batas tabel.
          ============================================================ */
-      const menuPop = document.getElementById('menuPop');
-      let menuPopAnchor = null;
-
-      const tutupMenuPop = () => {
-        /* Jangan sentuh DOM kalau memang sudah tertutup -- listener
-           scroll bisa memicu ini sangat sering. */
-        if (menuPop.hidden && !menuPopAnchor) return;
-        menuPop.hidden = true;
-        menuPop.innerHTML = '';
-        if (menuPopAnchor) {
-          menuPopAnchor.setAttribute('aria-expanded', 'false');
-          menuPopAnchor.style.visibility = '';
-        }
-        menuPopAnchor = null;
-      };
-
-      const bukaMenuPop = (anchor, items) => {
-        tutupMenuPop();
-        menuPopAnchor = anchor;
-        anchor.style.visibility = 'hidden';
-        items.forEach((it) => {
-          const b = document.createElement('button');
-          b.type = 'button';
-          b.className = 'ico' + (it.bahaya ? ' ico-danger' : '');
-          b.textContent = it.ikon;
-          b.title = it.judul;
-          b.setAttribute('aria-label', it.judul);
-          b.addEventListener('click', () => {
-            tutupMenuPop();
-            it.jalankan();
-          });
-          menuPop.appendChild(b);
-        });
-        menuPop.hidden = false;
-        anchor.setAttribute('aria-expanded', 'true');
-
-        const r = anchor.getBoundingClientRect();
-        menuPop.style.top = r.top + 'px';
-        menuPop.style.right = (window.innerWidth - r.right) + 'px';
-        menuPop.style.left = 'auto';
-      };
-
-      document.addEventListener('click', (e) => {
-        if (menuPop.hidden) return;
-        if (menuPop.contains(e.target)) return;
-        if (menuPopAnchor && menuPopAnchor.contains(e.target)) return;
-        tutupMenuPop();
-      });
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') tutupMenuPop();
-      });
-      window.addEventListener('resize', tutupMenuPop);
-      /* true = menangkap scroll di semua elemen, bukan hanya window,
-         karena tabelnya yang digulir, bukan halaman. */
-      window.addEventListener('scroll', tutupMenuPop, true);
-
-      function render() {
-        tutupMenuPop();
-        if (entries.length === 0) {
-          tbody.innerHTML = '<tr><td class="c-no"></td><td class="c-teks"><div class="empty">Belum ada catatan penting</div></td><td class="c-aksi"></td></tr>';
-          return;
-        }
-        tbody.innerHTML = entries.map((e, i) => {
-          const aksi = '<td class="c-aksi"><div class="acts">' +
-            '<button type="button" class="ico" data-dots="' + e.id + '" title="Aksi" aria-label="Aksi" aria-haspopup="true" aria-expanded="false">⋮</button>' +
-            '</div></td>';
-          const fr = bagiRumus(e);
-          if (fr) {
-            // Rumus LaTeX: baris label + tombol, lalu baris kotak rumus
-            // selebar tabel (colspan 3) supaya pecahannya utuh kebaca.
-            return '<tr class="tr-rumus-head" data-id="' + e.id + '">' +
-              '<td class="c-no">' + (i + 1) + '</td>' +
-              '<td class="c-teks"><div class="isi rumus"><span class="rumus-label">' + escHtml(fr.label) + '</span></div></td>' +
-              aksi + '</tr>' +
-              '<tr class="tr-math"><td colspan="3">' +
-              '<div class="rumus-math" data-tex="' + escAttr(fr.tex) + '"></div>' +
-              (fr.nota ? '<div class="rumus-nota">' + escHtml(fr.nota) + '</div>' : '') +
-              '</td></tr>';
-          }
-          return '<tr data-id="' + e.id + '">' +
-            '<td class="c-no">' + (i + 1) + '</td>' +
-            '<td class="c-teks">' + isiTeks(e) + '</td>' +
-            aksi + '</tr>';
-        }).join('');
-
-        // Rumus LaTeX: render pakai KaTeX (kalau library belum termuat, tampil
-        // teks aslinya dulu; begitu KaTeX siap, listener 'katex-siap' render ulang).
-        tbody.querySelectorAll('.rumus-math').forEach((el) => {
-          const tex = el.getAttribute('data-tex') || '';
-          if (!tex) return;
-          if (window.katex) {
-            try { window.katex.render(tex, el, { displayMode: true, throwOnError: false }); }
-            catch (err) { el.textContent = tex; }
-          } else {
-            el.textContent = tex;
-          }
-        });
-      }
-
-      async function tambah() {
-        const content = (f_catatan.value || '').trim();
-        if (!content) { setHint('Catatan tidak boleh kosong'); f_catatan.focus(); return; }
-        const supabase = await getSupabase();
-        const { error } = await supabase.from('note_entries').insert([{ menu_id: menuId, content }]);
-        if (error) { setHint('Gagal simpan: ' + error.message); return; }
-        f_catatan.value = '';
-        await loadEntries();
-      }
-
-      btnAdd.addEventListener('click', tambah);
-      f_catatan.addEventListener('keydown', e => { if (e.key === 'Enter') tambah(); });
-
-      /* edit modal */
-      const editBg = document.getElementById('editBg');
-      const editInput = document.getElementById('editInput');
-      document.getElementById('editCancel').addEventListener('click', () => editBg.classList.remove('open'));
-      editBg.addEventListener('click', e => { if (e.target === editBg) editBg.classList.remove('open'); });
-      document.getElementById('editOk').addEventListener('click', async () => {
-        const val = (editInput.value || '').trim();
-        if (!val) return;
-        const supabase = await getSupabase();
-        const { error } = await supabase.from('note_entries').update({ content: val }).eq('id', editingId);
-        if (error) { setHint('Gagal edit: ' + error.message); return; }
-        editBg.classList.remove('open');
-        await loadEntries();
-      });
-
       function konfirmasiHapus(msg) {
         const bg = document.getElementById('cfBg');
         document.getElementById('cfMsg').textContent = msg || '';
@@ -555,40 +427,28 @@
       }
 
       tbody.addEventListener('click', async e => {
-        const dotsBtn = e.target.closest('[data-dots]');
-        if (dotsBtn) {
-          const id = parseInt(dotsBtn.dataset.dots, 10);
+        const editBtn = e.target.closest('[data-edit]');
+        if (editBtn) {
+          const id = parseInt(editBtn.dataset.edit, 10);
           const row = entries.find(x => x.id === id);
           if (!row) return;
-          const isiMenu = [
-            {
-              ikon: '✎',
-              judul: 'Edit catatan',
-              jalankan: () => {
-                editingId = id;
-                editInput.value = row.content || '';
-                editBg.classList.add('open');
-                setTimeout(() => editInput.focus(), 50);
-              },
-            },
-            {
-              ikon: '✕',
-              judul: 'Hapus catatan',
-              bahaya: true,
-              jalankan: async () => {
-                // Hapus cukup konfirmasi lewat modal Mori — tanpa login/password.
-                const ok = await konfirmasiHapus('Hapus catatan "' + String(row.content || '').slice(0, 40) + '"?');
-                if (!ok) return;
-                const supabase = await getSupabase();
-                const { error } = await supabase.from('note_entries').delete().eq('id', id);
-                if (error) { setHint('Gagal hapus: ' + error.message); return; }
-                await loadEntries();
-              },
-            },
-          ];
-          /* tekan lagi di tombol yang sama = tutup */
-          if (!menuPop.hidden && menuPopAnchor === dotsBtn) tutupMenuPop();
-          else bukaMenuPop(dotsBtn, isiMenu);
+          editingId = id;
+          editInput.value = row.content || '';
+          editBg.classList.add('open');
+          setTimeout(() => editInput.focus(), 50);
+          return;
+        }
+        const hapusBtn = e.target.closest('[data-hapus]');
+        if (hapusBtn) {
+          const id = parseInt(hapusBtn.dataset.hapus, 10);
+          const row = entries.find(x => x.id === id);
+          if (!row) return;
+          const ok = await konfirmasiHapus('Hapus catatan "' + String(row.content || '').slice(0, 40) + '"?');
+          if (!ok) return;
+          const supabase = await getSupabase();
+          const { error } = await supabase.from('note_entries').delete().eq('id', id);
+          if (error) { setHint('Gagal hapus: ' + error.message); return; }
+          await loadEntries();
         }
       });
 

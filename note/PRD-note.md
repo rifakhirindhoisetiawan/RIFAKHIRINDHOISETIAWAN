@@ -16,6 +16,8 @@ NOTE — catatan/PLU produk.
 - File utama tetap di folder ini; entri menu di `index.html` sudah pakai `note/...`.
 - Supabase: tiap modul punya `supabase.js` lokal → `../supabase.js` (root) → `src/js/supabase.js`.
 - Aset bersama: `../assets/images/`, tema `../public/mori-style.css`, manifest `../manifest.json`.
+- `note-view.html`: aksi per baris **langsung 2 tombol** — ✎ edit & × hapus.
+  Menu titik 3 (⋮) sudah dihapus total (HTML + JS), karena cuma 2 aksi.
 - **Hapus menu & hapus catatan tanpa login/password** — konfirmasi pakai
   **modal Mori** (`.cf-bg`/`.cf-card`, tombol Batal krem & Hapus merah,
   tutup dengan Esc / klik luar). Native `confirm()` sudah diganti di
