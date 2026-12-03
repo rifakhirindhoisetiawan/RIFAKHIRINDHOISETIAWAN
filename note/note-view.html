@@ -405,6 +405,65 @@
          memakai overflow:hidden, jadi tombol yang muncul di dalam
          tabel akan terpotong batas tabel.
          ============================================================ */
+
+
+      function render() {
+        if (entries.length === 0) {
+          tbody.innerHTML = '<tr><td class="c-no"></td><td class="c-teks"><div class="empty">Belum ada catatan penting</div></td><td class="c-aksi"></td></tr>';
+          return;
+        }
+        tbody.innerHTML = entries.map((e, i) => {
+          const aksi = '<td class="c-aksi"><div class="acts">' +
+            '<button type="button" class="ico" data-edit="' + e.id + '" title="Edit" aria-label="Edit">&#9998;</button>' +
+            '<button type="button" class="ico ico-danger" data-hapus="' + e.id + '" title="Hapus" aria-label="Hapus">&times;</button>' +
+            '</div></td>';
+          const fr = bagiRumus(e);
+          if (fr) {
+            // Rumus LaTeX: baris label + tombol, lalu baris kotak rumus
+            // selebar tabel (colspan 3) supaya pecahannya utuh kebaca.
+            return '<tr class="tr-rumus-head" data-id="' + e.id + '">' +
+              '<td class="c-no">' + (i + 1) + '</td>' +
+              '<td class="c-teks"><div class="isi rumus"><span class="rumus-label">' + escHtml(fr.label) + '</span></div></td>' +
+              aksi + '</tr>' +
+              '<tr class="tr-math"><td colspan="3">' +
+              '<div class="rumus-math" data-tex="' + escAttr(fr.tex) + '"></div>' +
+              (fr.nota ? '<div class="rumus-nota">' + escHtml(fr.nota) + '</div>' : '') +
+              '</td></tr>';
+          }
+          return '<tr data-id="' + e.id + '">' +
+            '<td class="c-no">' + (i + 1) + '</td>' +
+            '<td class="c-teks">' + isiTeks(e) + '</td>' +
+            aksi + '</tr>';
+        }).join('');
+
+        // Rumus LaTeX: render pakai KaTeX (kalau library belum termuat, tampil
+        // teks aslinya dulu; begitu KaTeX siap, listener 'katex-siap' render ulang).
+        tbody.querySelectorAll('.rumus-math').forEach((el) => {
+          const tex = el.getAttribute('data-tex') || '';
+          if (!tex) return;
+          if (window.katex) {
+            try { window.katex.render(tex, el, { displayMode: true, throwOnError: false }); }
+            catch (err) { el.textContent = tex; }
+          } else {
+            el.textContent = tex;
+          }
+        });
+      }
+
+      async function tambah() {
+        const content = (f_catatan.value || '').trim();
+        if (!content) { setHint('Catatan tidak boleh kosong'); f_catatan.focus(); return; }
+        const supabase = await getSupabase();
+        const { error } = await supabase.from('note_entries').insert([{ menu_id: menuId, content }]);
+        if (error) { setHint('Gagal simpan: ' + error.message); return; }
+        f_catatan.value = '';
+        await loadEntries();
+      }
+
+      btnAdd.addEventListener('click', tambah);
+      f_catatan.addEventListener('keydown', e => { if (e.key === 'Enter') tambah(); });
+
+
       function konfirmasiHapus(msg) {
         const bg = document.getElementById('cfBg');
         document.getElementById('cfMsg').textContent = msg || '';
