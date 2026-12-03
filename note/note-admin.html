@@ -320,9 +320,6 @@
 
 <input type="file" id="fotoInput" accept="image/*" hidden />
 
-<!-- Popup aksi (upload / edit / hapus). Harus di luar tabel. -->
-<div class="menu-pop" id="menuPop" hidden role="group" aria-label="Aksi menu"></div>
-
 <script type="module">
   import { SUPABASE_URL, SUPABASE_KEY } from '../src/js/supabase-config.js';
 
@@ -394,64 +391,8 @@
      memakai overflow:hidden, jadi tombol yang muncul di dalam
      tabel akan terpotong batas tabel.
      ============================================================ */
-  const menuPop = document.getElementById('menuPop');
-  let menuPopAnchor = null;
-
-  const tutupMenuPop = () => {
-    /* Jangan sentuh DOM kalau memang sudah tertutup -- listener
-       scroll bisa memicu ini sangat sering. */
-    if (menuPop.hidden && !menuPopAnchor) return;
-    menuPop.hidden = true;
-    menuPop.innerHTML = '';
-    if (menuPopAnchor) {
-      menuPopAnchor.setAttribute('aria-expanded', 'false');
-      menuPopAnchor.style.visibility = '';
-    }
-    menuPopAnchor = null;
-  };
-
-  const bukaMenuPop = (anchor, items) => {
-    tutupMenuPop();
-    menuPopAnchor = anchor;
-    anchor.style.visibility = 'hidden';
-    items.forEach((it) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'ico' + (it.bahaya ? ' ico-danger' : '');
-      b.textContent = it.ikon;
-      b.title = it.judul;
-      b.setAttribute('aria-label', it.judul);
-      b.addEventListener('click', () => {
-        tutupMenuPop();
-        it.jalankan();
-      });
-      menuPop.appendChild(b);
-    });
-    menuPop.hidden = false;
-    anchor.setAttribute('aria-expanded', 'true');
-
-    const r = anchor.getBoundingClientRect();
-    menuPop.style.top = r.top + 'px';
-    menuPop.style.right = (window.innerWidth - r.right) + 'px';
-    menuPop.style.left = 'auto';
-  };
-
-  document.addEventListener('click', (e) => {
-    if (menuPop.hidden) return;
-    if (menuPop.contains(e.target)) return;
-    if (menuPopAnchor && menuPopAnchor.contains(e.target)) return;
-    tutupMenuPop();
-  });
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') tutupMenuPop();
-  });
-  window.addEventListener('resize', tutupMenuPop);
-  /* true = menangkap scroll di semua elemen, bukan hanya window,
-     karena tabelnya yang digulir, bukan halaman. */
-  window.addEventListener('scroll', tutupMenuPop, true);
 
   function render(){
-    tutupMenuPop();
     const rows = [barisAdmin].concat(all);
     if(!rows.length){ listEl.innerHTML=barisKosong('Belum ada menu. Tambah di atas.'); return; }
     listEl.innerHTML=rows.map((m,i)=>{
@@ -481,41 +422,28 @@
              '<td class="c-kat"><div class="kat">'+catLabel+'</div></td>' +
              '<td class="c-foto">'+thumb+'</td>' +
              '<td class="c-aksi"><div class="acts">' +
-               '<button type="button" class="ico" data-dots="'+idAtas+'" title="Aksi" aria-label="Aksi" aria-haspopup="true" aria-expanded="false">⋮</button>' +
-(isAdmin ? '' : '<button type="button" class="ico ico-danger" data-del="'+idAtas+'" title="Hapus" aria-label="Hapus">&times;</button>') +
-             '</div></td>' +
+                '<button type="button" class="ico" data-foto="'+idAtas+'" title="'+ (m.foto_url ? 'Ganti foto' : 'Upload foto') +'" aria-label="Upload foto">&#8593;</button>' +
+                (isAdmin ? '' : '<button type="button" class="ico" data-edit="'+idAtas+'" title="Edit" aria-label="Edit">&#9998;</button>') +
+                (isAdmin ? '' : '<button type="button" class="ico ico-danger" data-del="'+idAtas+'" title="Hapus" aria-label="Hapus">&times;</button>') +
+              '</div></td>' +
              '</tr>';
     }).join('');
 
-    listEl.querySelectorAll('[data-dots]').forEach(b=>{
+    // Aksi per baris langsung: upload foto & edit — tanpa menu titik 3.
+    listEl.querySelectorAll('[data-foto]').forEach(b=>{
       b.addEventListener('click', () => {
-        const id = b.dataset.dots;
-        const isAdmin = id === AKUN_TILE;
-        const m = isAdmin ? barisAdmin : all.find(x=>String(x.id)===String(id));
-        if (!m) return;
-        const isiMenu = [
-          {
-            ikon: '↑',
-            judul: m.foto_url ? 'Ganti foto ' + kapitalKata(m.title||'') : 'Upload foto ' + kapitalKata(m.title||''),
-            jalankan: () => pilihFoto(isAdmin ? AKUN_TILE : parseInt(m.id, 10)),
-          },
-        ];
-        if (!isAdmin) {
-          isiMenu.push({
-            ikon: '✎',
-            judul: 'Edit ' + kapitalKata(m.title||''),
-            jalankan: () => isiForm(parseInt(m.id, 10)),
-          });
-          // Hapus sengaja TIDAK ada di menu ⋮ — sudah ada tombol × langsung
-          // di tiap baris (biar nggak dobel & lebih cepat).
-        }
-        /* tekan lagi di tombol yang sama = tutup */
-        if (!menuPop.hidden && menuPopAnchor === b) tutupMenuPop();
-        else bukaMenuPop(b, isiMenu);
+        const id = b.dataset.foto;
+        pilihFoto(id === AKUN_TILE ? AKUN_TILE : parseInt(id, 10));
+      });
+    });
+    listEl.querySelectorAll('[data-edit]').forEach(b=>{
+      b.addEventListener('click', () => {
+        const id = parseInt(b.dataset.edit, 10);
+        if (!isNaN(id)) isiForm(id);
       });
     });
 
-    // Tombol hapus langsung per baris — tanpa buka menu ⋮, cukup konfirmasi.
+    // Tombol hapus langsung per baris — cukup konfirmasi lewat modal.
     listEl.querySelectorAll('[data-del]').forEach(b=>{
       b.addEventListener('click', () => hapusMenu(parseInt(b.dataset.del, 10)));
     });

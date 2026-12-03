@@ -20,7 +20,9 @@ NOTE — catatan/PLU produk.
   **modal Mori** (`.cf-bg`/`.cf-card`, tombol Batal krem & Hapus merah,
   tutup dengan Esc / klik luar). Native `confirm()` sudah diganti di
   `note-admin.html` dan `note-view.html`. Jangan dikembalikan.
-- `note-admin.html`: tiap baris punya tombol **×** merah langsung (hapus tanpa
-  lewat menu ⋮). Menu ⋮ **sengaja tidak punya item Hapus** supaya tombol hapus
-  nggak dobel. Tombol **+** tambah menu ada di pojok kanan atas header.
+- `note-admin.html`: tiap baris punya **3 tombol langsung** — ↑ upload/ganti
+  foto, ✎ edit, × hapus (merah). **Menu ⋮ sengaja dihapus total** (HTML + JS)
+  karena cuma 2 aksi selain hapus — titik 3 nggak perlu. Tombol **+** tambah
+  menu ada di pojok kanan atas header. Baris ADMIN cuma punya ↑ (tidak bisa
+  diedit/dihapus).
 - Setiap perubahan final dicatat di sini, lalu di-commit + push ke `origin/main`.
