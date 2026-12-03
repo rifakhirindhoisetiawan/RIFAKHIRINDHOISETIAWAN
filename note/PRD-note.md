@@ -21,5 +21,6 @@ NOTE — catatan/PLU produk.
   tutup dengan Esc / klik luar). Native `confirm()` sudah diganti di
   `note-admin.html` dan `note-view.html`. Jangan dikembalikan.
 - `note-admin.html`: tiap baris punya tombol **×** merah langsung (hapus tanpa
-  lewat menu ⋮). Tombol **+** tambah menu ada di pojok kanan atas header.
+  lewat menu ⋮). Menu ⋮ **sengaja tidak punya item Hapus** supaya tombol hapus
+  nggak dobel. Tombol **+** tambah menu ada di pojok kanan atas header.
 - Setiap perubahan final dicatat di sini, lalu di-commit + push ke `origin/main`.

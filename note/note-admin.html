@@ -506,12 +506,8 @@
             judul: 'Edit ' + kapitalKata(m.title||''),
             jalankan: () => isiForm(parseInt(m.id, 10)),
           });
-          isiMenu.push({
-            ikon: '✕',
-            judul: 'Hapus ' + kapitalKata(m.title||''),
-            bahaya: true,
-            jalankan: () => hapusMenu(parseInt(m.id, 10)),
-          });
+          // Hapus sengaja TIDAK ada di menu ⋮ — sudah ada tombol × langsung
+          // di tiap baris (biar nggak dobel & lebih cepat).
         }
         /* tekan lagi di tombol yang sama = tutup */
         if (!menuPop.hidden && menuPopAnchor === b) tutupMenuPop();
