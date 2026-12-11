@@ -323,6 +323,13 @@
         transition: opacity 0.25s ease;
       }
 
+      .icon-box.kosong {
+        background: repeating-linear-gradient(45deg, #f2eee2 0 8px, #e8e2d2 8px 16px);
+        border: 1px dashed var(--mori-text-2);
+        border-radius: 8px;
+      }
+      .thumb-kosong{width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:var(--mori-text-2)}
+      .thumb-kosong svg{width:40%;height:40%;max-width:34px;max-height:34px}
       .menu-item .icon-box img.loaded {
         opacity: 1;
       }
@@ -764,16 +771,22 @@
           if (isDisabled || isLocked) a.setAttribute("aria-disabled", "true");
           if (isLocked) a.title = "Menu terkunci — sematkan lewat tombol pin untuk membuka";
           
-          a.innerHTML = `
-            <div class="icon-box">
-              <img
+          // Menu dengan thumb kosong pakai placeholder bergaris + ikon dokumen,
+          // bukan gambar transparan (biar jelas belum ada fotonya).
+          const kosong = !item.thumb || item.thumb === 'assets/images/blank.png';
+          const isiIcon = kosong
+            ? '<div class="thumb-kosong"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/><polyline points="8 9 9 9 10 9"/></svg></div>'
+            : `<img
                 alt="${labelTampil}"
                 ${item.thumb ? '' : `data-menu="${item.folder}"`}
                 src="${item.thumb || `assets/images/${item.folder}/1.${item.ext}`}"
                 loading="lazy"
                 decoding="async"
                 onload="this.classList.add('loaded')"
-              />
+              />`;
+          a.innerHTML = `
+            <div class="icon-box${kosong ? ' kosong' : ''}">
+              ${isiIcon}
             </div>
             <span class="label">${labelTampil}</span>
           `;
