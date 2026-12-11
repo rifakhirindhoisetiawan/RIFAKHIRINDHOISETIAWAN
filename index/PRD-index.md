@@ -106,6 +106,12 @@ sudut melengkungnya hilang lagi di dialog install. Semua icons pakai
 `purpose: "any"` dengan cache-buster `?v=3`. Logo landing Mori (`app-mori/landing/assets/logo.png`)
 tetap di folder landing tersebut.
 
+### Thumbnail sementara
+
+Menu **STORAGE, MINUS, TASK** sengaja pakai `assets/images/blank.png`
+(placeholder transparan) — bukan foto menu lain. Diganti nanti kalau user
+sudah punya foto: tinggal ubah `thumb:` di `MENU_ITEMS` `index.html`.
+
 ## 4. Menu Utama (grid tile dalam frame tabel)
 
 - **Seluruh menu dibungkus frame tabel** ala Admin Stok Opname
