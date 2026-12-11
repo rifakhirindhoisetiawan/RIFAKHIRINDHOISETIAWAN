@@ -106,11 +106,17 @@ sudut melengkungnya hilang lagi di dialog install. Semua icons pakai
 `purpose: "any"` dengan cache-buster `?v=3`. Logo landing Mori (`app-mori/landing/assets/logo.png`)
 tetap di folder landing tersebut.
 
-### Thumbnail sementara
+### Thumbnail kosong / belum ada foto
 
-Menu **STORAGE, MINUS, TASK** sengaja pakai `assets/images/blank.png`
-(placeholder transparan) — bukan foto menu lain. Diganti nanti kalau user
-sudah punya foto: tinggal ubah `thumb:` di `MENU_ITEMS` `index.html`.
+- Menu **STORAGE, MINUS, TASK** sengaja pakai `assets/images/blank.png`
+  (penanda "belum ada foto") — bukan foto menu lain.
+- Semua tile yang `thumb`-nya kosong/penanda itu, **atau gambarnya gagal
+  dimuat (`onerror`)**, otomatis dirender sebagai placeholder: garis diagonal
+  krem, border putus-putus, radius 8px, ikon dokumen abu di tengah.
+- Jadi menu mana pun yang fotonya belum ada / path-nya salah nggak bakal nampil
+  gambar rusak — langsung kelihatan sebagai "belum ada foto".
+- Diganti nanti tinggal isi `thumb:` di `MENU_ITEMS` `index.html` dengan path
+  foto yang benar.
 
 ## 4. Menu Utama (grid tile dalam frame tabel)
 

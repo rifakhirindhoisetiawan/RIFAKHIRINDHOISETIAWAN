@@ -754,7 +754,17 @@
         const pinnedItems = pinned.map(label => menuItems.find(m => m.label === label)).filter(Boolean);
         const unpinnedItems = menuItems.filter(item => !pinned.includes(item.label));
 
-        const createItemEl = (item) => {
+        // Dipakai inline dari onerror <img>: kalau foto nggak ada/gagal dimuat,
+      // ganti tile jadi placeholder bergaris + ikon dokumen (sama seperti
+      // menu yang memang sengaja dikosongkan).
+      window.gantiPlaceholder = (img) => {
+        const box = img && img.parentElement;
+        if (!box || box.classList.contains('kosong')) return;
+        box.classList.add('kosong');
+        box.innerHTML = '<div class="thumb-kosong"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/><polyline points="8 9 9 9 10 9"/></svg></div>';
+      };
+
+      const createItemEl = (item) => {
           const isDisabled = item.href === "#" || disabledLabels.has(item.label);
           // Menu yang belum disematkan = TERKUNCI: dirender sebagai div
           // (bukan <a>) sehingga tidak bisa diklik, kecuali saat mode
@@ -782,6 +792,7 @@
                 src="${item.thumb || `assets/images/${item.folder}/1.${item.ext}`}"
                 loading="lazy"
                 decoding="async"
+                onerror="gantiPlaceholder(this)"
                 onload="this.classList.add('loaded')"
               />`;
           a.innerHTML = `
