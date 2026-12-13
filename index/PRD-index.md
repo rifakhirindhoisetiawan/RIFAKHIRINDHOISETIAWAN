@@ -116,8 +116,11 @@ tetap di folder landing tersebut.
 - Strike = counter sekali per hari di `localStorage` (`strike_harian`,
   `{tanggal, jumlah}`), badge merah di ikon, klik muncul toast "Strike harian ke-N".
 - File kanonis: `floating-nav.js` di root. Ditambahkan ke halaman via
-  `<script src=".../floating-nav.js" defer>` dengan path relatif sesuai kedalaman.
-  Jangan pakai CSS/JS duplikat per modul.
+  `<script src=".../floating-nav.js?v=N" defer>` dengan path relatif sesuai
+  kedalaman. Jangan pakai CSS/JS duplikat per modul.
+- **Tiap kali ubah `floating-nav.js`, naikkan angka `?v=N` di SEMUA tag script**
+  (sekarang `?v=2`) — kalau nggak, browser pakai file dari cache & perubahan
+  nggak kelihatan (gejala "nggak ke-refresh otomatis").
 
 ### Thumbnail kosong / belum ada foto
 
