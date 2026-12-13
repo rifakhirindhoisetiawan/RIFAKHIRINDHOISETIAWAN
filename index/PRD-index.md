@@ -113,8 +113,11 @@ tetap di folder landing tersebut.
   pill krem transparan, `bottom:18px`, **tidak nempel ke bawah**, blur tipis.
 - 4 tombol: **‹** kembali, **›** berikutnya (`history.back/forward`),
   **⌂ HOME** langsung ke `index.html`, **🔥 STRIKE** harian.
-- Strike = counter sekali per hari di `localStorage` (`strike_harian`,
-  `{tanggal, jumlah}`). **Elemen angka badge dihapus total** (bukan cuma
+- Strike = counter **sekali sehari otomatis** di `localStorage`
+  (`strike_harian`, `{tanggal, jumlah}`). Saat halaman pertama dibuka setelah
+  lewat 00.00, jumlah naik 1 **dan popup langsung muncul**. Hari yang sama:
+  nggak nambah & nggak popup. Klik ikon api cuma melihat popup (bukan nambah).
+- **Elemen angka badge dihapus total** (bukan cuma
   `display:none`) — saat tombol api diklik muncul **pop-up kartu STRIKE**
   (`#fnStrikeBg`/`#fnStrikeCard`): ikon api, angka besar, keterangan
   "HARI BERTURUT-TURUT", tanggal uppercase, dan tombol TUTUP (Esc / klik luar
@@ -124,7 +127,7 @@ tetap di folder landing tersebut.
   `<script src=".../floating-nav.js?v=N" defer>` dengan path relatif sesuai
   kedalaman. Jangan pakai CSS/JS duplikat per modul.
 - **Tiap kali ubah `floating-nav.js`, naikkan angka `?v=N` di SEMUA tag script**
-  (sekarang `?v=13`) — kalau nggak, browser pakai file dari cache & perubahan
+  (sekarang `?v=14`) — kalau nggak, browser pakai file dari cache & perubahan
   nggak kelihatan (gejala "nggak ke-refresh otomatis").
 
 ### Thumbnail kosong / belum ada foto

@@ -72,13 +72,18 @@
   strikeBg.addEventListener('click', function (e) { if (e.target === strikeBg) tutupStrike(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') tutupStrike(); });
 
-  // Strike harian: sekali per hari, count naik.
+  // Strike harian: nambah SEKALI sehari saat halaman pertama dibuka setelah
+  // lewat 00.00, lalu popup langsung muncul. Hari yang sama -> nggak nambah &
+  // nggak popup. Klik ikon api cuma melihat, bukan nambah.
   var today = new Date().toISOString().slice(0, 10);
   var data;
   try { data = JSON.parse(localStorage.getItem('strike_harian') || 'null'); } catch (e) { data = null; }
-  if (!data || data.tanggal !== today) data = { tanggal: today, jumlah: 1 };
-  else data.jumlah += 1;
-  try { localStorage.setItem('strike_harian', JSON.stringify(data)); } catch (e) {}
+  var hariBaru = !data || data.tanggal !== today;
+  if (hariBaru) {
+    data = { tanggal: today, jumlah: (data && Number(data.jumlah)) ? Number(data.jumlah) + 1 : 1 };
+    try { localStorage.setItem('strike_harian', JSON.stringify(data)); } catch (e) {}
+  }
+  if (hariBaru) setTimeout(bukaStrike, 400);
 
   nav.addEventListener('click', function (e) {
     var b = e.target.closest('button[data-fn]');
