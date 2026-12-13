@@ -17,6 +17,7 @@
     '#floatingNav button:active{background:rgba(26,25,23,.08)}',
     '#floatingNav .fn-home{background:#fff;color:#1a1917;border:1px solid var(--mori-line)}',
     '#floatingNav .fn-strike{position:relative;font-size:16px}',
+    '#floatingNav .fn-strike svg{width:18px;height:18px;display:block}',
     '#floatingNav .fn-strike .fn-count{position:absolute;right:-2px;top:-2px;min-width:13px;height:13px;padding:0 3px;',
     'border-radius:999px;background:#b91c1c;color:#fff;font-size:8px;font-weight:800;line-height:13px;text-align:center}',
     '#fnToast{position:fixed;left:50%;bottom:78px;transform:translateX(-50%) translateY(8px);z-index:10000;',
@@ -33,7 +34,9 @@
     '<button type="button" data-fn="back" title="Kembali" aria-label="Kembali">&#8249;</button>' +
     '<button type="button" data-fn="next" title="Berikutnya" aria-label="Berikutnya">&#8250;</button>' +
     '<button type="button" class="fn-home" data-fn="home" title="Home" aria-label="Home">&#8962;</button>' +
-    '<button type="button" class="fn-strike" data-fn="strike" title="Strike harian" aria-label="Strike harian">&#128293;<span class="fn-count">1</span></button>';
+    '<button type="button" class="fn-strike" data-fn="strike" title="Strike harian" aria-label="Strike harian">' +
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c4.4 0 7-3 7-7 0-3-1.8-5.2-3.5-7-.3 2-1.3 3-2.3 3.4C13.8 8.7 12.7 6 11 3.5 10.7 7 9 8.5 7.7 10.2 6.2 12 5 13.8 5 16c0 3.8 2.6 6 7 6z"/><path d="M12 22c2.2 0 3.5-1.5 3.5-3.5 0-1.6-1.1-2.8-2.3-3.8-.2 1.2-1 1.8-1.8 2.1-.4-1.2-1.2-2.4-2.2-3.4-.2 1.8-1 2.8-1.7 3.7-.6.8-1 1.7-1 2.7 0 2.1 1.3 3.2 4.5 3.2z"/></svg>' +
+    '<span class="fn-count">1</span></button>';
   document.body.appendChild(nav);
 
   var toast = document.createElement('div');
