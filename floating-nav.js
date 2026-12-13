@@ -19,7 +19,7 @@
     '#floatingNav .fn-home svg{width:18px;height:18px;display:block}',
     '#floatingNav .fn-strike{position:relative;font-size:16px}',
     '#floatingNav .fn-strike svg{width:18px;height:18px;display:block}',
-    '#floatingNav .fn-strike .fn-count{position:absolute;right:-5px;top:-5px;min-width:15px;height:15px;padding:0 3px;',
+    '#floatingNav .fn-strike .fn-count{display:none;position:absolute;right:-5px;top:-5px;min-width:15px;height:15px;padding:0 3px;',
     'border-radius:999px;background:#b91c1c;color:#fff;font-size:9px;font-weight:800;line-height:1;',
     'display:flex;align-items:center;justify-content:center;border:1.5px solid rgba(247,243,233,.95)}',
     '#fnToast{position:fixed;left:50%;bottom:78px;transform:translateX(-50%) translateY(8px);z-index:10000;',
@@ -69,6 +69,6 @@
     if (a === 'back') { if (history.length > 1) history.back(); else location.href = homeUrl; }
     else if (a === 'next') { history.forward(); }
     else if (a === 'home') { location.href = homeUrl; }
-    else if (a === 'strike') { tampilToast('Strike harian ke-' + data.jumlah); }
+    else if (a === 'strike') { tampilToast('🔥 Strike harian ke-' + data.jumlah); }
   });
 })();
