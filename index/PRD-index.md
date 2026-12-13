@@ -106,6 +106,18 @@ sudut melengkungnya hilang lagi di dialog install. Semua icons pakai
 `purpose: "any"` dengan cache-buster `?v=3`. Logo landing Mori (`app-mori/landing/assets/logo.png`)
 tetap di folder landing tersebut.
 
+### Nav bawah melayang (`floating-nav.js`)
+
+- Semua **halaman modul** punya nav bawah melayang (ala update Instagram):
+  pill krem transparan, `bottom:18px`, **tidak nempel ke bawah**, blur tipis.
+- 4 tombol: **‹** kembali, **›** berikutnya (`history.back/forward`),
+  **⌂ HOME** langsung ke `index.html`, **🔥 STRIKE** harian.
+- Strike = counter sekali per hari di `localStorage` (`strike_harian`,
+  `{tanggal, jumlah}`), badge merah di ikon, klik muncul toast "Strike harian ke-N".
+- File kanonis: `floating-nav.js` di root. Ditambahkan ke halaman via
+  `<script src=".../floating-nav.js" defer>` dengan path relatif sesuai kedalaman.
+  Jangan pakai CSS/JS duplikat per modul.
+
 ### Thumbnail kosong / belum ada foto
 
 - Menu **STORAGE, MINUS, TASK** sengaja pakai `assets/images/blank.png`

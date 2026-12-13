@@ -12,6 +12,7 @@ PWA menu (Supabase). Entry `index.html` → `public/` modules. Start `start.bat`
 ├─ mori/ · musnah/ · nik/ · note/ · ofo/ · plano/ · review/
 ├─ stok-opname/ · template/ · time-kamera/ · storage/ · minus/ · task/
 │                          # tiap folder: file modul + PRD-<menu>.md + README-<menu>.md
+├─ floating-nav.js         # nav bawah melayang (‹ › Home Strike) untuk semua modul
 ├─ manifest.json           # PWA (start_url ./index.html)
 ├─ memos.html · note.html  # shim redirect
 ├─ assets/images/     # ikon & thumb grid (1.jpg/1.png per folder)
