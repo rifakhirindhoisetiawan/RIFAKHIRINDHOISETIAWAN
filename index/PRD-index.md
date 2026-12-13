@@ -117,13 +117,14 @@ tetap di folder landing tersebut.
   `{tanggal, jumlah}`). **Elemen angka badge dihapus total** (bukan cuma
   `display:none`) — saat tombol api diklik muncul **pop-up kartu STRIKE**
   (`#fnStrikeBg`/`#fnStrikeCard`): ikon api, angka besar, keterangan
-  "Hari berturut-turut", tanggal, dan tombol Tutup (Esc / klik luar juga
-  menutup). Bukan toast kecil.
+  "HARI BERTURUT-TURUT", tanggal uppercase, dan tombol TUTUP (Esc / klik luar
+  juga menutup). **Font semua pakai JetBrains Mono uppercase** (bukan Inter),
+  seperti tabel admin. Bukan toast kecil.
 - File kanonis: `floating-nav.js` di root. Ditambahkan ke halaman via
   `<script src=".../floating-nav.js?v=N" defer>` dengan path relatif sesuai
   kedalaman. Jangan pakai CSS/JS duplikat per modul.
 - **Tiap kali ubah `floating-nav.js`, naikkan angka `?v=N` di SEMUA tag script**
-  (sekarang `?v=12`) — kalau nggak, browser pakai file dari cache & perubahan
+  (sekarang `?v=13`) — kalau nggak, browser pakai file dari cache & perubahan
   nggak kelihatan (gejala "nggak ke-refresh otomatis").
 
 ### Thumbnail kosong / belum ada foto

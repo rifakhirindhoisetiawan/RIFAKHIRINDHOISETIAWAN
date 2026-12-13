@@ -25,13 +25,13 @@
     '#fnStrikeBg{position:fixed;inset:0;z-index:10001;background:rgba(26,25,23,.5);display:none;align-items:center;justify-content:center;padding:18px}',
     '#fnStrikeBg.open{display:flex}',
     '#fnStrikeCard{width:min(320px,100%);background:#fffbf2;border:1.5px solid rgba(26,25,23,.3);border-radius:10px;overflow:hidden;text-align:center}',
-    '#fnStrikeCard .fnHead{background:#f7f3e9;border-bottom:1px solid rgba(26,25,23,.14);padding:10px 12px;font:800 11px/1.2 Inter,Segoe UI,sans-serif;letter-spacing:.8px;text-transform:uppercase;color:#1a1917}',
-    '#fnStrikeCard .fnBody{padding:18px 14px}',
-    '#fnStrikeCard .fnApi{width:46px;height:46px;margin:0 auto 8px}',
-    '#fnStrikeCard .fnAngka{font:800 34px/1 Inter,Segoe UI,sans-serif;color:#ea580c}',
-    '#fnStrikeCard .fnSub{font:700 10px/1.4 Inter,Segoe UI,sans-serif;letter-spacing:.6px;text-transform:uppercase;color:#6e6a64;margin-top:4px}',
-    '#fnStrikeCard .fnTgl{font:700 10px/1.4 Inter,Segoe UI,sans-serif;color:#6e6a64;margin-top:8px}',
-    '#fnStrikeCard .fnOk{width:100%;height:38px;margin-top:16px;border:1px solid rgba(26,25,23,.14);border-radius:8px;background:#fff;color:#1a1917;font:700 10px/1 Inter,Segoe UI,sans-serif;letter-spacing:.6px;text-transform:uppercase;cursor:pointer}'
+    '#fnStrikeCard .fnHead{background:#f7f3e9;border-bottom:1px solid rgba(26,25,23,.14);padding:10px 12px;font:700 10px/1.2 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.6px;text-transform:uppercase;color:#1a1917}',
+    '#fnStrikeCard .fnBody{padding:16px 14px}',
+    '#fnStrikeCard .fnApi{width:40px;height:40px;margin:0 auto 8px}',
+    '#fnStrikeCard .fnAngka{font:700 22px/1 "JetBrains Mono",ui-monospace,monospace;color:#ea580c}',
+    '#fnStrikeCard .fnSub{font:700 9px/1.4 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.6px;text-transform:uppercase;color:#6e6a64;margin-top:6px}',
+    '#fnStrikeCard .fnTgl{font:700 9px/1.4 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.4px;text-transform:uppercase;color:#6e6a64;margin-top:6px}',
+    '#fnStrikeCard .fnOk{width:100%;height:34px;margin-top:14px;border:1px solid rgba(26,25,23,.14);border-radius:8px;background:#fff;color:#1a1917;font:700 10px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.6px;text-transform:uppercase;cursor:pointer}'
   ].join('');
   document.head.appendChild(css);
 
