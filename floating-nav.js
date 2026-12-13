@@ -10,7 +10,7 @@
   css.textContent = [
     '#floatingNav{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;',
     'display:flex;align-items:center;gap:4px;padding:5px;background:rgba(247,243,233,.94);',
-    'border:1.5px solid rgba(26,25,23,.3);border-radius:999px;box-shadow:0 6px 20px rgba(26,25,23,.16);',
+    'border:1.5px solid rgba(26,25,23,.3);border-radius:16px;box-shadow:0 6px 20px rgba(26,25,23,.16);',
     'backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}',
     '#floatingNav button{width:32px;height:32px;padding:0;border:none;border-radius:50%;background:transparent;',
     'color:#1a1917;font-size:16px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer}',
