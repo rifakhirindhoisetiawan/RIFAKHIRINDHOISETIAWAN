@@ -108,7 +108,8 @@ tetap di folder landing tersebut.
 
 ### Nav bawah melayang (`floating-nav.js`)
 
-- Semua **halaman modul** punya nav bawah melayang (ala update Instagram):
+- **Semua halaman**, termasuk `index.html` sendiri, punya nav bawah melayang
+  (ala update Instagram):
   pill krem transparan, `bottom:18px`, **tidak nempel ke bawah**, blur tipis.
 - 4 tombol: **‹** kembali, **›** berikutnya (`history.back/forward`),
   **⌂ HOME** langsung ke `index.html`, **🔥 STRIKE** harian.
