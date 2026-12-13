@@ -15,7 +15,7 @@
     '#floatingNav button{width:32px;height:32px;padding:0;border:none;border-radius:50%;background:transparent;',
     'color:#1a1917;font-size:16px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer}',
     '#floatingNav button:active{background:rgba(26,25,23,.08)}',
-    '#floatingNav .fn-home{background:#1a1917;color:#fffbf2}',
+    '#floatingNav .fn-home{background:#fff;color:#1a1917;border:1px solid var(--mori-line)}',
     '#floatingNav .fn-strike{position:relative;font-size:16px}',
     '#floatingNav .fn-strike .fn-count{position:absolute;right:-2px;top:-2px;min-width:13px;height:13px;padding:0 3px;',
     'border-radius:999px;background:#b91c1c;color:#fff;font-size:8px;font-weight:800;line-height:13px;text-align:center}',
