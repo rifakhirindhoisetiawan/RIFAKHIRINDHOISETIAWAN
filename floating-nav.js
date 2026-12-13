@@ -31,7 +31,9 @@
     '#fnStrikeCard .fnAngka{font:700 22px/1 "JetBrains Mono",ui-monospace,monospace;color:#ea580c}',
     '#fnStrikeCard .fnSub{font:700 9px/1.4 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.6px;text-transform:uppercase;color:#6e6a64;margin-top:6px}',
     '#fnStrikeCard .fnTgl{font:700 9px/1.4 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.4px;text-transform:uppercase;color:#6e6a64;margin-top:6px}',
-    '#fnStrikeCard .fnOk{width:100%;height:34px;margin-top:14px;border:1px solid rgba(26,25,23,.14);border-radius:8px;background:#fff;color:#1a1917;font:700 10px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.6px;text-transform:uppercase;cursor:pointer}'
+    '#fnStrikeCard .fnOk{width:100%;height:34px;margin-top:14px;border:1px solid rgba(26,25,23,.14);border-radius:8px;background:#fff;color:#1a1917;font:700 10px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.6px;text-transform:uppercase;cursor:pointer}',
+    '#fnStrikeCard .fnPulih{width:100%;height:34px;margin-top:8px;border:1px solid #b91c1c;border-radius:8px;background:#b91c1c;color:#fff;font:700 10px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.6px;text-transform:uppercase;cursor:pointer}',
+    '#fnStrikeCard .fnPulih[hidden]{display:none}'
   ].join('');
   document.head.appendChild(css);
 
@@ -56,19 +58,28 @@
       '<div class="fnBody">' +
         '<svg class="fnApi" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c4.4 0 7-3 7-7 0-3-1.8-5.2-3.5-7-.3 2-1.3 3-2.3 3.4C13.8 8.7 12.7 6 11 3.5 10.7 7 9 8.5 7.7 10.2 6.2 12 5 13.8 5 16c0 3.8 2.6 6 7 6z" fill="#fb923c" stroke="#ea580c" stroke-width="1.4"/><path d="M12 22c2.2 0 3.5-1.5 3.5-3.5 0-1.6-1.1-2.8-2.3-3.8-.2 1.2-1 1.8-1.8 2.1-.4-1.2-1.2-2.4-2.2-3.4-.2 1.8-1 2.8-1.7 3.7-.6.8-1 1.7-1 2.7 0 2.1 1.3 3.2 4.5 3.2z" fill="#fde68a" stroke="#f59e0b" stroke-width="1"/></svg>' +
         '<div class="fnAngka" id="fnAngka">1</div>' +
-        '<div class="fnSub">Hari berturut-turut</div>' +
+        '<div class="fnSub" id="fnSub">Hari berturut-turut</div>' +
         '<div class="fnTgl" id="fnTgl"></div>' +
+        '<button class="fnPulih" id="fnPulih" type="button" hidden>Pulihkan</button>' +
         '<button class="fnOk" id="fnOk" type="button">Tutup</button>' +
       '</div>' +
     '</div>';
   document.body.appendChild(strikeBg);
   function bukaStrike() {
     document.getElementById('fnAngka').textContent = data.jumlah;
+    document.getElementById('fnSub').textContent = data.pulih ? 'Strike padam — pulihkan?' : 'Hari berturut-turut';
     document.getElementById('fnTgl').textContent = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    document.getElementById('fnPulih').hidden = !data.pulih;
     strikeBg.classList.add('open');
   }
   function tutupStrike() { strikeBg.classList.remove('open'); }
   document.getElementById('fnOk').addEventListener('click', tutupStrike);
+  document.getElementById('fnPulih').addEventListener('click', function () {
+    if (!data.pulih) return;
+    var lama = data.pulih;
+    simpanStrike({ jumlah: lama, tanggal: data.tanggal, pulih: 0 });
+    bukaStrike();
+  });
   strikeBg.addEventListener('click', function (e) { if (e.target === strikeBg) tutupStrike(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') tutupStrike(); });
 
@@ -95,22 +106,50 @@
     try { localStorage.setItem('strike_harian', JSON.stringify(baru)); } catch (e) {}
   }
 
+  var simpanInfo = { ip: null, url: null, key: null };
+
+  // Tulis ke Supabase + lokal (dipakai saat nambah harian & saat pulihkan).
+  function simpanStrike(isi) {
+    simpanLokal(isi);
+    var ip = simpanInfo.ip, url = simpanInfo.url, key = simpanInfo.key;
+    if (!ip || !url || !key) return Promise.resolve();
+    var headers = { apikey: key, Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' };
+    var payload = { ip: ip, jumlah: isi.jumlah, tanggal: isi.tanggal || today, pulih: isi.pulih || 0, updated_at: new Date().toISOString() };
+    return fetch(url + '/rest/v1/strike', {
+      method: 'POST',
+      headers: Object.assign({ Prefer: 'resolution=merge-duplicates' }, headers),
+      body: JSON.stringify(payload),
+    });
+  }
+
   ambilConfig(function (supaUrl, supaKey) {
     fetch('https://api.ipify.org?format=json').then(function (r) { return r.json(); })
       .then(function (j) {
         var ip = j && j.ip;
         if (!ip || !supaUrl || !supaKey) throw new Error('ip/config');
+        simpanInfo = { ip: ip, url: supaUrl, key: supaKey };
         var headers = { apikey: supaKey, Authorization: 'Bearer ' + supaKey, 'Content-Type': 'application/json' };
         return fetch(supaUrl + '/rest/v1/strike?ip=eq.' + encodeURIComponent(ip) + '&select=*', { headers: headers })
           .then(function (r) { return r.json(); })
           .then(function (rows) {
             var row = rows && rows[0];
             var hariBaru = !row || row.tanggal !== today;
-            var jumlah = hariBaru ? ((row && Number(row.jumlah) || 0) + 1) : Number(row.jumlah);
-            var payload = { ip: ip, jumlah: jumlah, tanggal: today, updated_at: new Date().toISOString() };
-            var opt = { method: 'POST', headers: Object.assign({ Prefer: 'resolution=merge-duplicates' }, headers), body: JSON.stringify(payload) };
-            return fetch(supaUrl + '/rest/v1/strike', opt).then(function () {
-              simpanLokal({ tanggal: today, jumlah: jumlah });
+            var jumlah, pulih = 0;
+            if (!hariBaru) {
+              jumlah = Number(row.jumlah);
+              pulih = Number(row.pulih) || 0;
+            } else {
+              var terakhir = row ? new Date(row.tanggal + 'T00:00:00') : null;
+              var selisih = terakhir ? Math.round((new Date(today + 'T00:00:00') - terakhir) / 86400000) : 999;
+              if (selisih === 1) {
+                jumlah = (Number(row.jumlah) || 0) + 1;
+              } else {
+                // Skip lebih dari sehari -> padam, simpan angka lama untuk dipulihkan.
+                pulih = Number(row.jumlah) || 0;
+                jumlah = 1;
+              }
+            }
+            return simpanStrike({ jumlah: jumlah, tanggal: today, pulih: pulih }).then(function () {
               if (hariBaru) setTimeout(bukaStrike, 400);
             });
           });
@@ -119,7 +158,14 @@
         // Fallback lokal kalau IP/Supabase gagal.
         var hariBaru = data.tanggal !== today;
         if (hariBaru) {
-          simpanLokal({ tanggal: today, jumlah: (Number(data.jumlah) || 0) + 1 });
+          var terakhir = data.tanggal ? new Date(data.tanggal + 'T00:00:00') : null;
+          var selisih = terakhir ? Math.round((new Date(today + 'T00:00:00') - terakhir) / 86400000) : 999;
+          var lama = Number(data.jumlah) || 0;
+          simpanLokal({
+            tanggal: today,
+            jumlah: selisih === 1 ? lama + 1 : 1,
+            pulih: selisih === 1 ? 0 : lama,
+          });
           setTimeout(bukaStrike, 400);
         }
       });

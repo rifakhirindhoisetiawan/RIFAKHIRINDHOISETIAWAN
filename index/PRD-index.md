@@ -120,6 +120,9 @@ tetap di folder landing tersebut.
   - Saat halaman pertama dibuka setelah lewat 00.00: baca row by IP → kalau
     tanggal beda, `jumlah + 1` upsert ke Supabase **dan popup langsung muncul**.
   - Hari yang sama: nggak nambah & nggak popup.
+  - **Skip lebih dari sehari → strike padam**: `jumlah` reset ke 1, angka lama
+    disimpan di kolom `pulih`. Popup muncul dengan tombol **PULIHKAN** untuk
+    balik ke angka sebelumnya (upsert `jumlah = pulih`, `pulih = 0`).
   - Klik ikon api cuma melihat popup (bukan nambah).
   - `localStorage` (`strike_harian`) cuma fallback kalau IP/Supabase gagal.
 - **Elemen angka badge dihapus total** (bukan cuma
@@ -132,7 +135,7 @@ tetap di folder landing tersebut.
   `<script src=".../floating-nav.js?v=N" defer>` dengan path relatif sesuai
   kedalaman. Jangan pakai CSS/JS duplikat per modul.
 - **Tiap kali ubah `floating-nav.js`, naikkan angka `?v=N` di SEMUA tag script**
-  (sekarang `?v=15`) — kalau nggak, browser pakai file dari cache & perubahan
+  (sekarang `?v=16`) — kalau nggak, browser pakai file dari cache & perubahan
   nggak kelihatan (gejala "nggak ke-refresh otomatis").
 
 ### Thumbnail kosong / belum ada foto
