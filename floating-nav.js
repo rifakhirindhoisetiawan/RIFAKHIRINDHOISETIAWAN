@@ -72,18 +72,58 @@
   strikeBg.addEventListener('click', function (e) { if (e.target === strikeBg) tutupStrike(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') tutupStrike(); });
 
-  // Strike harian: nambah SEKALI sehari saat halaman pertama dibuka setelah
-  // lewat 00.00, lalu popup langsung muncul. Hari yang sama -> nggak nambah &
-  // nggak popup. Klik ikon api cuma melihat, bukan nambah.
+  // Strike harian TERSINKRON KE SUPABASE, identitas = alamat IP.
+  // Nambah SEKALI sehari saat halaman pertama dibuka setelah lewat 00.00,
+  // popup langsung muncul. Hari yang sama -> nggak nambah & nggak popup.
+  // Klik ikon api cuma melihat, bukan nambah.
   var today = new Date().toISOString().slice(0, 10);
   var data;
   try { data = JSON.parse(localStorage.getItem('strike_harian') || 'null'); } catch (e) { data = null; }
-  var hariBaru = !data || data.tanggal !== today;
-  if (hariBaru) {
-    data = { tanggal: today, jumlah: (data && Number(data.jumlah)) ? Number(data.jumlah) + 1 : 1 };
-    try { localStorage.setItem('strike_harian', JSON.stringify(data)); } catch (e) {}
+  if (!data) data = { tanggal: '', jumlah: 0 };
+
+  function ambilConfig(cb) {
+    fetch(new URL('src/js/supabase-config.js', script.src)).then(function (r) { return r.text(); })
+      .then(function (txt) {
+        var u = txt.match(/SUPABASE_URL\s*=\s*["']([^"']+)/);
+        var k = txt.match(/SUPABASE_KEY\s*=\s*["']([^"']+)/);
+        cb(u && u[1], k && k[1]);
+      }).catch(function () { cb(null, null); });
   }
-  if (hariBaru) setTimeout(bukaStrike, 400);
+
+  function simpanLokal(baru) {
+    data = baru;
+    try { localStorage.setItem('strike_harian', JSON.stringify(baru)); } catch (e) {}
+  }
+
+  ambilConfig(function (supaUrl, supaKey) {
+    fetch('https://api.ipify.org?format=json').then(function (r) { return r.json(); })
+      .then(function (j) {
+        var ip = j && j.ip;
+        if (!ip || !supaUrl || !supaKey) throw new Error('ip/config');
+        var headers = { apikey: supaKey, Authorization: 'Bearer ' + supaKey, 'Content-Type': 'application/json' };
+        return fetch(supaUrl + '/rest/v1/strike?ip=eq.' + encodeURIComponent(ip) + '&select=*', { headers: headers })
+          .then(function (r) { return r.json(); })
+          .then(function (rows) {
+            var row = rows && rows[0];
+            var hariBaru = !row || row.tanggal !== today;
+            var jumlah = hariBaru ? ((row && Number(row.jumlah) || 0) + 1) : Number(row.jumlah);
+            var payload = { ip: ip, jumlah: jumlah, tanggal: today, updated_at: new Date().toISOString() };
+            var opt = { method: 'POST', headers: Object.assign({ Prefer: 'resolution=merge-duplicates' }, headers), body: JSON.stringify(payload) };
+            return fetch(supaUrl + '/rest/v1/strike', opt).then(function () {
+              simpanLokal({ tanggal: today, jumlah: jumlah });
+              if (hariBaru) setTimeout(bukaStrike, 400);
+            });
+          });
+      })
+      .catch(function () {
+        // Fallback lokal kalau IP/Supabase gagal.
+        var hariBaru = data.tanggal !== today;
+        if (hariBaru) {
+          simpanLokal({ tanggal: today, jumlah: (Number(data.jumlah) || 0) + 1 });
+          setTimeout(bukaStrike, 400);
+        }
+      });
+  });
 
   nav.addEventListener('click', function (e) {
     var b = e.target.closest('button[data-fn]');
