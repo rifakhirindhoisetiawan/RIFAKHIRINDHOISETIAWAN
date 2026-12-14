@@ -138,6 +138,14 @@ tetap di folder landing tersebut.
 - File kanonis: `floating-nav.js` di root. Ditambahkan ke halaman via
   `<script src=".../floating-nav.js?v=N" defer>` dengan path relatif sesuai
   kedalaman. Jangan pakai CSS/JS duplikat per modul.
+### Loading cepat
+
+- Font Google Fonts **tidak boleh mem-blok render**: semua halaman pakai
+  `<link rel="preload" as="style" ... onload="this.rel='stylesheet'">`
+  (bukan `rel="stylesheet"` biasa). Jangan balik ke stylesheet blocking.
+- Semua halaman punya `preconnect`/`dns-prefetch` ke `cdn.jsdelivr.net` supaya
+  modul Supabase bisa diunduh lebih awal.
+
 - **Tiap kali ubah `floating-nav.js`, naikkan angka `?v=N` di SEMUA tag script**
   (sekarang `?v=17`) — kalau nggak, browser pakai file dari cache & perubahan
   nggak kelihatan (gejala "nggak ke-refresh otomatis").
