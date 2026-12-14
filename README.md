@@ -10,8 +10,9 @@ PWA menu (Supabase). Entry `index.html` → `public/` modules. Start `start.bat`
 ├─ kopi/                   # modul KOPI mandiri + dokumentasinya
 ├─ daily-task/ · dual-kamera/ · exp/ · harga/ · lakasir/ · laporan/ · link/
 ├─ mori/ · musnah/ · nik/ · note/ · ofo/ · plano/ · review/
-├─ stok-opname/ · template/ · time-kamera/ · storage/ · minus/ · task/
+├─ stok-opname/ · template/ · time-kamera/ · storage/ · minus/ · task/ · mihon/
 │                          # tiap folder: file modul + PRD-<menu>.md + README-<menu>.md
+│                          # mihon/: menu pembaca manga + source Mihon asli (Apache-2.0)
 ├─ floating-nav.js         # nav bawah melayang (‹ › Home Strike) untuk semua modul
 ├─ manifest.json           # PWA (start_url ./index.html)
 ├─ memos.html · note.html  # shim redirect

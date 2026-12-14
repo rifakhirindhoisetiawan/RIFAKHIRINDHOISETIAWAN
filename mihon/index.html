@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <title>MIHON</title>
+    <link rel="manifest" href="../manifest.json" />
+    <meta content="#fffbf2" name="theme-color" />
+    <link
+      rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&display=swap"
+      onload="this.onload=null;this.rel='stylesheet'"
+    />
+    <link rel="stylesheet" href="../public/mori-style.css" />
+    <style>
+      /* Pembaca manga: halaman gambar ditumpuk vertikal penuh lebar. */
+      .reader {
+        margin-top: 4px;
+      }
+      .reader .hal {
+        position: relative;
+        margin: 0 0 3px;
+        background: var(--mori-surface);
+      }
+      .reader .hal img {
+        display: block;
+        width: 100%;
+        height: auto;
+        margin: 0 auto;
+      }
+      .reader .hal .no {
+        position: absolute;
+        top: 6px;
+        right: 6px;
+        min-width: 18px;
+        height: 18px;
+        padding: 0 5px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 999px;
+        background: rgba(26, 25, 23, 0.72);
+        color: #fff;
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+      }
+      .reader .hal .gagal {
+        display: block;
+        padding: 16px 12px;
+        font-size: 10px;
+        font-weight: 700;
+        line-height: 1.5;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+        color: var(--mori-danger);
+        word-break: break-all;
+        text-align: center;
+      }
+      .hint code {
+        font-family: inherit;
+        font-weight: 700;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <div class="head">
+        <a class="back" href="../index.html" title="Kembali" aria-label="Kembali">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        </a>
+        <div>
+          <div class="head-title">Mihon</div>
+          <div class="head-sub">Manga reader · dari URL gambar</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>URL Gambar</h2>
+        <textarea
+          id="urls"
+          class="field mono"
+          placeholder="https://.../halaman-01.jpg&#10;https://.../halaman-02.jpg"
+          spellcheck="false"
+          autocapitalize="off"
+          autocomplete="off"
+        ></textarea>
+        <div class="btn-row">
+          <button id="btnBaca" class="btn primary" type="button">Baca</button>
+          <button id="btnHapus" class="btn" type="button">Bersihkan</button>
+        </div>
+        <p class="hint">
+          Satu URL gambar per baris. Urutan baris = urutan halaman. Tersimpan
+          otomatis di HP ini.
+        </p>
+      </div>
+
+      <div class="card">
+        <h2>Pembaca — <span id="jml">0</span> halaman</h2>
+        <div id="reader" class="reader"><div class="empty">Belum ada halaman</div></div>
+        <div class="btn-row" id="navRow" hidden>
+          <button class="btn sm" id="btnPrev" type="button">‹ Sebelum</button>
+          <button class="btn sm" id="btnNext" type="button">Berikut ›</button>
+        </div>
+      </div>
+
+      <div class="card plain">
+        <h2>Sumber Kode</h2>
+        <p class="hint">
+          Kode sumber Mihon (Android/Kotlin) ada di folder
+          <code>mihon/</code> aplikasi ini. Repo asli:
+          <code>github.com/mihonapp/mihon</code> · lisensi Apache-2.0.
+        </p>
+      </div>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      (function () {
+        var KEY = 'mihon_urls_v1';
+        var ta = document.getElementById('urls');
+        var reader = document.getElementById('reader');
+        var jml = document.getElementById('jml');
+        var navRow = document.getElementById('navRow');
+        var toastEl = document.getElementById('toast');
+        var hal = [];
+
+        var toastTimer = null;
+        function toast(msg) {
+          toastEl.textContent = msg;
+          toastEl.classList.add('on');
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(function () { toastEl.classList.remove('on'); }, 2200);
+        }
+
+        function bacaSimpan() { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }
+        function tulisSimpan(v) { try { localStorage.setItem(KEY, v); } catch (e) {} }
+
+        function daftarUrl() {
+          return ta.value.split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean);
+        }
+
+        function render() {
+          var urls = daftarUrl();
+          hal = [];
+          reader.innerHTML = '';
+          jml.textContent = urls.length;
+          navRow.hidden = urls.length === 0;
+          if (!urls.length) {
+            reader.innerHTML = '<div class="empty">Belum ada halaman</div>';
+            return;
+          }
+          urls.forEach(function (u, i) {
+            var wrap = document.createElement('div');
+            wrap.className = 'hal';
+            wrap.id = 'hal-' + i;
+            var no = document.createElement('span');
+            no.className = 'no';
+            no.textContent = String(i + 1);
+            var img = document.createElement('img');
+            img.loading = i > 2 ? 'lazy' : 'eager';
+            img.decoding = 'async';
+            img.alt = 'Halaman ' + (i + 1);
+            img.src = u;
+            img.onerror = function () {
+              img.remove();
+              var gagal = document.createElement('span');
+              gagal.className = 'gagal';
+              gagal.textContent = 'Gagal memuat: ' + u;
+              wrap.insertBefore(gagal, no);
+            };
+            wrap.appendChild(img);
+            wrap.appendChild(no);
+            reader.appendChild(wrap);
+            hal.push(wrap);
+          });
+        }
+
+        var posisi = 0;
+        function lompat(delta) {
+          if (!hal.length) return;
+          posisi = Math.max(0, Math.min(hal.length - 1, posisi + delta));
+          hal[posisi].scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        document.getElementById('btnPrev').addEventListener('click', function () { lompat(-1); });
+        document.getElementById('btnNext').addEventListener('click', function () { lompat(1); });
+
+        document.getElementById('btnBaca').addEventListener('click', function () {
+          var urls = daftarUrl();
+          tulisSimpan(urls.join('\n'));
+          posisi = 0;
+          render();
+          toast(urls.length ? urls.length + ' halaman siap dibaca' : 'Isi URL dulu');
+        });
+
+        document.getElementById('btnHapus').addEventListener('click', function () {
+          ta.value = '';
+          tulisSimpan('');
+          render();
+          toast('Dibersihkan');
+        });
+
+        // Muat terakhir kali dipakai, langsung tampil.
+        ta.value = bacaSimpan();
+        render();
+      })();
+    </script>
+    <script src="../floating-nav.js?v=21" defer></script>
+  </body>
+</html>
