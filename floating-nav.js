@@ -13,8 +13,11 @@
     'border:1.5px solid rgba(26,25,23,.3);border-radius:16px;box-shadow:0 6px 20px rgba(26,25,23,.16);',
     'backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}',
     '#floatingNav button{width:32px;height:32px;padding:0;border:1px solid transparent;border-radius:8px;background:transparent;',
-    'color:#1a1917;font-size:16px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer}',
+    'color:#1a1917;font-family:Inter, "Segoe UI", system-ui, -apple-system, sans-serif;font-size:16px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer}',
     '#floatingNav button:active{background:rgba(26,25,23,.08)}',
+    // Ikon panah pakai SVG (bukan teks ‹ ›) supaya bentuknya identik di semua halaman,
+    // tidak berubah walau font gagal load / fallback beda.
+    '#floatingNav .fn-back svg,#floatingNav .fn-next svg{width:18px;height:18px;display:block}',
     '#floatingNav .fn-home{background:transparent;color:#1a1917;border-color:transparent}',
     '#floatingNav .fn-home svg{width:18px;height:18px;display:block}',
     '#floatingNav .fn-strike{position:relative;font-size:16px}',
@@ -41,8 +44,10 @@
   nav.id = 'floatingNav';
   nav.setAttribute('aria-label', 'Navigasi bawah');
   nav.innerHTML =
-    '<button type="button" data-fn="back" title="Kembali" aria-label="Kembali">&#8249;</button>' +
-    '<button type="button" data-fn="next" title="Berikutnya" aria-label="Berikutnya">&#8250;</button>' +
+    '<button type="button" class="fn-back" data-fn="back" title="Kembali" aria-label="Kembali">' +
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 8 12l7 7"/></svg></button>' +
+    '<button type="button" class="fn-next" data-fn="next" title="Berikutnya" aria-label="Berikutnya">' +
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>' +
     '<button type="button" class="fn-home" data-fn="home" title="Home" aria-label="Home">' +
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7"/><path d="M5.5 9.5V20h13V9.5"/></svg></button>' +
     '<button type="button" class="fn-strike" data-fn="strike" title="Strike harian" aria-label="Strike harian">' +

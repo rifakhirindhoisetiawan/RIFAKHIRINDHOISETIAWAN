@@ -113,6 +113,11 @@ tetap di folder landing tersebut.
   pill krem transparan, `bottom:18px`, **tidak nempel ke bawah**, blur tipis.
 - 4 tombol: **‹** kembali, **›** berikutnya (`history.back/forward`),
   **⌂ HOME** langsung ke `index.html`, **🔥 STRIKE** harian.
+- **Ikon panah kembali/berikutnya WAJIB SVG inline** (`.fn-back`/`.fn-next`,
+  chevron `stroke-width=2.4`), bukan karakter teks `&#8249;`/`&#8250;` —
+  karakter teks dirender beda-beda tiap halaman tergantung font fallback,
+  sehingga bentuknya kelihatan nggak konsisten. Semua ikon nav (panah, home,
+  api) sekarang SVG + `font-family` eksplisit di tombol.
 - Strike = counter **sekali sehari otomatis** yang **tersinkron ke Supabase**
   tabel `public.strike` (jalankan `supabase-strike.sql`). Identitas = **alamat
   IP** (diambil dari `api.ipify.org`, CORS OK). Kolom: `ip` (primary key),
@@ -156,7 +161,7 @@ tetap di folder landing tersebut.
   modul Supabase bisa diunduh lebih awal.
 
 - **Tiap kali ubah `floating-nav.js`, naikkan angka `?v=N` di SEMUA tag script**
-  (sekarang `?v=17`) — kalau nggak, browser pakai file dari cache & perubahan
+  (sekarang `?v=18`) — kalau nggak, browser pakai file dari cache & perubahan
   nggak kelihatan (gejala "nggak ke-refresh otomatis").
 
 ### Thumbnail kosong / belum ada foto
