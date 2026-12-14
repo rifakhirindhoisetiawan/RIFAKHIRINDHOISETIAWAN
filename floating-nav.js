@@ -92,42 +92,78 @@
   try { data = JSON.parse(localStorage.getItem('strike_harian') || 'null'); } catch (e) { data = null; }
   if (!data) data = { tanggal: '', jumlah: 0 };
 
-  function ambilConfig(cb) {
-    fetch(new URL('src/js/supabase-config.js', script.src)).then(function (r) { return r.text(); })
-      .then(function (txt) {
-        var u = txt.match(/SUPABASE_URL\s*=\s*["']([^"']+)/);
-        var k = txt.match(/SUPABASE_KEY\s*=\s*["']([^"']+)/);
-        cb(u && u[1], k && k[1]);
-      }).catch(function () { cb(null, null); });
-  }
+  function baca(nama) { try { return localStorage.getItem(nama); } catch (e) { return null; } }
+  function tulis(nama, nilai) { try { localStorage.setItem(nama, nilai); } catch (e) {} }
 
   function simpanLokal(baru) {
     data = baru;
-    try { localStorage.setItem('strike_harian', JSON.stringify(baru)); } catch (e) {}
+    tulis('strike_harian', JSON.stringify(baru));
   }
 
   var simpanInfo = { ip: null, url: null, key: null };
 
-  // Tulis ke Supabase + lokal (dipakai saat nambah harian & saat pulihkan).
-  function simpanStrike(isi) {
-    simpanLokal(isi);
-    var ip = simpanInfo.ip, url = simpanInfo.url, key = simpanInfo.key;
-    if (!ip || !url || !key) return Promise.resolve();
-    var headers = { apikey: key, Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' };
-    var payload = { ip: ip, jumlah: isi.jumlah, tanggal: isi.tanggal || today, pulih: isi.pulih || 0, updated_at: new Date().toISOString() };
-    return fetch(url + '/rest/v1/strike', {
-      method: 'POST',
-      headers: Object.assign({ Prefer: 'resolution=merge-duplicates' }, headers),
-      body: JSON.stringify(payload),
-    });
+  // Config & IP di-cache — nggak di-fetch ulang tiap buka halaman.
+  function ambilConfig() {
+    var cached;
+    try { cached = JSON.parse(baca('fn_supa_cfg') || 'null'); } catch (e) { cached = null; }
+    if (cached && cached.url && cached.key) {
+      simpanInfo.url = cached.url; simpanInfo.key = cached.key;
+      return Promise.resolve(cached);
+    }
+    return fetch(new URL('src/js/supabase-config.js', script.src))
+      .then(function (r) { return r.text(); })
+      .then(function (txt) {
+        var u = txt.match(/SUPABASE_URL\s*=\s*["']([^"']+)/);
+        var k = txt.match(/SUPABASE_KEY\s*=\s*["']([^"']+)/);
+        var cfg = { url: u && u[1], key: k && k[1] };
+        if (cfg.url && cfg.key) tulis('fn_supa_cfg', JSON.stringify(cfg));
+        simpanInfo.url = cfg.url; simpanInfo.key = cfg.key;
+        return cfg;
+      });
   }
 
-  ambilConfig(function (supaUrl, supaKey) {
-    fetch('https://api.ipify.org?format=json').then(function (r) { return r.json(); })
+  function ambilIp() {
+    var ip = baca('fn_ip');
+    if (ip) { simpanInfo.ip = ip; return Promise.resolve(ip); }
+    return fetch('https://api.ipify.org?format=json')
+      .then(function (r) { return r.json(); })
       .then(function (j) {
-        var ip = j && j.ip;
+        var ip2 = j && j.ip;
+        if (ip2) tulis('fn_ip', ip2);
+        simpanInfo.ip = ip2;
+        return ip2;
+      });
+  }
+
+  // Tulis ke Supabase + lokal (dipakai harian & saat pulihkan).
+  function simpanStrike(isi) {
+    simpanLokal(isi);
+    function tulisServer() {
+      var ip = simpanInfo.ip, url = simpanInfo.url, key = simpanInfo.key;
+      if (!ip || !url || !key) return Promise.resolve();
+      var headers = { apikey: key, Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' };
+      var payload = { ip: ip, jumlah: isi.jumlah, tanggal: isi.tanggal || today, pulih: isi.pulih || 0, updated_at: new Date().toISOString() };
+      return fetch(url + '/rest/v1/strike', {
+        method: 'POST',
+        headers: Object.assign({ Prefer: 'resolution=merge-duplicates' }, headers),
+        body: JSON.stringify(payload),
+      });
+    }
+    if (simpanInfo.ip && simpanInfo.url && simpanInfo.key) return tulisServer();
+    return Promise.all([ambilConfig(), ambilIp()]).then(tulisServer).catch(function () {});
+  }
+
+  // FAST PATH: hari yang sama sudah tercatat di localStorage -> NGGAK ada
+  // fetch IP / config / Supabase. Ini yang bikin aplikasi nggak lemot.
+  if (data.tanggal === today) {
+    // pakai data lokal, tanpa kerjaan jaringan.
+  } else {
+    var jalankanStrike = function () {
+      Promise.all([ambilConfig(), ambilIp()]).then(function (hasil) {
+        var supaUrl = hasil[0] && hasil[0].url;
+        var supaKey = hasil[0] && hasil[0].key;
+        var ip = hasil[1];
         if (!ip || !supaUrl || !supaKey) throw new Error('ip/config');
-        simpanInfo = { ip: ip, url: supaUrl, key: supaKey };
         var headers = { apikey: supaKey, Authorization: 'Bearer ' + supaKey, 'Content-Type': 'application/json' };
         return fetch(supaUrl + '/rest/v1/strike?ip=eq.' + encodeURIComponent(ip) + '&select=*', { headers: headers })
           .then(function (r) { return r.json(); })
@@ -144,7 +180,6 @@
               if (selisih === 1) {
                 jumlah = (Number(row.jumlah) || 0) + 1;
               } else {
-                // Skip lebih dari sehari -> padam, simpan angka lama untuk dipulihkan.
                 pulih = Number(row.jumlah) || 0;
                 jumlah = 1;
               }
@@ -153,11 +188,9 @@
               if (hariBaru) setTimeout(bukaStrike, 400);
             });
           });
-      })
-      .catch(function () {
+      }).catch(function () {
         // Fallback lokal kalau IP/Supabase gagal.
-        var hariBaru = data.tanggal !== today;
-        if (hariBaru) {
+        if (data.tanggal !== today) {
           var terakhir = data.tanggal ? new Date(data.tanggal + 'T00:00:00') : null;
           var selisih = terakhir ? Math.round((new Date(today + 'T00:00:00') - terakhir) / 86400000) : 999;
           var lama = Number(data.jumlah) || 0;
@@ -169,7 +202,11 @@
           setTimeout(bukaStrike, 400);
         }
       });
-  });
+    };
+    // Jalan setelah halaman selesai render, bukan di awal (biar nggak nahan UI).
+    if ('requestIdleCallback' in window) requestIdleCallback(jalankanStrike, { timeout: 1200 });
+    else setTimeout(jalankanStrike, 350);
+  }
 
   nav.addEventListener('click', function (e) {
     var b = e.target.closest('button[data-fn]');

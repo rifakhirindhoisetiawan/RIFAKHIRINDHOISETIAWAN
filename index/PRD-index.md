@@ -125,6 +125,10 @@ tetap di folder landing tersebut.
     balik ke angka sebelumnya (upsert `jumlah = pulih`, `pulih = 0`).
   - Klik ikon api cuma melihat popup (bukan nambah).
   - `localStorage` (`strike_harian`) cuma fallback kalau IP/Supabase gagal.
+  - **Performa:** kalau `strike_harian.tanggal === hari ini`, **nol request**
+    (langsung pakai lokal). Config Supabase & IP di-cache di `fn_supa_cfg` /
+    `fn_ip`. Kerjaan jaringan cuma saat hari berganti, dan dijalankan lewat
+    `requestIdleCallback` supaya nggak nahan render halaman.
 - **Elemen angka badge dihapus total** (bukan cuma
   `display:none`) — saat tombol api diklik muncul **pop-up kartu STRIKE**
   (`#fnStrikeBg`/`#fnStrikeCard`): ikon api, angka besar, keterangan
@@ -135,7 +139,7 @@ tetap di folder landing tersebut.
   `<script src=".../floating-nav.js?v=N" defer>` dengan path relatif sesuai
   kedalaman. Jangan pakai CSS/JS duplikat per modul.
 - **Tiap kali ubah `floating-nav.js`, naikkan angka `?v=N` di SEMUA tag script**
-  (sekarang `?v=16`) — kalau nggak, browser pakai file dari cache & perubahan
+  (sekarang `?v=17`) — kalau nggak, browser pakai file dari cache & perubahan
   nggak kelihatan (gejala "nggak ke-refresh otomatis").
 
 ### Thumbnail kosong / belum ada foto
