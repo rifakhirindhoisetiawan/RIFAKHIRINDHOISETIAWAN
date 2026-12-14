@@ -152,6 +152,9 @@ tetap di folder landing tersebut.
 - **Tulisan search selalu HURUF BESAR** (`text-transform:uppercase`,
   `letter-spacing:.4px`) baik placeholder maupun teks yang diketik, sama untuk
   semua `input[type="search"]`.
+- **Nama/placeholder search seragam: `CARI`** untuk semua kolom pencarian
+  (diset oleh `floating-nav.js` saat halaman dimuat). Jangan menulis
+  placeholder lain di modul baru.
 - Aturan ini di-inject dari `floating-nav.js` (sudah dimuat di semua halaman,
   jadi nol request tambahan) dengan selector `body ...` supaya menang dari CSS
   bawaan halaman. **Jangan menambah style search bar baru per modul** — ubah di
@@ -177,7 +180,7 @@ tetap di folder landing tersebut.
   modul Supabase bisa diunduh lebih awal.
 
 - **Tiap kali ubah `floating-nav.js`, naikkan angka `?v=N` di SEMUA tag script**
-  (sekarang `?v=20`) — kalau nggak, browser pakai file dari cache & perubahan
+  (sekarang `?v=21`) — kalau nggak, browser pakai file dari cache & perubahan
   nggak kelihatan (gejala "nggak ke-refresh otomatis").
 
 ### Thumbnail kosong / belum ada foto

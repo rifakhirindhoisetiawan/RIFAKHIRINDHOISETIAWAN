@@ -102,6 +102,18 @@
   strikeBg.addEventListener('click', function (e) { if (e.target === strikeBg) tutupStrike(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') tutupStrike(); });
 
+  // Nama kolom pencarian SERAGAM: semua placeholder jadi "CARI".
+  // Satu tempat untuk semua halaman; jangan tulis placeholder lain di modul.
+  function samakanPlaceholder() {
+    var inputs = document.querySelectorAll(
+      'input[type="search"],.search-box input,.search input,.search-row input,' +
+      '.search-wrapper input,.mt-cari input,th.search-th input'
+    );
+    for (var i = 0; i < inputs.length; i++) inputs[i].setAttribute('placeholder', 'CARI');
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', samakanPlaceholder);
+  else samakanPlaceholder();
+
   // Strike harian TERSINKRON KE SUPABASE, identitas = alamat IP.
   // Nambah SEKALI sehari saat halaman pertama dibuka setelah lewat 00.00,
   // popup langsung muncul. Hari yang sama -> nggak nambah & nggak popup.
