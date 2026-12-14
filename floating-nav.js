@@ -46,8 +46,11 @@
     'body .search-row .search-box,body .search{flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:46px;box-sizing:border-box;border:1.5px solid rgba(26,25,23,.3);border-radius:10px;padding:0 14px;color:#1a1917;font-family:Inter,"Segoe UI",system-ui,-apple-system,sans-serif;font-size:12px;font-weight:700;background:#f7f3e9;transition:background .2s ease}',
     'body .search-row .search-box:focus-within,body .search:focus-within{background:#fffdf7;border-color:rgba(26,25,23,.4)}',
     'body .search-row .search-box svg,body .search svg{flex-shrink:0;width:18px;height:18px;color:#6e6a64}',
-    'body .search-row .search-box input,body .search input{flex:1;min-width:0;width:100%;border:none;background:transparent;outline:none;padding:0;font-family:inherit;font-size:14px;font-weight:700;line-height:1.2;color:#1a1917;-webkit-appearance:none;appearance:none;border-radius:0}',
-    'body .search-row .search-box input::placeholder,body .search input::placeholder{color:#6e6a64;opacity:1;font-family:inherit;font-weight:700}'
+    // Tulisan search SERAGAM: huruf besar, Inter tebal, abu sama.
+    'body .search-row .search-box input,body .search input{flex:1;min-width:0;width:100%;border:none;background:transparent;outline:none;padding:0;font-family:inherit;font-size:14px;font-weight:700;line-height:1.2;color:#1a1917;text-transform:uppercase;letter-spacing:.4px;-webkit-appearance:none;appearance:none;border-radius:0}',
+    'body .search-row .search-box input::placeholder,body .search input::placeholder{color:#6e6a64;opacity:1;font-family:inherit;font-weight:700;text-transform:uppercase;letter-spacing:.4px}',
+    'body input[type="search"]{font-family:Inter,"Segoe UI",system-ui,-apple-system,sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.4px}',
+    'body input[type="search"]::placeholder{color:#6e6a64;opacity:1;font-family:inherit;font-weight:700;text-transform:uppercase;letter-spacing:.4px}'
   ].join('');
   document.head.appendChild(css);
 

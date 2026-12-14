@@ -149,6 +149,9 @@ tetap di folder landing tersebut.
   `.search` di halaman rak) tampil **sama**: kotak krem `#f7f3e9`, garis
   `1.5px rgba(26,25,23,.3)`, radius `10px`, tinggi `46px`, ikon kaca pembesar
   `18px`, teks Inter tebal (`font-weight:700`), placeholder `#6e6a64`.
+- **Tulisan search selalu HURUF BESAR** (`text-transform:uppercase`,
+  `letter-spacing:.4px`) baik placeholder maupun teks yang diketik, sama untuk
+  semua `input[type="search"]`.
 - Aturan ini di-inject dari `floating-nav.js` (sudah dimuat di semua halaman,
   jadi nol request tambahan) dengan selector `body ...` supaya menang dari CSS
   bawaan halaman. **Jangan menambah style search bar baru per modul** — ubah di
@@ -174,7 +177,7 @@ tetap di folder landing tersebut.
   modul Supabase bisa diunduh lebih awal.
 
 - **Tiap kali ubah `floating-nav.js`, naikkan angka `?v=N` di SEMUA tag script**
-  (sekarang `?v=19`) — kalau nggak, browser pakai file dari cache & perubahan
+  (sekarang `?v=20`) — kalau nggak, browser pakai file dari cache & perubahan
   nggak kelihatan (gejala "nggak ke-refresh otomatis").
 
 ### Thumbnail kosong / belum ada foto
