@@ -20,7 +20,7 @@
     .wrap{width:100%;max-width:800px;min-height:100vh;margin:0 auto;background:var(--mori-bg);padding:12px 18px 40px;min-width:0;box-sizing:border-box}
     .grid{display:grid;grid-template-columns:1fr;gap:20px;max-width:100%}
     .card{background:transparent;border:none;padding:0;max-width:100%;min-width:0}
-    .section-label{font-size:11px;font-weight:800;color:#9aa0ab;letter-spacing:0.6px;text-transform:uppercase;margin:4px 0 14px}
+    .section-label{font-size:11px;font-weight: 700;color:#9aa0ab;letter-spacing:0.6px;text-transform:uppercase;margin:4px 0 14px}
     .form{display:grid;gap:8px;max-width:100%}
     .form label{font-size:10px;font-weight:700;color:#374151;display:block;min-width:0;max-width:100%;line-height:1.2}
     .form input,.form select{display:block;width:100%;max-width:100%;min-width:0;margin-top:3px;padding:8px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;color:#111827;background:#fff;outline:none;font-family:inherit}
@@ -38,11 +38,11 @@
     .form-table{width:100%;border:1px solid #c7d2fe;border-radius:10px;overflow:hidden;background:#fff}
     .form-table .tr{display:flex;align-items:stretch;border-bottom:1px solid #e5e7eb;min-height:34px}
     .form-table .tr:last-child{border-bottom:none}
-    .form-table .th{min-width:70px;display:flex;align-items:center;justify-content:center;padding:0 8px;font-size:9px;font-weight:800;color:#4f46e5;background:#eef2ff;border-right:1px solid #e5e7eb;text-align:left;letter-spacing:0.4px;text-transform:uppercase}
+    .form-table .th{min-width:70px;display:flex;align-items:center;justify-content:center;padding:0 8px;font-size:9px;font-weight: 700;color:#4f46e5;background:#eef2ff;border-right:1px solid #e5e7eb;text-align:left;letter-spacing:0.4px;text-transform:uppercase}
     .form-table .td{flex:1;display:flex;align-items:center;padding:4px 8px}
-    .form-table .td input{width:100%;margin:0 !important;padding:8px 10px;border:1px solid transparent;border-radius:6px;font-size:12px;font-weight:600;color:#111827;background:transparent;outline:none;font-family:inherit;line-height:1.2}
+    .form-table .td input{width:100%;margin:0 !important;padding:8px 10px;border:1px solid transparent;border-radius:6px;font-size:12px;font-weight: 700;color:#111827;background:transparent;outline:none;font-family:inherit;line-height:1.2}
     .form-table .td input:focus{border-color:#6366f1;background:#fff;box-shadow: none}
-    .empty{text-align:center;color:#9aa0ab;font-size:13px;font-weight:600;padding:40px 0}
+    .empty{text-align:center;color:#9aa0ab;font-size:13px;font-weight: 700;padding:40px 0}
 
     /* ============================================================
        TEMA MORI — override di atas, logika JS tidak disentuh.
@@ -55,7 +55,7 @@
     :root{
       --mori-bg:#fffbf2;--mori-surface:#f7f3e9;--mori-text:#1a1917;--mori-text-2:#6e6a64;
       --mori-line:rgba(26,25,23,.14);--mori-accent:#1a1917;--mori-danger:#b91c1c;
-      --mori-mono:"JetBrains Mono",ui-monospace,monospace;
+      --mori-mono: Inter, Segoe UI, system-ui, -apple-system, sans-serif;
     }
     html,body{background:var(--mori-bg) !important}
     body{
@@ -68,14 +68,14 @@
     .wrap{background:var(--mori-bg) !important;padding:0 !important;max-width:960px;margin:0 auto;}
 
     .section-label{
-      font-family:var(--mori-mono);font-size:10px;font-weight:700;
+      font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;font-size:10px;font-weight:700;
       color:var(--mori-text);letter-spacing:1.4px;
     }
 
     /* ===== TOMBOL SIMPAN / BATAL ===== */
     .btn-save-icon{
       border-radius:12px !important;border:1px solid var(--mori-line) !important;
-      font-family:var(--mori-mono);font-weight:700;
+      font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;font-weight:700;
       letter-spacing:1px;text-transform:uppercase;font-size:12px;
       transition:box-shadow .2s ease,transform .2s ease,background .2s ease;
     }
@@ -96,7 +96,7 @@
     .menu-table thead th{
       position:sticky;top:0;z-index:1;
       background:var(--mori-surface);color:var(--mori-text-2);
-      font-family:var(--mori-mono);
+      font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;
       font-size:11px;font-weight:700;
       letter-spacing:0.5px;text-transform:uppercase;text-align:left;
       height:34px;padding:0 12px;border-bottom:1px solid var(--mori-line);
@@ -112,7 +112,7 @@
     /* Nama boleh panjang: dipotong ellipsis, bukan memaksa tabel melebar */
     .c-nama{min-width:0;overflow:hidden}
     .menu-table .c-nama .nama{
-      font-family:var(--mori-mono);
+      font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;
       color:var(--mori-text);font-weight:700;
       font-size:12px;letter-spacing:0.3px;text-transform:uppercase;
       white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
@@ -162,7 +162,7 @@
     .menu-table tbody tr.is-admin td{background:var(--mori-bg)}
     .menu-table tbody tr.is-admin .c-nama .nama{color:var(--mori-text)}
     .c-foto .kosong{
-      font-family:var(--mori-mono);font-size:11px;font-weight:700;color:var(--mori-text-2);
+      font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;font-size:11px;font-weight:700;color:var(--mori-text-2);
     }
     /* Foto tidak ada -> shimmer krem */
     .thumb.tanpa-foto,.c-foto .tanpa-foto{
@@ -188,7 +188,7 @@
     /* Catatan hasil upload foto / sync. Default disembunyikan; pesan error
        muncul sebentar lalu hilang sendiri, jadi tidak nempel di bawah tabel. */
     .foto-hint{
-      margin-top:8px;font-family:var(--mori-mono);font-size:10px;font-weight:700;
+      margin-top:8px;font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;font-size:10px;font-weight:700;
       letter-spacing:.6px;text-transform:uppercase;color:var(--mori-danger);
       border-left:3px solid var(--mori-danger);padding:6px 8px;background:#fdf1f1;
     }
@@ -214,7 +214,7 @@
       min-height:32px !important;max-height:32px !important;aspect-ratio:auto !important;
       padding:0 !important;margin:0 !important;
       display:flex !important;align-items:center !important;justify-content:center !important;
-      font-family:inherit;font-size:14px;font-weight:800;line-height:1;
+      font-family:inherit;font-size:14px;font-weight: 700;line-height:1;
       color:var(--mori-text);background:var(--mori-surface);
       border:none;border-radius:8px;
       box-shadow: none;
@@ -275,7 +275,7 @@
     #f_title{
       flex:1 1 auto;min-width:0;width:auto;max-width:100%;margin:0;
       height:44px;padding:0 14px;
-      font-family:var(--mori-mono);font-size:13px;font-weight:700;
+      font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;font-size:13px;font-weight:700;
       letter-spacing:.4px;text-transform:uppercase;
       color:var(--mori-text) !important;background:transparent !important;
       border:none !important;border-radius:0 !important;
@@ -285,7 +285,7 @@
     #f_title:focus{background:#fffdf7 !important;box-shadow: none}
 
     .form label{
-      font-family:var(--mori-mono);font-size:9px;font-weight:700;
+      font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;font-size:9px;font-weight:700;
       color:var(--mori-text) !important;letter-spacing:1px;text-transform:uppercase;
     }
     .form input,.form select{
@@ -308,7 +308,7 @@
     .form-table .tr{border-bottom-color:var(--mori-line) !important}
     .form-table .th{
       background:var(--mori-surface) !important;color:var(--mori-text) !important;
-      border-right-color:var(--mori-line) !important;font-family:var(--mori-mono);
+      border-right-color:var(--mori-line) !important;font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;
     }
     .form-table .td input{
       border-radius:0;font-family:inherit;color:var(--mori-text) !important;
@@ -320,7 +320,7 @@
 
 
     .empty{
-      font-family:var(--mori-mono);font-size:11px;font-weight:700;
+      font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;font-size:11px;font-weight:700;
       color:var(--mori-text-2);letter-spacing:1px;text-transform:uppercase;
     }
   /* ===== MODAL PASSWORD HAPUS (sama seperti Admin Stok Opname) =====
@@ -340,20 +340,20 @@
       padding:18px;box-shadow: none;overscroll-behavior:contain;
     }
     .pw-title{
-      font-family:var(--mori-mono);font-size:13px;font-weight:700;
+      font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;font-size:13px;font-weight:700;
       letter-spacing:1.2px;text-transform:uppercase;color:var(--mori-text);
       margin-bottom:8px;
     }
     .pw-msg{font-size:12px;color:var(--mori-text-2);line-height:1.5;margin-bottom:12px}
     .pw-input{
       width:100%;height:auto;padding:11px 12px;
-      font-family:var(--mori-mono);font-size:15px;letter-spacing:2px;text-transform:none;
+      font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;font-size:15px;letter-spacing:2px;text-transform:none;
       color:var(--mori-text);background:var(--mori-surface);
       border:1px solid var(--mori-line);border-radius:0;outline:none;
     }
     .pw-input:focus{background:#fffdf7;box-shadow: none}
     .pw-error{
-      margin-top:8px;font-family:var(--mori-mono);font-size:10px;font-weight:700;
+      margin-top:8px;font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;font-size:10px;font-weight:700;
       letter-spacing:.6px;text-transform:uppercase;color:var(--mori-danger);
     }
     .pw-error[hidden]{display:none}
@@ -361,7 +361,7 @@
     .pw-btn{
       flex:1;padding:12px;border:1px solid var(--mori-line);border-radius:0;
       background:var(--mori-surface);color:var(--mori-text);
-      font-family:var(--mori-mono);font-size:11px;font-weight:700;
+      font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;font-size:11px;font-weight:700;
       letter-spacing:1px;text-transform:uppercase;cursor:pointer;
     }
     .pw-btn:active{transform:translate(2px,2px)}
@@ -394,14 +394,14 @@
                     placeholder="NAMA MENU"
                     autocomplete="off"
                     aria-label="Nama menu"
-                    style="flex:1;background:transparent;border:none;outline:none;font-size:12px;font-family:'Inter','Segoe UI',system-ui,sans-serif;font-weight:800;text-transform:uppercase;color:var(--mori-text);height:32px;"
+                    style="flex:1;background:transparent;border:none;outline:none;font-size:12px;font-family:'Inter','Segoe UI',system-ui,sans-serif;font-weight: 700;text-transform:uppercase;color:var(--mori-text);height:32px;"
                   />
                   <span class="mode" id="mMode"></span>
                 </div>
               </td>
               <td class="c-aksi" style="padding:4px 8px;background:var(--mori-surface);">
                 <div class="acts" style="display:flex;align-items:center;justify-content:flex-end;">
-                  <button class="btn" type="button" id="btnAdd" title="Tambah menu" aria-label="Tambah menu" style="width:32px;height:32px;padding:0;display:flex;align-items:center;justify-content:center;background:var(--mori-surface);color:var(--mori-text);border:1px solid var(--mori-line);border-radius:8px;cursor:pointer;font-weight:800;font-size:18px;">+</button>
+                  <button class="btn" type="button" id="btnAdd" title="Tambah menu" aria-label="Tambah menu" style="width:32px;height:32px;padding:0;display:flex;align-items:center;justify-content:center;background:var(--mori-surface);color:var(--mori-text);border:1px solid var(--mori-line);border-radius:8px;cursor:pointer;font-weight: 700;font-size:18px;">+</button>
                 </div>
               </td>
             </tr>

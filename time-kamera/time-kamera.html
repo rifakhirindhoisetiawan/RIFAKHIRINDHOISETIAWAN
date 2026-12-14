@@ -433,7 +433,7 @@
       ctx.save();
       ctx.textBaseline = "bottom";
       ctx.lineJoin = "round";
-      ctx.font = "400 " + sub + "px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace";
+      ctx.font = "400 " + sub + "px Inter, Segoe UI, system-ui, -apple-system, sans-serif";
       const rows = [];
       if (info.waktu) rows.push({ t: info.waktu, f: fs, bold: true });
       if (info.koordinat) rows.push({ t: info.koordinat, f: sub, bold: false });
@@ -445,7 +445,7 @@
       let y = ch - padBottom;
       for (let i = rows.length - 1; i >= 0; i--) {
         const r = rows[i];
-        ctx.font = (r.bold ? "700 " : "400 ") + r.f + "px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace";
+        ctx.font = (r.bold ? "700 " : "400 ") + r.f + "px Inter, Segoe UI, system-ui, -apple-system, sans-serif";
         ctx.strokeStyle = "rgba(0,0,0,.85)";
         ctx.lineWidth = Math.max(2, Math.round(r.f * 0.3));
         ctx.strokeText(r.t, padX, y);

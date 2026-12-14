@@ -17,7 +17,7 @@
   --mori-danger: #b91c1c;
   --mori-ok: #047857;
   --mori-warn: #b45309;
-  --mori-mono: "Space Mono", "JetBrains Mono", ui-monospace, monospace;
+  --mori-mono: Inter, Segoe UI, system-ui, -apple-system, sans-serif;
 }
 
 * {
@@ -106,7 +106,7 @@ body {
 }
 .head-sub {
   font-size: 10px;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 1px;
   text-transform: uppercase;
   color: var(--mori-text-2);
@@ -159,7 +159,7 @@ textarea.field {
   line-height: 1.6;
 }
 .mono {
-  font-family: var(--mori-mono);
+  font-family: Inter, Segoe UI, system-ui, -apple-system, sans-serif;
   font-size: 13px;
   word-break: break-all;
 }
@@ -283,7 +283,7 @@ textarea.field {
 }
 .item-meta {
   font-size: 10px;
-  font-weight: 500;
+  font-weight: 700;
   color: var(--mori-text-2);
   margin-top: 4px;
   display: flex;
@@ -332,7 +332,7 @@ textarea.field {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  font-family: var(--mori-mono);
+  font-family: Inter, Segoe UI, system-ui, -apple-system, sans-serif;
   font-size: 10px;
   color: #fff;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);

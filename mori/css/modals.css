@@ -14,7 +14,7 @@
 .pin-header h2 {
   margin: 0 0 8px 0;
   font-size: 1.4rem;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 /* User Guide Modal */
@@ -31,7 +31,7 @@
 
 .guide-header h2 {
   font-size: 1.4rem;
-  font-weight: 600;
+  font-weight: 700;
   margin-bottom: 24px;
   color: var(--text-primary);
 }
@@ -149,7 +149,7 @@
 .guide-actions button {
   padding: 10px 16px;
   border-radius: 8px;
-  font-weight: 600;
+  font-weight: 700;
   font-size: 0.9rem;
   transition: all 0.2s;
 }
@@ -241,7 +241,7 @@
 .modal-thumb-container::before {
   content: "MORI";
   font-size: 1.5rem;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 5px;
   opacity: 0.1;
   position: absolute;
@@ -376,7 +376,7 @@
 .path-status {
   font-size: 0.72rem;
   color: #ff5555;
-  font-weight: 600;
+  font-weight: 700;
   margin-left: auto;
 }
 
@@ -386,7 +386,7 @@
   background-color: var(--primary);
   color: var(--bg-color);
   border: none;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 2px;
   cursor: pointer;
 }
@@ -500,7 +500,7 @@
 
 .path-label-sm {
   font-size: 0.7rem;
-  font-weight: 600;
+  font-weight: 700;
   text-transform: uppercase;
   color: var(--text-secondary);
   margin-bottom: 8px;
@@ -541,7 +541,7 @@
   width: 100%;
   font-family: inherit;
   font-size: 0.92rem;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--text-main);
   outline: none;
 }
@@ -559,7 +559,7 @@
   border: 1px solid rgba(var(--primary-rgb), 0.14);
   padding: 6px 14px;
   font-size: 0.75rem;
-  font-weight: 600;
+  font-weight: 700;
   text-transform: none;
   border-radius: 20px;
   cursor: pointer;
@@ -587,7 +587,7 @@
   border-radius: 6px;
   color: var(--text-secondary);
   font-size: 0.72rem;
-  font-weight: 600;
+  font-weight: 700;
   text-decoration: none;
   cursor: pointer;
   padding: 8px 12px;
@@ -728,7 +728,7 @@
 .pin-header h3 {
   margin: 0 0 20px 0;
   font-size: 1rem;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.5px;
   color: var(--text-main);
 }
@@ -769,7 +769,7 @@
   border: 1px solid var(--border-color, rgba(255, 255, 255, 0.12));
   color: var(--text-main);
   font-size: 1.25rem;
-  font-weight: 600;
+  font-weight: 700;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -861,7 +861,7 @@
 
 .batch-item-title {
   font-size: 0.85rem;
-  font-weight: 600;
+  font-weight: 700;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

@@ -12,12 +12,12 @@ const DR_CSS = '.dr-recipe{margin:12px 0 0;padding:10px 12px;background:#fff;bor
   + '.dr-size ul{list-style:none;font-size:0.82rem;line-height:1.5;margin:0;padding:2px 0}'
   + '.dr-size li{display:flex;align-items:center;gap:10px;border-bottom:1px solid #e3f2fd;padding:4px 12px;color:#0d2847}'
   + '.dr-size li:last-child{border-bottom:none}'
-  + '.dr-num{flex-shrink:0;width:20px;height:20px;border-radius:50%;background:#e3f2fd;color:#1565c0;font-size:0.68rem;font-weight:800;display:inline-flex;align-items:center;justify-content:center}'
+  + '.dr-num{flex-shrink:0;width:20px;height:20px;border-radius:50%;background:#e3f2fd;color:#1565c0;font-size:0.68rem;font-weight: 700;display:inline-flex;align-items:center;justify-content:center}'
   + '.dr-method{font-size:0.8rem;background:#e3f2fd;border:1px dashed #1e88e5;padding:6px 10px;border-radius:6px;margin-top:8px;line-height:1.45;color:#0d2847}'
-  + '.dr-amt{font-weight:600;color:#1565c0;white-space:nowrap}'
-  + '.dr-variant{font-size:0.82rem;font-weight:800;color:#0d2847;margin:10px 0 6px;letter-spacing:0.3px}'
+  + '.dr-amt{font-weight: 700;color:#1565c0;white-space:nowrap}'
+  + '.dr-variant{font-size:0.82rem;font-weight: 700;color:#0d2847;margin:10px 0 6px;letter-spacing:0.3px}'
   + '.dr-variant:first-of-type{margin-top:0}'
-  + '.dr-vplu{font-weight:600;color:#1565c0;font-size:0.72rem;margin-left:8px;letter-spacing:0}';
+  + '.dr-vplu{font-weight: 700;color:#1565c0;font-size:0.72rem;margin-left:8px;letter-spacing:0}';
 
 function ensureDrStyle() {
   if (document.getElementById('dr-style')) return;

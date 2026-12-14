@@ -138,6 +138,15 @@ tetap di folder landing tersebut.
 - File kanonis: `floating-nav.js` di root. Ditambahkan ke halaman via
   `<script src=".../floating-nav.js?v=N" defer>` dengan path relatif sesuai
   kedalaman. Jangan pakai CSS/JS duplikat per modul.
+### Font seragam (semua menu)
+
+- Seluruh halaman/menu memakai **Inter** dengan `font-weight: 700` (tebal).
+  Tidak ada lagi `var(--mori-mono)`, `var(--mono)`, atau weight 400/500/600/800
+  di halaman modul. `--mori-mono`/`--mono` kalau masih ada di `:root` sudah
+  diisi stack Inter (bukan JetBrains Mono).
+- Pengecualian: **pop-up STRIKE** di `floating-nav.js` sengaja pakai
+  JetBrains Mono uppercase (keputusan terpisah).
+
 ### Loading cepat
 
 - Font Google Fonts **tidak boleh mem-blok render**: semua halaman pakai

@@ -15,14 +15,14 @@
     body{font-family:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;color:#1a1917;min-height:100vh;overflow-x:hidden}
     ::-webkit-scrollbar{width:0;height:0}
     *{scrollbar-width:none;-ms-overflow-style:none}
-    :root{--mori-bg:#fffbf2;--mori-surface:#f7f3e9;--mori-text:#1a1917;--mori-text-2:#6e6a64;--mori-line:rgba(26,25,23,.14);--mori-accent:#1a1917;--mori-danger:#b91c1c;--mori-mono:"JetBrains Mono",ui-monospace,monospace}
+    :root{--mori-bg:#fffbf2;--mori-surface:#f7f3e9;--mori-text:#1a1917;--mori-text-2:#6e6a64;--mori-line:rgba(26,25,23,.14);--mori-accent:#1a1917;--mori-danger:#b91c1c;--mori-mono: Inter, Segoe UI, system-ui, -apple-system, sans-serif}
     html,body{background:#fffbf2!important}
     body{-webkit-font-smoothing:antialiased}
     .wrap{width:100%;max-width:1000px;margin:0 auto;background:#fffbf2!important;padding:14px 18px 40px;padding-top:max(14px,env(safe-area-inset-top));min-width:0}
     .sec+.sec{margin-top:22px}
     .row{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
     .grow{flex:1;min-width:0}
-    .btn-add,.ico{width:32px;height:32px;padding:0;display:inline-flex;align-items:center;justify-content:center;font-family:var(--mori-mono);font-size:14px;font-weight:700;line-height:1;color:#1a1917;background:#f7f3e9;border:1px solid var(--mori-line);border-radius:8px;cursor:pointer;flex-shrink:0;outline:none;box-shadow: none;transition:transform .12s ease,box-shadow .12s ease,background .12s ease}
+    .btn-add,.ico{width:32px;height:32px;padding:0;display:inline-flex;align-items:center;justify-content:center;font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;font-size:14px;font-weight:700;line-height:1;color:#1a1917;background:#f7f3e9;border:1px solid var(--mori-line);border-radius:8px;cursor:pointer;flex-shrink:0;outline:none;box-shadow: none;transition:transform .12s ease,box-shadow .12s ease,background .12s ease}
     .btn-add{font-size:16px}
         .ico-danger{background:#b91c1c;border-color:#b91c1c;color:#fff}
         .btn-add:active,.ico:active{transform:translate(2px,2px);box-shadow:none}
@@ -31,7 +31,7 @@
     .table-wrap{border:1.5px solid rgba(26,25,23,.3);border-radius:10px;background:#fffbf2;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin-top:0}
     .table-wrap::-webkit-scrollbar{display:none}
     .menu-table{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed}
-    .menu-table thead th{position:sticky;top:0;z-index:1;background:#f7f3e9;color:#6e6a64;font-family:var(--mori-mono);font-size:clamp(10px,2.6vw,12px);font-weight:700;letter-spacing:0.5px;text-transform:uppercase;height:34px;padding:0 12px;border-bottom:1px solid var(--mori-line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
+    .menu-table thead th{position:sticky;top:0;z-index:1;background:#f7f3e9;color:#6e6a64;font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;font-size:clamp(10px,2.6vw,12px);font-weight:700;letter-spacing:0.5px;text-transform:uppercase;height:34px;padding:0 12px;border-bottom:1px solid var(--mori-line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
     .menu-table tbody td{height:52px;padding:0 12px;border-bottom:1px solid var(--mori-line);vertical-align:middle}
     /* Baris terakhir tidak perlu garis bawah: wrapper sudah punya border sendiri,
        jadi tanpa ini tepi bawah jadi dua garis begitu ada isi. */
@@ -57,9 +57,9 @@
     .menu-table tbody.tambah td.c-aksi .acts{justify-content:flex-end}
     .menu-table:not(.detail) tbody.tambah .cell-input:focus{background:transparent;box-shadow:none;outline:none}
     .menu-table.detail tbody.tambah .cell-input{height:28px;padding:0 3px;background:transparent!important;border:none!important;border-radius:0;outline:none;font:inherit;font-size:11px;font-weight:700;color:var(--mori-text)}
-    .c-no{width:44px;text-align:center;font-family:var(--mori-mono);color:#6e6a64}
+    .c-no{width:44px;text-align:center;font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;color:#6e6a64}
     .c-nama{overflow:hidden}
-    .menu-table .nama{font-family:var(--mori-mono);font-size:11px;font-weight:700;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#1a1917}
+    .menu-table .nama{font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;font-size:11px;font-weight:700;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#1a1917}
     .c-shelving{width:78px}
     .c-baris{width:44px}
     .c-plu{width:64px}
@@ -69,12 +69,12 @@
     .c-foto .thumb{width:100%;max-width:44px;aspect-ratio:1/1;height:auto;display:block;border:none;border-radius:8px;overflow:hidden;margin:0 auto;flex-shrink:0;background:var(--mori-surface)}
     .c-foto .thumb img{width:100%;height:100%;object-fit:cover;object-position:center;display:block}
     .c-foto .thumb.kosong{background:transparent;display:flex;align-items:center;justify-content:center;width:44px;height:44px;min-width:44px!important}
-    .c-foto .thumb.kosong::after{content:'';font-family:var(--mori-mono);font-size:12px;font-weight:700;color:var(--mori-text-2);width:44px;height:44px;min-width:44px!important;display:flex;align-items:center;justify-content:center}
+    .c-foto .thumb.kosong::after{content:'';font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;font-size:12px;font-weight:700;color:var(--mori-text-2);width:44px;height:44px;min-width:44px!important;display:flex;align-items:center;justify-content:center}
     .c-foto .thumb.thumb-admin{display:flex;align-items:center;justify-content:center;background:#1a1917;color:#fffbf2;border-radius:8px}
     .c-foto .thumb.thumb-admin svg{width:18px;height:18px}
     .acts{display:flex;gap:6px;justify-content:flex-end;align-items:center}
-    .empty{font-family:var(--mori-mono);font-size:11px;font-weight:700;color:#6e6a64;text-transform:uppercase;text-align:center;padding:26px 12px}
-    .hint{margin-top:8px;font-family:var(--mori-mono);font-size:10px;color:#b91c1c;border-left:3px solid #b91c1c;background:#fdf1f1;padding:6px 8px}
+    .empty{font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;font-size:11px;font-weight:700;color:#6e6a64;text-transform:uppercase;text-align:center;padding:26px 12px}
+    .hint{margin-top:8px;font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;font-size:10px;color:#b91c1c;border-left:3px solid #b91c1c;background:#fdf1f1;padding:6px 8px}
     .hint[hidden]{display:none}
     .menu-table.detail{min-width:960px;table-layout:auto}
     .menu-table.detail th.c-aksi,.menu-table.detail td.c-aksi{position:sticky;right:0;z-index:2;background:#fffbf2}
@@ -85,7 +85,7 @@
     .sec .menu-table tbody.tambah .c-aksi{background:var(--mori-surface)}
     .sec .menu-table tbody.grp .c-aksi{background:#f7f3e9}
     .sec .menu-table tbody.grp:hover .c-aksi,.sec .menu-table tbody.grp:focus-visible .c-aksi{background:#efe9da}
-    .menu-table tfoot td{position:sticky;bottom:0;z-index:1;background:#f7f3e9;border-top:1px solid var(--mori-line);font-family:var(--mori-mono);font-size:11px;font-weight:700;height:44px;padding:0 12px;white-space:nowrap}
+    .menu-table tfoot td{position:sticky;bottom:0;z-index:1;background:#f7f3e9;border-top:1px solid var(--mori-line);font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;font-size:11px;font-weight:700;height:44px;padding:0 12px;white-space:nowrap}
     .sec .menu-table tfoot td.c-aksi{background:#f7f3e9;box-shadow:none}
     .menu-table tfoot b{color:#1a1917}
     .tambah td{background:var(--mori-surface);height:44px}
@@ -93,10 +93,10 @@
     .grp{cursor:pointer}
     .grp:hover td,.grp:focus-visible td{background:#f7f3e9}
     .grp:focus-visible{outline:2px solid var(--mori-line);outline-offset:-2px}
-    .grp .grp-nama{font-family:var(--mori-mono);font-size:9px;font-weight:700;letter-spacing:.5px;color:#1a1917}
-    .grp .grp-jml{float:right;font-family:var(--mori-mono);font-size:8px;font-weight:700;color:#6e6a64}
+    .grp .grp-nama{font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;font-size:9px;font-weight:700;letter-spacing:.5px;color:#1a1917}
+    .grp .grp-jml{float:right;font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;font-size:8px;font-weight:700;color:#6e6a64}
     .tambah:hover td{background:var(--mori-surface)}
-    .tambah .auto{font-family:var(--mori-mono);font-size:11px;font-weight:700;color:#6e6a64}
+    .tambah .auto{font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;font-size:11px;font-weight:700;color:#6e6a64}
     .tambah .acts{justify-content:center}
     .menu-table tbody tr[data-rak]{cursor:pointer}
     .menu-table tbody tr[data-rak]:hover td{background:#f7f3e9}
@@ -105,7 +105,7 @@
     
     .menu-table tbody tr.aktif td.c-nama .nama{color:#1a1917}
     .pilih td{background:#efe9da !important;box-shadow: none}
-    .cell-input{width:100%;min-width:0;height:30px;padding:0 6px;font-family:var(--mori-mono);font-size:9px;font-weight:700;line-height:1;color:#1a1917;background:#f7f3e9;border:1px solid var(--mori-line);border-radius:4px;cursor:text;-moz-appearance:textfield;appearance:textfield;transition:background .15s ease,border-color .15s ease,box-shadow .15s ease}
+    .cell-input{width:100%;min-width:0;height:30px;padding:0 6px;font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;font-size:9px;font-weight:700;line-height:1;color:#1a1917;background:#f7f3e9;border:1px solid var(--mori-line);border-radius:4px;cursor:text;-moz-appearance:textfield;appearance:textfield;transition:background .15s ease,border-color .15s ease,box-shadow .15s ease}
     .cell-input:hover{background:#fffdf7;border-color:var(--mori-line)}
     .cell-input:focus{outline:none;background:#fff;border-color:var(--mori-line);box-shadow: none}
     .cell-input::placeholder{color:#a9a49b}
@@ -113,28 +113,28 @@
     .pw-bg{display:none;position:fixed;inset:0;background:rgba(26,25,23,.45);align-items:center;justify-content:center;padding:16px;z-index:200}
     .pw-bg.open{display:flex}
     .pw-card{width:100%;max-width:360px;background:#fffbf2;border:none;border-radius:8px;padding:18px;box-shadow: none}
-    .pw-title{font-family:var(--mori-mono);font-size:13px;font-weight:700;margin-bottom:8px}
-    .pw-input{width:100%;padding:11px 12px;font-family:var(--mori-mono);font-size:15px;background:#f7f3e9;border:none;border-radius:8px;outline:none}
+    .pw-title{font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;font-size:13px;font-weight:700;margin-bottom:8px}
+    .pw-input{width:100%;padding:11px 12px;font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;font-size:15px;background:#f7f3e9;border:none;border-radius:8px;outline:none}
     .pw-actions{display:flex;gap:8px;margin-top:12px}
-    .pw-btn{flex:1;padding:12px;border:none;border-radius:8px;background:#f7f3e9;color:#1a1917;font-family:var(--mori-mono);font-size:11px;font-weight:700;text-transform:uppercase;cursor:pointer}
+    .pw-btn{flex:1;padding:12px;border:none;border-radius:8px;background:#f7f3e9;color:#1a1917;font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;font-size:11px;font-weight:700;text-transform:uppercase;cursor:pointer}
     .pw-btn-danger{background:#b91c1c;color:#fff;border-color:#b91c1c}
     /* ===== FORM TAMBAH PRODUK ===== */
-    .pg-toggle{padding:5px 9px;font-family:var(--mori-mono);font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#fffbf2;background:#6e6a64;border:1px solid #6e6a64;border-radius:8px;cursor:pointer;flex-shrink:0;transition:transform .12s ease,background .15s ease}
+    .pg-toggle{padding:5px 9px;font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#fffbf2;background:#6e6a64;border:1px solid #6e6a64;border-radius:8px;cursor:pointer;flex-shrink:0;transition:transform .12s ease,background .15s ease}
     .pg-toggle:hover{background:#1a1917;border-color:var(--mori-line)}
     .pg-toggle:active{transform:translate(2px,2px)}
     .pg-toggle.on{background:#b91c1c;border-color:#b91c1c}
     .sec-head{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
-    .sec-title{font-family:var(--mori-mono);font-size:11px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:#1a1917;flex:1;min-width:0}
+    .sec-title{font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;font-size:11px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:#1a1917;flex:1;min-width:0}
     .form-head{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
-    .form-title{font-family:var(--mori-mono);font-size:11px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:#1a1917;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+    .form-title{font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;font-size:11px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:#1a1917;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
     .form-title b{background:#1a1917;color:#fffbf2;padding:2px 6px}
     .fset{border:1px solid rgba(26,25,23,.22);background:#fffdf7;border-radius:8px;padding:10px 10px 12px;margin:0 0 10px;min-width:0}
-    .fset legend{font-family:var(--mori-mono);font-size:8px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:#6e6a64;padding:0 5px;margin-left:-2px}
+    .fset legend{font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;font-size:8px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:#6e6a64;padding:0 5px;margin-left:-2px}
     .fgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:9px}
     .fgrid label{display:flex;flex-direction:column;gap:4px;min-width:0}
-    .fgrid label>span:first-child{font-family:var(--mori-mono);font-size:8px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:#6e6a64}
+    .fgrid label>span:first-child{font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;font-size:8px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:#6e6a64}
     .fgrid .cell-input{width:100%;height:34px;font-size:11px}
-    .btn-add.wide{width:100%;height:38px;font-family:var(--mori-mono);font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:#1a1917;background:#f7f3e9;border:1px solid var(--mori-line);border-radius:8px;cursor:pointer;transition:transform .12s ease,box-shadow .12s ease}
+    .btn-add.wide{width:100%;height:38px;font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:#1a1917;background:#f7f3e9;border:1px solid var(--mori-line);border-radius:8px;cursor:pointer;transition:transform .12s ease,box-shadow .12s ease}
     .btn-add.wide:active{transform:translate(2px,2px);box-shadow:none}
     /* ===== KOLOM PRODUK (auto = serap semua sisa lebar) ===== */
     .menu-table.detail .c-nama{width:auto}
@@ -151,7 +151,7 @@
     .menu-table.detail tbody.tambah td.c-shelving .step-wrap,
     .menu-table.detail tbody.tambah td.c-baris .step-wrap,
     .menu-table.detail tbody.tambah td.c-rh .step-wrap{display:flex}
-    .btn-step{width:32px;height:32px;padding:0;background:var(--mori-surface);border:1px solid var(--mori-line);border-radius:8px;font-family:var(--mori-mono);font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--mori-text);flex-shrink:0;box-shadow:none}
+    .btn-step{width:32px;height:32px;padding:0;background:var(--mori-surface);border:1px solid var(--mori-line);border-radius:8px;font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--mori-text);flex-shrink:0;box-shadow:none}
     .btn-step:hover{background:#efe9da}
     .step-wrap .cell-input{flex:1;min-width:0;height:32px;text-align:center;padding:0 4px;font-size:12px;color:var(--mori-text);background:transparent;border:none;border-radius:0;outline:none}
     .menu-table.detail .c-rh{width:136px;min-width:136px}
@@ -174,12 +174,12 @@
     .menu-table.detail td.c-baris,
     .menu-table.detail td.c-rh{padding:0 6px}
     .c-tgl{background:transparent}
-    .c-tgl .tgl{display:block;font-family:var(--mori-mono);font-size:10px;font-weight:700;letter-spacing:.2px;color:#1a1917;line-height:1.2;padding:0 4px}
+    .c-tgl .tgl{display:block;font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;font-size:10px;font-weight:700;letter-spacing:.2px;color:#1a1917;line-height:1.2;padding:0 4px}
     .c-tgl .tgl.hari{color:#1a1917}
     .c-tgl .tgl.hampir{color:#b45309}
     .c-tgl .tgl.padat{color:#b91c1c}
     /* ===== MODE BACA / EDIT produk ===== */
-    .menu-table.detail td .val{display:block;font-family:var(--mori-mono);font-size:10px;font-weight:700;line-height:1.2;color:#1a1917;padding:0 3px;white-space:nowrap}
+    .menu-table.detail td .val{display:block;font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;font-size:10px;font-weight:700;line-height:1.2;color:#1a1917;padding:0 3px;white-space:nowrap}
     .menu-table.detail td .v-nama{font-size:12px;font-weight:700}
     .menu-table.detail td.c-nama, .menu-table.detail td.c-barcode{min-width:max-content}
     .menu-table.detail td .cell-input{display:none}
@@ -209,7 +209,7 @@
       .sec .menu-table.detail tr[data-id]:hover td{background:transparent}
       .sec .menu-table.detail tr[data-id] td{flex:0 0 auto;width:auto;height:auto;padding:0;border:none;min-width:0;background:transparent}
       .sec .menu-table.detail tr[data-id] td:before{display:none}
-      .sec .menu-table.detail tr[data-id] td.c-no{order:1;font-family:var(--mori-mono);font-size:9px;font-weight:700;color:#6e6a64;min-width:18px}
+      .sec .menu-table.detail tr[data-id] td.c-no{order:1;font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;font-size:9px;font-weight:700;color:#6e6a64;min-width:18px}
       .sec .menu-table.detail tr[data-id] td.c-nama{order:2;flex:0 0 auto;min-width:0}
       .sec .menu-table.detail tr[data-id] td.c-plu{order:3;width:56px}
       .sec .menu-table.detail tr[data-id] td.c-barcode{order:4;width:115px;min-width:115px}
@@ -539,7 +539,7 @@ function renderPlano(produk){
       <table class="menu-table detail">
         <thead>
           <tr>
-            <th colspan="2" style="background:#f7f3e9;padding:8px 12px;text-align:left;font-family:var(--mori-mono);font-size:12px;font-weight:700;color:#1a1917;border-bottom:1px solid var(--mori-line);position:sticky;left:0;z-index:3">SHELVING: ${esc(sh.nama)}</th>
+            <th colspan="2" style="background:#f7f3e9;padding:8px 12px;text-align:left;font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;font-size:12px;font-weight:700;color:#1a1917;border-bottom:1px solid var(--mori-line);position:sticky;left:0;z-index:3">SHELVING: ${esc(sh.nama)}</th>
             <th colspan="7" style="background:#f7f3e9;border-bottom:1px solid var(--mori-line)"></th>
             <th style="background:#f7f3e9;text-align:right;padding:8px 12px;border-bottom:1px solid var(--mori-line);position:sticky;right:0;z-index:3"><button type="button" class="ico" data-shelv-tog="${esc(sh.key)}" style="width:32px;height:32px;font-size:13px;font-weight:700;padding:0;background:#fff;border:1px solid var(--mori-line);border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;color:#1a1917" title="${isMin?'Buka':'Tutup'}" aria-label="${isMin?'Buka':'Tutup'}">${isMin?'▶':'▼'}</button></th>
           </tr>

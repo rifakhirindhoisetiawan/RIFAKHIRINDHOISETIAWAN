@@ -143,7 +143,7 @@ export async function checkScraperUpdate(isManual = false) {
           <div>${lang["label-scraper-updated-desc"] || "New Scraper Core is available:"} <strong>v${remoteVer}</strong> (Current: v${currentVer})</div>
           ${changelogHtml}
           <div style="margin-top:14px;">
-            <button id="applyScraperUpdateBtn" class="primary-btn" style="width:100%;padding:10px 16px;border-radius:8px;font-weight:600;cursor:pointer;border:none;background:var(--primary);color:#fff;">
+            <button id="applyScraperUpdateBtn" class="primary-btn" style="width:100%;padding:10px 16px;border-radius:8px;font-weight: 700;cursor:pointer;border:none;background:var(--primary);color:#fff;">
               ${lang["btn-update"] || "UPDATE NOW"}
             </button>
           </div>
@@ -191,7 +191,7 @@ export async function checkScraperUpdate(isManual = false) {
 
         let desc = `${lang["label-scraper-uptodate-desc"] || "Scraper core is already up to date."} (v${currentVer})`;
         if (hasPatch) {
-          desc += `<br><br><span id="rollbackScraperLink" style="color:var(--primary);text-decoration:underline;font-weight:600;cursor:pointer;">${lang["btn-reset-default"] || "RESET TO DEFAULT"}</span>`;
+          desc += `<br><br><span id="rollbackScraperLink" style="color:var(--primary);text-decoration:underline;font-weight: 700;cursor:pointer;">${lang["btn-reset-default"] || "RESET TO DEFAULT"}</span>`;
         }
         showInfoModal(title, desc);
 
@@ -218,7 +218,7 @@ export async function checkScraperUpdate(isManual = false) {
         lang["label-check-failed-msg"] ||
         "Unable to reach update server. Please check your internet connection.";
       if (hasPatch) {
-        desc += `<br><br><span id="rollbackScraperLinkErr" style="color:var(--primary);text-decoration:underline;font-weight:600;cursor:pointer;">${lang["btn-reset-default"] || "RESET TO DEFAULT"}</span>`;
+        desc += `<br><br><span id="rollbackScraperLinkErr" style="color:var(--primary);text-decoration:underline;font-weight: 700;cursor:pointer;">${lang["btn-reset-default"] || "RESET TO DEFAULT"}</span>`;
       }
       showInfoModal(title, desc);
 

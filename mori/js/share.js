@@ -398,7 +398,7 @@ function renderDownloadList(result) {
 
     btn.innerHTML = `
       <div style="text-align: left; flex: 1; min-width: 0; padding-right: 12px;">
-        <div style="font-weight:600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${optionLabel} ${idx + 1}</div>
+        <div style="font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${optionLabel} ${idx + 1}</div>
         <div class="dl-type" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${label}</div>
       </div>
       <div class="dl-badge" style="flex-shrink: 0;">${downloadBadgeText}</div>

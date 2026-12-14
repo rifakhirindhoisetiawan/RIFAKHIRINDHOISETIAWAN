@@ -23,7 +23,7 @@
   padding: 12px 24px;
   border-radius: var(--radius-xl);
   font-size: 0.9rem;
-  font-weight: 600;
+  font-weight: 700;
   z-index: 9999;
   display: inline-flex;
   align-items: center;
@@ -362,7 +362,7 @@
 
 .dbd-item-name {
   font-size: 0.78rem;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--text-main);
   white-space: nowrap;
   overflow: hidden;

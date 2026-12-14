@@ -11,22 +11,22 @@
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&family=JetBrains+Mono:wght@700&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-:root{--mori-bg:#fffbf2;--mori-surface:#f7f3e9;--mori-text:#1a1917;--mori-text-2:#6e6a64;--mori-line:rgba(26,25,23,.14);--mori-accent:#1a1917;--mori-mono:"JetBrains Mono",ui-monospace,monospace}
+:root{--mori-bg:#fffbf2;--mori-surface:#f7f3e9;--mori-text:#1a1917;--mori-text-2:#6e6a64;--mori-line:rgba(26,25,23,.14);--mori-accent:#1a1917;--mori-mono: Inter, Segoe UI, system-ui, -apple-system, sans-serif}
 html,body{width:100%;min-height:100%;background:var(--mori-bg)}
 body{font-family:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;color:var(--mori-text);padding-bottom:40px;-webkit-font-smoothing:antialiased}
 .wrap{width:100%;max-width:800px;margin:0 auto;padding:18px}
 .atas{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
-.atas a{display:inline-flex;align-items:center;gap:6px;font-family:var(--mori-mono);font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;text-decoration:none;border:1px solid var(--mori-line);padding:7px 10px;background:var(--mori-accent);color:var(--mori-bg)}
-.catatan{font-family:var(--mori-mono);font-size:9px;font-weight:700;letter-spacing:.6px;color:var(--mori-danger,#b91c1c);border-left:3px solid #b91c1c;background:#fdf1f1;padding:8px 10px;margin-bottom:18px;line-height:1.5}
+.atas a{display:inline-flex;align-items:center;gap:6px;font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;text-decoration:none;border:1px solid var(--mori-line);padding:7px 10px;background:var(--mori-accent);color:var(--mori-bg)}
+.catatan{font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;font-size:9px;font-weight:700;letter-spacing:.6px;color:var(--mori-danger,#b91c1c);border-left:3px solid #b91c1c;background:#fdf1f1;padding:8px 10px;margin-bottom:18px;line-height:1.5}
 /* ===== PLANOGRAM (sama persis dengan admin.html) ===== */
 .pg-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap}
-.pg-title{font-family:var(--mori-mono);font-size:11px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:#1a1917}
-.pg-meta{font-family:var(--mori-mono);font-size:9px;font-weight:700;letter-spacing:.6px;color:#6e6a64;text-align:right}
+.pg-title{font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;font-size:11px;font-weight: 700;letter-spacing:1.4px;text-transform:uppercase;color:#1a1917}
+.pg-meta{font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;font-size:9px;font-weight:700;letter-spacing:.6px;color:#6e6a64;text-align:right}
 .pg-body{display:flex;flex-direction:column;gap:12px}
 .pg-shelf{border:1px solid var(--mori-line);background:#f7f3e9;box-shadow: none;padding:10px 10px 0}
 .pg-shelf-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding-bottom:8px;margin-bottom:10px;border-bottom:1px solid rgba(26,25,23,.14)}
-.pg-shelf-head b{font-family:var(--mori-mono);font-size:9px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#1a1917}
-.pg-shelf-head span{font-family:var(--mori-mono);font-size:8px;font-weight:700;color:#6e6a64}
+.pg-shelf-head b{font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;font-size:9px;font-weight: 700;letter-spacing:1px;text-transform:uppercase;color:#1a1917}
+.pg-shelf-head span{font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;font-size:8px;font-weight:700;color:#6e6a64}
 .pg-row{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:10px;scrollbar-width:none}
 .pg-row::-webkit-scrollbar{display:none}
 .pg-blok{flex:0 0 92px;width:92px;border:1px solid rgba(26,25,23,.28);background:#fffbf2;display:flex;flex-direction:column;overflow:hidden;transition:transform .12s ease,box-shadow .12s ease}
@@ -35,11 +35,11 @@ body{font-family:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;color:var
 .pg-foto{width:100%;height:56px;background:repeating-linear-gradient(45deg,#f2eee2 0 5px,#ece6d6 5px 10px);border-bottom:1px solid rgba(26,25,23,.14);flex-shrink:0;overflow:hidden}
 .pg-foto img{width:100%;height:100%;object-fit:cover;display:block}
 .pg-info{padding:5px 6px 7px;display:flex;flex-direction:column;gap:3px;min-width:0}
-.pg-nama{font-family:var(--mori-mono);font-size:8px;font-weight:700;line-height:1.3;color:#1a1917;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word;min-height:30px}
-.pg-plu{font-family:var(--mori-mono);font-size:7px;font-weight:700;color:#6e6a64;word-break:break-all}
-.pg-no{font-family:var(--mori-mono);font-size:7px;font-weight:800;color:#fffbf2;background:#1a1917;align-self:flex-start;padding:1px 4px}
-.pg-kosong{border:1px dashed #6e6a64;background:#fffdf7;padding:14px 10px;text-align:center;font-family:var(--mori-mono);font-size:8px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#6e6a64}
-.urut{font-family:var(--mori-mono);font-size:9px;color:var(--mori-text-2);margin-top:8px;letter-spacing:.4px}
+.pg-nama{font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;font-size:8px;font-weight:700;line-height:1.3;color:#1a1917;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word;min-height:30px}
+.pg-plu{font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;font-size:7px;font-weight:700;color:#6e6a64;word-break:break-all}
+.pg-no{font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;font-size:7px;font-weight: 700;color:#fffbf2;background:#1a1917;align-self:flex-start;padding:1px 4px}
+.pg-kosong{border:1px dashed #6e6a64;background:#fffdf7;padding:14px 10px;text-align:center;font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;font-size:8px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#6e6a64}
+.urut{font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;font-size:9px;color:var(--mori-text-2);margin-top:8px;letter-spacing:.4px}
 @media(min-width:768px){.pg-blok{flex:0 0 108px;width:108px}.pg-foto{height:66px}.wrap{padding:20px}}
 @media(max-width:360px){.pg-blok{flex:0 0 84px;width:84px}}
 </style>

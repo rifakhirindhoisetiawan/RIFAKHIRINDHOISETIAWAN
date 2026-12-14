@@ -47,7 +47,7 @@
   align-items: center;
   gap: 10px;
   font-size: 0.9rem;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--text-main);
 }
 
@@ -293,7 +293,7 @@
   background: var(--primary);
   color: var(--bg-color);
   font-size: 0.6rem;
-  font-weight: 800;
+  font-weight: 700;
   width: 18px;
   height: 18px;
   border-radius: 50%;
@@ -328,7 +328,7 @@
 
 .history-info h3 {
   font-size: 0.9rem;
-  font-weight: 600;
+  font-weight: 700;
   margin-bottom: 4px;
   display: -webkit-box;
   -webkit-line-clamp: 1;
@@ -349,7 +349,7 @@
 
 .page-header h2 {
   font-size: 1.5rem;
-  font-weight: 600;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 1px;
   margin-bottom: 4px;

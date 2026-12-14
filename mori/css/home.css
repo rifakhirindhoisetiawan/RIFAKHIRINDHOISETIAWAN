@@ -74,7 +74,7 @@ input[type="text"]:focus {
   border: 1px solid var(--primary);
   border-radius: var(--radius-xl);
   font-size: 0.9rem;
-  font-weight: 600;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 1px;
   cursor: pointer;
@@ -241,7 +241,7 @@ input[type="text"]:focus {
 .thumbnail-wrapper::before {
   content: "MORI";
   position: absolute;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 10px;
   opacity: 0.1;
   font-size: 2rem;
@@ -358,7 +358,7 @@ input[type="text"]:focus {
 
 .info-wrapper h2 {
   font-size: 1rem;
-  font-weight: 600;
+  font-weight: 700;
   margin-bottom: 20px;
   text-transform: uppercase;
   letter-spacing: 1px;
@@ -419,7 +419,7 @@ input[type="text"]:focus {
   padding: 5px 12px;
   border-radius: 30px;
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.5px;
   z-index: 20;
@@ -532,7 +532,7 @@ input[type="text"]:focus {
 .mori-player-cur,
 .mori-player-dur {
   font-size: 0.72rem;
-  font-weight: 600;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: rgba(255,255,255,0.9);
   white-space: nowrap;
@@ -639,7 +639,7 @@ input[type="text"]:focus {
 .mori-player-fs-title {
   color: #fff;
   font-size: 0.92rem;
-  font-weight: 600;
+  font-weight: 700;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -716,7 +716,7 @@ body.mori-has-fullscreen {
 }
 
 .dl-item span {
-  font-weight: 600;
+  font-weight: 700;
   text-transform: uppercase;
   font-size: 0.8rem;
 }
@@ -729,7 +729,7 @@ body.mori-has-fullscreen {
 
 .dl-item .track-title {
   flex: 1;
-  font-weight: 500;
+  font-weight: 700;
   font-size: 0.88rem;
   text-transform: none;
   line-height: 1.35;
@@ -891,7 +891,7 @@ body.mori-has-fullscreen {
   text-transform: uppercase;
   letter-spacing: 1.5px;
   color: var(--text-secondary);
-  font-weight: 600;
+  font-weight: 700;
   margin-bottom: 12px;
   padding-left: 4px;
 }

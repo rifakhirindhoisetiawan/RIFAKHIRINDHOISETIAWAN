@@ -80,7 +80,7 @@ export async function checkUpdate() {
       actionLabel.textContent = translations[currentLang]["btn-update"];
       const lang = translations[currentLang];
       const title = lang["label-update-available"];
-      const msg = `${lang["label-update-available"]} (v${latest})<br><br><span id="manualUpdateLink" style="color:var(--primary);text-decoration:underline;font-weight:600;cursor:pointer;">${lang["btn-update"] || "Open Repository"}</span>`;
+      const msg = `${lang["label-update-available"]} (v${latest})<br><br><span id="manualUpdateLink" style="color:var(--primary);text-decoration:underline;font-weight: 700;cursor:pointer;">${lang["btn-update"] || "Open Repository"}</span>`;
       showInfoModal(title, msg);
       setTimeout(() => {
         const el = document.getElementById("manualUpdateLink");
@@ -117,7 +117,7 @@ export async function autoCheckUpdate() {
     if (latest && isNewerVersion(latest, APP_VERSION)) {
       const lang = translations[currentLang];
       const title = lang["label-update-available"];
-      const msg = `<div style="text-align:center;padding:8px 0;"><span style="font-size:2rem;display:block;margin-bottom:8px;">🎉</span>${lang["label-update-available"]} <strong>v${latest}</strong><br><br><span id="autoUpdateLink" style="color:var(--primary);text-decoration:underline;font-weight:600;cursor:pointer;">${lang["btn-update"] || "Open Repository"}</span></div>`;
+      const msg = `<div style="text-align:center;padding:8px 0;"><span style="font-size:2rem;display:block;margin-bottom:8px;">🎉</span>${lang["label-update-available"]} <strong>v${latest}</strong><br><br><span id="autoUpdateLink" style="color:var(--primary);text-decoration:underline;font-weight: 700;cursor:pointer;">${lang["btn-update"] || "Open Repository"}</span></div>`;
       showInfoModal(title, msg, {
         showDontShow: true,
         dontShowKey: "mori_skip_auto_update",
