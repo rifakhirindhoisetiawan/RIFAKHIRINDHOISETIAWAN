@@ -36,7 +36,18 @@
     '#fnStrikeCard .fnTgl{font:700 9px/1.4 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.4px;text-transform:uppercase;color:#6e6a64;margin-top:6px}',
     '#fnStrikeCard .fnOk{width:100%;height:34px;margin-top:14px;border:1px solid rgba(26,25,23,.14);border-radius:8px;background:#fff;color:#1a1917;font:700 10px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.6px;text-transform:uppercase;cursor:pointer}',
     '#fnStrikeCard .fnPulih{width:100%;height:34px;margin-top:8px;border:1px solid #b91c1c;border-radius:8px;background:#b91c1c;color:#fff;font:700 10px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.6px;text-transform:uppercase;cursor:pointer}',
-    '#fnStrikeCard .fnPulih[hidden]{display:none}'
+    '#fnStrikeCard .fnPulih[hidden]{display:none}',
+
+    // ==== SEARCH BAR SERAGAM DI SEMUA MENU ====
+    // Satu bentuk untuk semua: kotak krem, garis 1.5px, radius 10,
+    // tinggi 46, font Inter tebal. Selector "body ..." supaya menang
+    // dari CSS bawaan tiap halaman (tanpa mengganggu search band di
+    // dalam tabel admin yang selector-nya lebih spesifik).
+    'body .search-row .search-box,body .search{flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:46px;box-sizing:border-box;border:1.5px solid rgba(26,25,23,.3);border-radius:10px;padding:0 14px;color:#1a1917;font-family:Inter,"Segoe UI",system-ui,-apple-system,sans-serif;font-size:12px;font-weight:700;background:#f7f3e9;transition:background .2s ease}',
+    'body .search-row .search-box:focus-within,body .search:focus-within{background:#fffdf7;border-color:rgba(26,25,23,.4)}',
+    'body .search-row .search-box svg,body .search svg{flex-shrink:0;width:18px;height:18px;color:#6e6a64}',
+    'body .search-row .search-box input,body .search input{flex:1;min-width:0;width:100%;border:none;background:transparent;outline:none;padding:0;font-family:inherit;font-size:14px;font-weight:700;line-height:1.2;color:#1a1917;-webkit-appearance:none;appearance:none;border-radius:0}',
+    'body .search-row .search-box input::placeholder,body .search input::placeholder{color:#6e6a64;opacity:1;font-family:inherit;font-weight:700}'
   ].join('');
   document.head.appendChild(css);
 

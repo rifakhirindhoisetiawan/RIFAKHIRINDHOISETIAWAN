@@ -143,6 +143,19 @@ tetap di folder landing tersebut.
 - File kanonis: `floating-nav.js` di root. Ditambahkan ke halaman via
   `<script src=".../floating-nav.js?v=N" defer>` dengan path relatif sesuai
   kedalaman. Jangan pakai CSS/JS duplikat per modul.
+### Search bar seragam (semua menu)
+
+- Semua kolom pencarian di baris atas menu (`.search-row .search-box`, dan
+  `.search` di halaman rak) tampil **sama**: kotak krem `#f7f3e9`, garis
+  `1.5px rgba(26,25,23,.3)`, radius `10px`, tinggi `46px`, ikon kaca pembesar
+  `18px`, teks Inter tebal (`font-weight:700`), placeholder `#6e6a64`.
+- Aturan ini di-inject dari `floating-nav.js` (sudah dimuat di semua halaman,
+  jadi nol request tambahan) dengan selector `body ...` supaya menang dari CSS
+  bawaan halaman. **Jangan menambah style search bar baru per modul** — ubah di
+  satu tempat (file ini).
+- Pengecualian: search band di dalam tabel admin (mis. `.mt-cari`,
+  `th.search-th`) tetap memakai gaya tabelnya sendiri.
+
 ### Font seragam (semua menu)
 
 - Seluruh halaman/menu memakai **Inter** dengan `font-weight: 700` (tebal).
@@ -161,7 +174,7 @@ tetap di folder landing tersebut.
   modul Supabase bisa diunduh lebih awal.
 
 - **Tiap kali ubah `floating-nav.js`, naikkan angka `?v=N` di SEMUA tag script**
-  (sekarang `?v=18`) — kalau nggak, browser pakai file dari cache & perubahan
+  (sekarang `?v=19`) — kalau nggak, browser pakai file dari cache & perubahan
   nggak kelihatan (gejala "nggak ke-refresh otomatis").
 
 ### Thumbnail kosong / belum ada foto
