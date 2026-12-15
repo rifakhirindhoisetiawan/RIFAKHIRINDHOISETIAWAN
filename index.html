@@ -47,8 +47,8 @@
     <!-- Font sama dengan Mori (mori/index.html:23) -->
     <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@300;400;600;700&family=Plus+Jakarta+Sans:wght@300;400;600&family=Space+Mono:wght@400;700&family=JetBrains+Mono:wght@700&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
     <script>
-      const ICON192 = "assets/images/logo/icon-192x192.png?v=3";
-      const ICON512 = "assets/images/logo/icon-512x512.png?v=3";
+      const ICON192 = "assets/images/logo/icon-192x192.png?v=4";
+      const ICON512 = "assets/images/logo/icon-512x512.png?v=4";
       const manifest = {
         name: "My Love",
         short_name: "MyLove",
@@ -60,8 +60,8 @@
         background_color: "#fffbf2",
         theme_color: "#fffbf2",
         icons: [
-          { src: ICON192, sizes: "1024x1024", type: "image/png", purpose: "any" },
-          { src: ICON512, sizes: "1024x1024", type: "image/png", purpose: "any" },
+          { src: ICON192, sizes: "192x192", type: "image/png", purpose: "any" },
+          { src: ICON512, sizes: "512x512", type: "image/png", purpose: "any" },
         ],
       };
       const blob = new Blob([JSON.stringify(manifest)], {
