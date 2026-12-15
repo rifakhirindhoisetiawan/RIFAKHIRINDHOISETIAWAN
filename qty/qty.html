@@ -4,7 +4,7 @@
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>BERAT</title>
+    <title>QTY</title>
     <link rel="manifest" href="../manifest.json" />
     <meta name="theme-color" content="#fffbf2" />
     <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
@@ -165,7 +165,8 @@
     <div id="toast" role="status" aria-live="polite"></div>
 
     <script type="module">
-      const KEY = 'mylove_berat_v1';
+      const KEY = 'mylove_qty_v1';
+      const KEY_LAMA = 'mylove_berat_v1';
       const listEl = document.getElementById('list');
       const searchEl = document.getElementById('search');
       const modeInfo = document.getElementById('modeInfo');
@@ -177,7 +178,9 @@
 
       function load() {
         try {
-          const arr = JSON.parse(localStorage.getItem(KEY) || '[]');
+          // Data lama (waktu menu masih bernama BERAT) ikut dibaca.
+          const raw = localStorage.getItem(KEY) || localStorage.getItem(KEY_LAMA) || '[]';
+          const arr = JSON.parse(raw);
           return Array.isArray(arr) ? arr : [];
         } catch (e) {
           return [];

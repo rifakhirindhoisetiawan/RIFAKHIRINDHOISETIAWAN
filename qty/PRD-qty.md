@@ -1,11 +1,13 @@
-# PRD — Menu BERAT (`berat/berat.html`)
+# PRD — Menu QTY (`qty/qty.html`)
 
-Menyimpan **berat item** untuk stok opname (SO) kopi: botol vs satuan ml/gram
-beda saat ditimbang, jadi tiap item punya berat kosong & berat penuh.
+Menyimpan **berat/kuantitas item** untuk stok opname (SO) kopi: botol vs
+satuan ml/gram beda saat ditimbang, jadi tiap item punya berat kosong &
+berat penuh.
 
 ## Data
 
-Disimpan di perangkat: `localStorage` `mylove_berat_v1` (array).
+Disimpan di perangkat: `localStorage` `mylove_qty_v1` (array). Data lama
+dari kunci `mylove_berat_v1` tetap dibaca sebagai cadangan.
 
 | Field | Keterangan |
 |---|---|
