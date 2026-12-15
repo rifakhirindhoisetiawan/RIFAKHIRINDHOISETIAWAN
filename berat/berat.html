@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>BERAT</title>
+    <link rel="manifest" href="../manifest.json" />
+    <meta name="theme-color" content="#fffbf2" />
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
+    <style>
+      input,textarea,select,button{font-family:inherit}
+      *{margin:0;padding:0;box-sizing:border-box}
+      :root{--mori-bg:#fffbf2;--mori-surface:#f7f3e9;--mori-text:#1a1917;--mori-text-2:#6e6a64;--mori-line:rgba(26,25,23,.14)}
+      html,body{width:100%;background:var(--mori-bg);color:var(--mori-text);font-family:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+      body{padding:12px 18px 40px;max-width:100%;overflow-x:auto}
+      .wrap{width:100%;max-width:800px;margin:0 auto}
+      ::-webkit-scrollbar{width:0;height:0}
+      *{scrollbar-width:none;-ms-overflow-style:none}
+
+      /* Frame tabel sama seperti STORAGE (1.5px gelap + radius 10px) */
+      .table-wrap{border:1.5px solid rgba(26,25,23,.3);border-radius:10px;background:var(--mori-bg);overflow-x:auto;-webkit-overflow-scrolling:touch}
+      .menu-table{width:100%;min-width:560px;table-layout:fixed;border-collapse:collapse;font-size:12px;background:var(--mori-surface)}
+      .menu-table th{background:var(--mori-surface);color:var(--mori-text);font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;text-align:left;height:34px;padding:0 8px;border-bottom:1px solid var(--mori-line)}
+      .menu-table td{height:52px;padding:6px 8px;background:var(--mori-bg);vertical-align:middle;border-bottom:1px solid var(--mori-line)}
+      .menu-table tbody tr:last-child td{border-bottom:none}
+
+      .tool-th{padding:8px 10px !important;height:auto !important;border-bottom:1px solid var(--mori-line) !important}
+      .tulis-in{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+      .btn-ico{width:32px;height:32px;flex:0 0 32px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--mori-line);border-radius:8px;background:#fff;color:var(--mori-text);font-size:17px;font-weight:700;cursor:pointer}
+      .mode{font-size:10px;font-weight:700;letter-spacing:.6px;color:var(--mori-text-2);text-transform:uppercase}
+
+      .search-th{padding:0 12px !important;height:44px !important;border-bottom:1px solid var(--mori-line) !important}
+      .search-box{display:flex;align-items:center;min-width:0;height:44px}
+      .search-box input{flex:1;min-width:0;height:44px;padding:0;font:inherit;font-size:13px;font-weight:700;color:var(--mori-text);background:transparent;border:none;outline:none;text-transform:uppercase;-webkit-appearance:none;appearance:none}
+      .search-box input::placeholder{color:var(--mori-text-2);opacity:1;font-weight:700}
+
+      /* Baris tulis */
+      .tulis-th{padding:10px !important;height:auto !important;border-bottom:1px solid var(--mori-line) !important;background:var(--mori-surface) !important}
+      .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+      .form-grid .full{grid-column:1 / -1}
+      .form-grid label{display:flex;flex-direction:column;gap:4px;font-size:9px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--mori-text-2)}
+      .inp{width:100%;height:36px;border:1px solid var(--mori-line);border-radius:8px;background:#fff;color:var(--mori-text);font-size:13px;font-weight:700;padding:0 10px;outline:none;-webkit-appearance:none;appearance:none}
+      .inp:focus{background:#fffdf7;border-color:rgba(26,25,23,.35)}
+      .tulis-aksi{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+      .chip{height:32px;padding:0 12px;border:1px solid var(--mori-line);border-radius:8px;background:#fff;color:var(--mori-text-2);font-size:9px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+      .chip.on{background:var(--mori-text);color:var(--mori-bg);border-color:var(--mori-text)}
+
+      .c-no{width:40px;text-align:center;color:var(--mori-text-2);font-size:11px}
+      .c-isi{width:96px;text-align:center}
+      .c-berat{width:82px;text-align:center}
+      .c-aksi{width:104px;text-align:center}
+      .nm{font-weight:700;font-size:12px;letter-spacing:.3px;text-transform:uppercase;line-height:1.3;word-break:break-word}
+      .meta{font-size:10px;color:var(--mori-text-2);font-weight:700;margin-top:3px;white-space:nowrap}
+      .angka{font-size:11px;font-weight:700;text-align:center;white-space:nowrap}
+      .angka small{display:block;font-size:8px;color:var(--mori-text-2);letter-spacing:.5px}
+      .acts{display:grid;grid-template-columns:repeat(2,32px);gap:6px;justify-content:center}
+      .act{width:32px;height:32px;padding:0;display:flex;align-items:center;justify-content:center;border:1px solid var(--mori-line);border-radius:8px;background:#fff;color:var(--mori-text);cursor:pointer}
+      .act svg{width:14px;height:14px;display:block}
+      .act.danger{color:#b91c1c;border-color:rgba(185,28,28,.35)}
+      .empty{font-size:11px;font-weight:700;color:var(--mori-text-2);letter-spacing:1px;text-transform:uppercase;text-align:center;padding:30px 10px}
+
+      /* Kalkulator */
+      .kal-card{margin-top:14px;border:1.5px solid rgba(26,25,23,.3);border-radius:10px;background:var(--mori-surface);padding:12px}
+      .kal-card h2{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--mori-text-2);margin-bottom:10px}
+      .kal-row{display:flex;gap:8px;flex-wrap:wrap}
+      .kal-row .inp{flex:1;min-width:120px}
+      .kal-row select.inp{flex:1 1 160px}
+      .kal-hasil{margin-top:10px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+      .kal-box{background:var(--mori-bg);border:1px solid var(--mori-line);border-radius:8px;padding:8px 10px;min-width:0}
+      .kal-num{font-size:16px;font-weight:700;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .kal-lbl{font-size:8px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--mori-text-2);margin-top:3px}
+      .kal-warn{margin-top:8px;font-size:10px;font-weight:700;color:var(--mori-text-2);letter-spacing:.4px;line-height:1.5}
+
+      #toast{position:fixed;left:50%;bottom:70px;transform:translateX(-50%) translateY(12px);background:#1a1917;color:#fffbf2;font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;padding:10px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:1001}
+      #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="table-wrap">
+        <table class="menu-table">
+          <colgroup>
+            <col style="width:40px" />
+            <col />
+            <col style="width:96px" />
+            <col style="width:82px" />
+            <col style="width:82px" />
+            <col style="width:104px" />
+          </colgroup>
+          <thead>
+            <tr>
+              <th colspan="6" class="tool-th">
+                <div class="tulis-in">
+                  <button class="btn-ico" id="btnTulis" type="button" title="Tambah item">+</button>
+                  <button class="btn-ico" id="btnRefresh" type="button" title="Muat ulang">&#8635;</button>
+                  <span class="mode" id="modeInfo">0 item</span>
+                </div>
+              </th>
+            </tr>
+            <tr id="tulisRow" hidden>
+              <th colspan="6" class="tulis-th">
+                <div class="form-grid">
+                  <label class="full">Nama item
+                    <input id="fNama" class="inp" type="text" placeholder="SYRUP VANILLA 750 ML" autocomplete="off" />
+                  </label>
+                  <label>Isi
+                    <input id="fIsi" class="inp" type="number" step="any" inputmode="decimal" placeholder="750" />
+                  </label>
+                  <label>Satuan
+                    <select id="fSatuan" class="inp">
+                      <option value="ml">ml</option>
+                      <option value="g">gram</option>
+                      <option value="pcs">pcs</option>
+                    </select>
+                  </label>
+                  <label>Berat kosong (g)
+                    <input id="fKosong" class="inp" type="number" step="any" inputmode="decimal" placeholder="250" />
+                  </label>
+                  <label>Berat penuh (g)
+                    <input id="fPenuh" class="inp" type="number" step="any" inputmode="decimal" placeholder="1050" />
+                  </label>
+                </div>
+                <div class="tulis-aksi">
+                  <button id="btnSave" class="chip on" type="button">Simpan</button>
+                  <button id="btnTutup" class="chip" type="button">Tutup</button>
+                </div>
+              </th>
+            </tr>
+            <tr>
+              <th colspan="6" class="search-th">
+                <div class="search-box"><input id="search" type="text" placeholder="CARI" autocomplete="off" /></div>
+              </th>
+            </tr>
+            <tr>
+              <th class="c-no">No</th>
+              <th>Item</th>
+              <th class="c-isi">Isi</th>
+              <th class="c-berat">Kosong</th>
+              <th class="c-berat">Penuh</th>
+              <th class="c-aksi">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="list">
+            <tr><td colspan="6"><div class="empty">Belum ada item</div></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="kal-card">
+        <h2>Hitung Sisa dari Timbangan</h2>
+        <div class="kal-row">
+          <select id="kalItem" class="inp"><option value="">— pilih item —</option></select>
+          <input id="kalTimbang" class="inp" type="number" step="any" inputmode="decimal" placeholder="Hasil timbang (g)" />
+        </div>
+        <div class="kal-hasil">
+          <div class="kal-box"><div class="kal-num" id="kalIsi">-</div><div class="kal-lbl">Sisa isi</div></div>
+          <div class="kal-box"><div class="kal-num" id="kalGram">-</div><div class="kal-lbl">Sisa gram</div></div>
+          <div class="kal-box"><div class="kal-num" id="kalPersen">-</div><div class="kal-lbl">Persen</div></div>
+        </div>
+        <div class="kal-warn" id="kalWarn">Isi berat kosong &amp; penuh dulu biar konversi ml/gram-nya akurat.</div>
+      </div>
+    </div>
+
+    <div id="toast" role="status" aria-live="polite"></div>
+
+    <script type="module">
+      const KEY = 'mylove_berat_v1';
+      const listEl = document.getElementById('list');
+      const searchEl = document.getElementById('search');
+      const modeInfo = document.getElementById('modeInfo');
+      const tulisRow = document.getElementById('tulisRow');
+      const kalItem = document.getElementById('kalItem');
+      const toastEl = document.getElementById('toast');
+      let items = load();
+      let editId = null;
+
+      function load() {
+        try {
+          const arr = JSON.parse(localStorage.getItem(KEY) || '[]');
+          return Array.isArray(arr) ? arr : [];
+        } catch (e) {
+          return [];
+        }
+      }
+      function persist() {
+        try { localStorage.setItem(KEY, JSON.stringify(items)); }
+        catch (e) { toast('Penyimpanan penuh'); }
+      }
+
+      let toastTimer = null;
+      function toast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('on');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('on'), 2200);
+      }
+
+      const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const num = (n) => {
+        const v = Number(n);
+        if (!isFinite(v)) return '-';
+        return v.toLocaleString('id-ID', { maximumFractionDigits: 1 });
+      };
+
+      const ICO_EDIT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
+      const ICO_DEL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>';
+
+      function rowHtml(r, no) {
+        return '<tr>' +
+          '<td class="c-no">' + no + '</td>' +
+          '<td><div class="nm">' + esc(r.nama) + '</div>' +
+            '<div class="meta">' + (r.penuh ? 'penuh ' + num(r.penuh) + ' g' : 'berat penuh belum diisi') + '</div></td>' +
+          '<td class="c-isi"><div class="angka">' + num(r.isi) + '<small>' + esc(r.satuan) + '</small></div></td>' +
+          '<td class="c-berat"><div class="angka">' + num(r.kosong) + '<small>gram</small></div></td>' +
+          '<td class="c-berat"><div class="angka">' + num(r.penuh) + '<small>gram</small></div></td>' +
+          '<td class="c-aksi"><div class="acts">' +
+            '<button type="button" class="act" data-edit="' + r.id + '" title="Edit" aria-label="Edit">' + ICO_EDIT + '</button>' +
+            '<button type="button" class="act danger" data-del="' + r.id + '" title="Hapus" aria-label="Hapus">' + ICO_DEL + '</button>' +
+          '</div></td>' +
+        '</tr>';
+      }
+
+      function render() {
+        const q = searchEl.value.trim().toLowerCase();
+        const filtered = items.filter((r) => !q || String(r.nama).toLowerCase().includes(q));
+        modeInfo.textContent = items.length + ' item' + (q ? ' · ' + filtered.length + ' cocok' : '');
+        if (!filtered.length) {
+          listEl.innerHTML = '<tr><td colspan="6"><div class="empty">' + (items.length ? 'Tidak cocok' : 'Belum ada item') + '</div></td></tr>';
+        } else {
+          listEl.innerHTML = filtered.map((r, i) => rowHtml(r, i + 1)).join('');
+          listEl.querySelectorAll('[data-edit]').forEach((b) => b.addEventListener('click', () => mulaiEdit(parseInt(b.dataset.edit))));
+          listEl.querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', () => {
+            items = items.filter((x) => x.id !== parseInt(b.dataset.del));
+            persist();
+            render();
+            isiKalItem();
+            toast('Dihapus');
+          }));
+        }
+        isiKalItem();
+        hitungKal();
+      }
+
+      function isiKalItem() {
+        const lama = kalItem.value;
+        kalItem.innerHTML = '<option value="">— pilih item —</option>' +
+          items.map((r) => '<option value="' + r.id + '">' + esc(r.nama) + '</option>').join('');
+        if ([...kalItem.options].some((o) => o.value === lama)) kalItem.value = lama;
+      }
+
+      function hitungKal() {
+        const it = items.find((x) => x.id === parseInt(kalItem.value));
+        const timbang = Number(document.getElementById('kalTimbang').value);
+        const isiEl = document.getElementById('kalIsi');
+        const gramEl = document.getElementById('kalGram');
+        const persenEl = document.getElementById('kalPersen');
+        const warnEl = document.getElementById('kalWarn');
+        warnEl.textContent = 'Isi berat kosong & penuh dulu biar konversi ml/gram-nya akurat.';
+        if (!it || !timbang) {
+          isiEl.textContent = '-'; gramEl.textContent = '-'; persenEl.textContent = '-';
+          return;
+        }
+        const sisaGram = Math.max(0, timbang - (Number(it.kosong) || 0));
+        gramEl.textContent = num(sisaGram) + ' g';
+        const selisih = (Number(it.penuh) || 0) - (Number(it.kosong) || 0);
+        if (selisih > 0) {
+          const rasio = sisaGram / selisih;
+          isiEl.textContent = num(rasio * Number(it.isi || 0)) + ' ' + it.satuan;
+          persenEl.textContent = num(rasio * 100) + '%';
+          warnEl.textContent = '';
+        } else {
+          isiEl.textContent = '-';
+          persenEl.textContent = '-';
+          warnEl.textContent = 'Berat penuh belum diisi / lebih kecil dari kosong — cuma sisa gram yang dihitung.';
+        }
+      }
+      document.getElementById('kalTimbang').addEventListener('input', hitungKal);
+      kalItem.addEventListener('change', hitungKal);
+
+      function bukaTulis() { tulisRow.hidden = false; document.getElementById('fNama').focus(); }
+      function tutupTulis() {
+        tulisRow.hidden = true;
+        editId = null;
+        ['fNama', 'fIsi', 'fKosong', 'fPenuh'].forEach((id) => { document.getElementById(id).value = ''; });
+        document.getElementById('fSatuan').value = 'ml';
+        document.getElementById('btnSave').textContent = 'Simpan';
+      }
+
+      function mulaiEdit(id) {
+        const r = items.find((x) => x.id === id);
+        if (!r) return;
+        editId = id;
+        tulisRow.hidden = false;
+        document.getElementById('fNama').value = r.nama || '';
+        document.getElementById('fIsi').value = r.isi ?? '';
+        document.getElementById('fSatuan').value = r.satuan || 'ml';
+        document.getElementById('fKosong').value = r.kosong ?? '';
+        document.getElementById('fPenuh').value = r.penuh ?? '';
+        document.getElementById('btnSave').textContent = 'Update';
+        document.getElementById('fNama').focus();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      document.getElementById('btnTulis').addEventListener('click', () => {
+        if (tulisRow.hidden) bukaTulis(); else tutupTulis();
+      });
+      document.getElementById('btnTutup').addEventListener('click', tutupTulis);
+      document.getElementById('btnRefresh').addEventListener('click', () => {
+        items = load();
+        render();
+        toast('Dimuat ulang');
+      });
+
+      document.getElementById('btnSave').addEventListener('click', () => {
+        const nama = document.getElementById('fNama').value.trim();
+        if (!nama) { toast('Nama item dulu'); return; }
+        const rec = {
+          id: editId || Date.now(),
+          nama: nama.toUpperCase(),
+          isi: Number(document.getElementById('fIsi').value) || 0,
+          satuan: document.getElementById('fSatuan').value,
+          kosong: Number(document.getElementById('fKosong').value) || 0,
+          penuh: Number(document.getElementById('fPenuh').value) || 0,
+          at: new Date().toISOString(),
+        };
+        if (editId) {
+          items = items.map((x) => (x.id === editId ? { ...x, ...rec } : x));
+        } else {
+          items.unshift(rec);
+        }
+        persist();
+        tutupTulis();
+        render();
+        toast(editId ? 'Diperbarui' : 'Tersimpan');
+      });
+
+      searchEl.addEventListener('input', render);
+      render();
+    </script>
+    <script src="../floating-nav.js?v=21" defer></script>
+  </body>
+</html>
