@@ -3,152 +3,145 @@
   <head>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>LAPORAN</title>
     <link rel="manifest" href="../manifest.json" />
-    <meta content="#fffbf2" name="theme-color" />
-    <link rel="stylesheet" href="../public/mori-style.css" />
+    <meta name="theme-color" content="#fffbf2" />
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
     <style>
-      /* Editor laporan: kotak teks besar dengan penghitung di bawah. */
-      .editor textarea {
-        min-height: 150px;
-        border: 1.5px solid rgba(26, 25, 23, 0.3);
-        border-radius: 10px;
-        background: var(--mori-surface);
-        font-size: 13px;
-        line-height: 1.6;
-      }
-      .editor textarea:focus {
-        background: #fffdf7;
-      }
-      .editor-meta {
-        display: flex;
-        gap: 14px;
-        flex-wrap: wrap;
-        margin-top: 8px;
-        font-size: 9px;
-        font-weight: 700;
-        letter-spacing: 0.6px;
-        text-transform: uppercase;
-        color: var(--mori-text-2);
-      }
-      .editor-meta b {
-        color: var(--mori-text);
-      }
+      input,textarea,select,button{font-family:inherit}
+      *{margin:0;padding:0;box-sizing:border-box}
+      :root{--mori-bg:#fffbf2;--mori-surface:#f7f3e9;--mori-text:#1a1917;--mori-text-2:#6e6a64;--mori-line:rgba(26,25,23,.14)}
+      html,body{width:100%;background:var(--mori-bg);color:var(--mori-text);font-family:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+      body{padding:12px 18px 40px;max-width:100%;overflow-x:auto}
+      .wrap{width:100%;max-width:800px;margin:0 auto}
+      ::-webkit-scrollbar{width:0;height:0}
+      *{scrollbar-width:none;-ms-overflow-style:none}
 
-      /* Satu baris riwayat. */
-      .rw {
-        padding: 11px 0;
-        border-bottom: 1px solid var(--mori-line);
-      }
-      .rw:last-child {
-        border-bottom: none;
-      }
-      .rw-top {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-      }
-      .rw-main {
-        flex: 1;
-        min-width: 0;
-      }
-      .rw-title {
-        font-size: 12px;
-        font-weight: 700;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-      .rw-meta {
-        display: flex;
-        gap: 8px;
-        margin-top: 3px;
-        font-size: 9px;
-        font-weight: 700;
-        letter-spacing: 0.4px;
-        text-transform: uppercase;
-        color: var(--mori-text-2);
-      }
-      .act {
-        flex-shrink: 0;
-        width: 30px;
-        height: 30px;
-        border: 1px solid var(--mori-line);
-        border-radius: 8px;
-        background: #fff;
-        color: var(--mori-text);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        cursor: pointer;
-      }
-      .act:active {
-        background: var(--mori-surface);
-      }
-      .act.del {
-        color: var(--mori-danger);
-        border-color: rgba(185, 28, 28, 0.35);
-      }
-      .act svg {
-        width: 14px;
-        height: 14px;
-        display: block;
-      }
-      .rw-view {
-        margin-top: 10px;
-        padding: 12px;
-        border: 1px solid var(--mori-line);
-        border-radius: 8px;
-        background: var(--mori-bg);
-        white-space: pre-wrap;
-        word-break: break-word;
-        font-size: 12px;
-        line-height: 1.65;
-        max-height: 45vh;
-        overflow: auto;
-      }
-      .rw-view .btn {
-        margin-top: 10px;
-      }
+      /* Frame tabel sama seperti STORAGE (1.5px gelap + radius 10px) */
+      .table-wrap{border:1.5px solid rgba(26,25,23,.3);border-radius:10px;background:var(--mori-bg);overflow-x:auto;-webkit-overflow-scrolling:touch}
+      .menu-table{width:100%;min-width:520px;table-layout:fixed;border-collapse:collapse;font-size:12px;background:var(--mori-surface)}
+      .menu-table th{background:var(--mori-surface);color:var(--mori-text);font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;text-align:left;height:34px;padding:0 10px;border-bottom:1px solid var(--mori-line)}
+      .menu-table td{height:56px;padding:6px 10px;background:var(--mori-bg);vertical-align:middle;border-bottom:1px solid var(--mori-line)}
+      .menu-table tbody tr:last-child td{border-bottom:none}
+
+      /* Baris 1 - tombol aksi */
+      .tool-th{padding:8px 10px !important;height:auto !important;border-bottom:1px solid var(--mori-line) !important}
+      .tulis-in{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+      .btn-ico{width:32px;height:32px;flex:0 0 32px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--mori-line);border-radius:8px;background:#fff;color:var(--mori-text);font-size:17px;font-weight:700;cursor:pointer}
+      .mode{font-size:10px;font-weight:700;letter-spacing:.6px;color:var(--mori-text-2);text-transform:uppercase}
+
+      /* Baris tulis */
+      .tulis-th{padding:10px !important;height:auto !important;border-bottom:1px solid var(--mori-line) !important}
+      .tulis-th textarea{display:block;width:100%;min-height:110px;resize:vertical;border:1px solid var(--mori-line);border-radius:8px;background:var(--mori-bg);color:var(--mori-text);font-size:13px;line-height:1.6;padding:10px 12px;outline:none}
+      .tulis-th textarea:focus{background:#fffdf7}
+      .tulis-meta{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px;font-size:9px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--mori-text-2)}
+      .tulis-aksi{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+
+      /* Baris 2 - kolom cari */
+      .search-th{padding:0 12px !important;height:44px !important;border-bottom:1px solid var(--mori-line) !important}
+      .search-box{display:flex;align-items:center;min-width:0;height:44px;background:transparent;border:none;border-radius:0}
+      .search-box input{flex:1;min-width:0;height:44px;padding:0;font:inherit;font-size:13px;font-weight:700;color:var(--mori-text);background:transparent;border:none;border-radius:0;outline:none;text-transform:uppercase;-webkit-appearance:none;appearance:none}
+      .search-box input::placeholder{color:var(--mori-text-2);opacity:1;font-weight:700}
+
+      .chip{height:32px;padding:0 12px;border:1px solid var(--mori-line);border-radius:8px;background:#fff;color:var(--mori-text-2);font-size:9px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+      .chip.on{background:var(--mori-text);color:var(--mori-bg);border-color:var(--mori-text)}
+
+      .c-no{width:44px;text-align:center;color:var(--mori-text-2);font-size:11px}
+      .c-tgl{width:96px;text-align:center}
+      .c-aksi{width:120px;text-align:center}
+
+      .nama{color:var(--mori-text);font-weight:700;font-size:12px;letter-spacing:.3px;text-transform:uppercase;line-height:1.3;cursor:pointer;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+      .meta{font-size:10px;color:var(--mori-text-2);font-weight:700;margin-top:3px;white-space:nowrap}
+      .kind{font-size:10px;font-weight:700;color:var(--mori-text-2);text-transform:uppercase;white-space:nowrap}
+
+      .acts{display:grid;grid-template-columns:repeat(3,32px);gap:6px;justify-content:center}
+      .act{width:32px;height:32px;padding:0;display:flex;align-items:center;justify-content:center;border:1px solid var(--mori-line);border-radius:8px;background:#fff;color:var(--mori-text);cursor:pointer}
+      .act svg{width:15px;height:15px;display:block}
+      .act.danger{color:#b91c1c;border-color:rgba(185,28,28,.35)}
+
+      .empty{font-size:11px;font-weight:700;color:var(--mori-text-2);letter-spacing:1px;text-transform:uppercase;text-align:center;padding:30px 10px}
+
+      /* Penampil teks penuh */
+      #viewer{position:fixed;inset:0;z-index:1000;background:rgba(26,25,23,.92);display:none;flex-direction:column;padding:12px;gap:10px}
+      #viewer.open{display:flex}
+      #viewer .bar{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#fffbf2;font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase}
+      #viewer .bar .acts2{display:flex;gap:8px}
+      #viewer .bar button{height:36px;padding:0 14px;border:1px solid rgba(255,251,242,.35);border-radius:8px;background:transparent;color:#fffbf2;font-size:11px;font-weight:700;text-transform:uppercase;cursor:pointer}
+      #viewerText{flex:1;min-height:0;overflow:auto;background:var(--mori-bg);border-radius:8px;padding:14px;white-space:pre-wrap;word-break:break-word;font-size:12px;line-height:1.7;color:var(--mori-text)}
+
+      #toast{position:fixed;left:50%;bottom:70px;transform:translateX(-50%) translateY(12px);background:#1a1917;color:#fffbf2;font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;padding:10px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:1001}
+      #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
     </style>
   </head>
   <body>
-    <div class="app">
-      <div class="head">
-        <a class="back" href="../index.html" title="Kembali" aria-label="Kembali">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
-        </a>
-        <div>
-          <div class="head-title">Laporan</div>
-          <div class="head-sub">Simpan &amp; salin teks laporan</div>
-        </div>
-      </div>
-
-      <div class="card editor">
-        <h2>Tulis / Tempel</h2>
-        <textarea id="inputText" class="field" placeholder="Tempel teks laporan di sini..." spellcheck="false"></textarea>
-        <div class="editor-meta">
-          <span><b id="statChars">0</b> Karakter</span>
-          <span><b id="statWords">0</b> Kata</span>
-          <span><b id="statLines">0</b> Baris</span>
-        </div>
-        <div class="btn-row">
-          <button id="btnSave" class="btn primary" type="button">Simpan</button>
-          <button id="btnCopy" class="btn" type="button">Salin Teks</button>
-          <button id="btnClear" class="btn danger" type="button">Kosongkan</button>
-        </div>
-        <p class="hint">Tersimpan di perangkat ini (localStorage). Tekan Ctrl+V untuk paste.</p>
-      </div>
-
-      <div class="card">
-        <h2>Riwayat — <span id="count">0</span></h2>
-        <input id="search" class="field" type="search" placeholder="Cari laporan" style="margin-bottom:10px" autocomplete="off" />
-        <div id="list" class="list"><div class="empty">Belum ada laporan</div></div>
+    <div class="wrap">
+      <div class="table-wrap">
+        <table class="menu-table">
+          <colgroup>
+            <col style="width:44px" />
+            <col />
+            <col style="width:96px" />
+            <col style="width:120px" />
+          </colgroup>
+          <thead>
+            <tr>
+              <th colspan="4" class="tool-th">
+                <div class="tulis-in">
+                  <button class="btn-ico" id="btnTulis" type="button" title="Tulis laporan">+</button>
+                  <button class="btn-ico" id="btnCopy" type="button" title="Salin teks" aria-label="Salin teks">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  </button>
+                  <button class="btn-ico" id="btnClear" type="button" title="Kosongkan">×</button>
+                  <span class="mode" id="modeInfo">0 laporan</span>
+                </div>
+              </th>
+            </tr>
+            <tr id="tulisRow" hidden>
+              <th colspan="4" class="tulis-th">
+                <textarea id="inputText" placeholder="Tempel teks laporan di sini..." spellcheck="false"></textarea>
+                <div class="tulis-meta">
+                  <span><b id="statChars">0</b> karakter</span>
+                  <span><b id="statWords">0</b> kata</span>
+                  <span><b id="statLines">0</b> baris</span>
+                </div>
+                <div class="tulis-aksi">
+                  <button id="btnSave" class="chip on" type="button">Simpan</button>
+                  <button id="btnTutup" class="chip" type="button">Tutup</button>
+                </div>
+              </th>
+            </tr>
+            <tr>
+              <th colspan="4" class="search-th">
+                <div class="search-box"><input id="search" type="text" placeholder="CARI" autocomplete="off" /></div>
+              </th>
+            </tr>
+            <tr>
+              <th class="c-no">No</th>
+              <th>Laporan</th>
+              <th class="c-tgl">Tanggal</th>
+              <th class="c-aksi">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="list">
+            <tr><td colspan="4"><div class="empty">Belum ada laporan</div></td></tr>
+          </tbody>
+        </table>
       </div>
     </div>
 
-    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <div id="viewer">
+      <div class="bar">
+        <span>Laporan</span>
+        <div class="acts2">
+          <button id="viewerCopy" type="button">Salin</button>
+          <button id="viewerClose" type="button">Tutup</button>
+        </div>
+      </div>
+      <div id="viewerText"></div>
+    </div>
+
+    <div id="toast" role="status" aria-live="polite"></div>
 
     <script type="module">
       const KEY = "mylove_reports_v1";
@@ -156,10 +149,13 @@
       const inputEl = document.getElementById("inputText");
       const searchEl = document.getElementById("search");
       const listEl = document.getElementById("list");
-      const countEl = document.getElementById("count");
+      const modeInfo = document.getElementById("modeInfo");
+      const tulisRow = document.getElementById("tulisRow");
+      const viewer = document.getElementById("viewer");
+      const viewerText = document.getElementById("viewerText");
       const toastEl = document.getElementById("toast");
       let reports = load();
-      let openId = null;
+      let viewerId = null;
 
       function load() {
         try {
@@ -189,42 +185,29 @@
       }
 
       function esc(s) {
-        return String(s == null ? "" : s)
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;");
+        return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
       }
 
       function fmtDate(iso) {
         const d = new Date(iso);
         if (isNaN(d.getTime())) return "-";
-        return (
-          d.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" }) +
-          " · " +
-          d.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })
-        );
+        return d.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "2-digit" });
       }
 
       function firstLine(text) {
         const line = String(text || "").split("\n").find((l) => l.trim());
-        return line ? line.trim().slice(0, 80) : "(kosong)";
+        return line ? line.trim().slice(0, 90) : "(kosong)";
       }
 
       function updateStats() {
         const v = inputEl.value;
         document.getElementById("statChars").textContent = v.length.toLocaleString("id-ID");
-        document.getElementById("statWords").textContent =
-          v.trim() ? v.trim().split(/\s+/).length.toLocaleString("id-ID") : 0;
-        document.getElementById("statLines").textContent = v.trim()
-          ? v.trim().split(/\r?\n/).length.toLocaleString("id-ID")
-          : 0;
+        document.getElementById("statWords").textContent = v.trim() ? v.trim().split(/\s+/).length.toLocaleString("id-ID") : 0;
+        document.getElementById("statLines").textContent = v.trim() ? v.trim().split(/\r?\n/).length.toLocaleString("id-ID") : 0;
       }
 
       async function salin(text) {
-        if (!text) {
-          toast("Kosong");
-          return;
-        }
+        if (!text) { toast("Kosong"); return; }
         try {
           await navigator.clipboard.writeText(text);
           toast("Tersalin");
@@ -233,8 +216,7 @@
           ta.value = text;
           document.body.appendChild(ta);
           ta.select();
-          try { document.execCommand("copy"); toast("Tersalin"); }
-          catch (e2) { toast("Gagal menyalin"); }
+          try { document.execCommand("copy"); toast("Tersalin"); } catch (e2) { toast("Gagal menyalin"); }
           ta.remove();
         }
       }
@@ -243,44 +225,33 @@
       const ICO_COPY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
       const ICO_DEL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>';
 
-      function itemHtml(r) {
-        const open = r.id === openId;
+      function rowHtml(r, no) {
         return (
-          '<div class="rw">' +
-            '<div class="rw-top">' +
-              '<div class="rw-main">' +
-                '<div class="rw-title">' + esc(firstLine(r.text)) + '</div>' +
-                '<div class="rw-meta"><span>' + fmtDate(r.at) + '</span><span>' +
-                  r.text.length.toLocaleString("id-ID") + ' char</span></div>' +
-              '</div>' +
-              '<button type="button" class="act" data-view="' + r.id + '" title="' + (open ? 'Tutup' : 'Lihat') + '" aria-label="Lihat">' + ICO_VIEW + '</button>' +
+          '<tr data-id="' + r.id + '">' +
+            '<td class="c-no">' + no + '</td>' +
+            '<td><div class="nama" data-view="' + r.id + '">' + esc(firstLine(r.text)) + '</div>' +
+              '<div class="meta">' + r.text.length.toLocaleString("id-ID") + ' karakter</div></td>' +
+            '<td class="c-tgl"><span class="kind">' + fmtDate(r.at) + '</span></td>' +
+            '<td class="c-aksi"><div class="acts">' +
+              '<button type="button" class="act" data-view="' + r.id + '" title="Lihat" aria-label="Lihat">' + ICO_VIEW + '</button>' +
               '<button type="button" class="act" data-copy="' + r.id + '" title="Salin" aria-label="Salin">' + ICO_COPY + '</button>' +
-              '<button type="button" class="act del" data-del="' + r.id + '" title="Hapus" aria-label="Hapus">' + ICO_DEL + '</button>' +
-            '</div>' +
-            (open
-              ? '<div class="rw-view">' + esc(r.text) +
-                  '<button type="button" class="btn sm" data-copy="' + r.id + '">Salin Teks</button>' +
-                '</div>'
-              : '') +
-          '</div>'
+              '<button type="button" class="act danger" data-del="' + r.id + '" title="Hapus" aria-label="Hapus">' + ICO_DEL + '</button>' +
+            '</div></td>' +
+          '</tr>'
         );
       }
 
       function render() {
         const q = searchEl.value.trim().toLowerCase();
         const filtered = reports.filter((r) => !q || r.text.toLowerCase().includes(q));
-        countEl.textContent = filtered.length;
+        modeInfo.textContent = reports.length + " laporan" + (q ? " · " + filtered.length + " cocok" : "");
         if (!filtered.length) {
-          listEl.innerHTML = '<div class="empty">' + (reports.length ? "Tidak cocok" : "Belum ada laporan") + "</div>";
+          listEl.innerHTML = '<tr><td colspan="4"><div class="empty">' + (reports.length ? "Tidak cocok" : "Belum ada laporan") + "</div></td></tr>";
           return;
         }
-        listEl.innerHTML = filtered.map(itemHtml).join("");
+        listEl.innerHTML = filtered.map((r, i) => rowHtml(r, i + 1)).join("");
         listEl.querySelectorAll("[data-view]").forEach((b) => {
-          b.addEventListener("click", () => {
-            const id = parseInt(b.dataset.view);
-            openId = openId === id ? null : id;
-            render();
-          });
+          b.addEventListener("click", () => bukaViewer(parseInt(b.dataset.view)));
         });
         listEl.querySelectorAll("[data-copy]").forEach((b) => {
           b.addEventListener("click", () => {
@@ -298,14 +269,34 @@
         });
       }
 
+      function bukaViewer(id) {
+        const r = reports.find((x) => x.id === id);
+        if (!r) return;
+        viewerId = id;
+        viewerText.textContent = r.text;
+        viewer.classList.add("open");
+      }
+      document.getElementById("viewerClose").addEventListener("click", () => viewer.classList.remove("open"));
+      document.getElementById("viewerCopy").addEventListener("click", () => salin(viewerText.textContent));
+      viewer.addEventListener("click", (e) => { if (e.target === viewer) viewer.classList.remove("open"); });
+
+      function bukaTulis() {
+        tulisRow.hidden = false;
+        inputEl.focus();
+      }
+      document.getElementById("btnTulis").addEventListener("click", () => {
+        if (tulisRow.hidden) bukaTulis(); else tulisRow.hidden = true;
+      });
+      document.getElementById("btnTutup").addEventListener("click", () => { tulisRow.hidden = true; });
+
       document.getElementById("btnSave").addEventListener("click", () => {
         const text = inputEl.value.trim();
-        if (!text) {
-          toast("Tulis sesuatu dulu");
-          return;
-        }
+        if (!text) { toast("Tulis sesuatu dulu"); return; }
         reports.unshift({ id: Date.now(), text, at: new Date().toISOString() });
         persist();
+        inputEl.value = "";
+        try { localStorage.removeItem(DRAFT); } catch (e) {}
+        updateStats();
         render();
         toast("Tersimpan");
       });
@@ -314,18 +305,14 @@
 
       document.getElementById("btnClear").addEventListener("click", () => {
         inputEl.value = "";
-        try {
-          localStorage.removeItem(DRAFT);
-        } catch (e) {}
+        try { localStorage.removeItem(DRAFT); } catch (e) {}
         updateStats();
         toast("Dikosongkan");
       });
 
       inputEl.addEventListener("input", () => {
         updateStats();
-        try {
-          localStorage.setItem(DRAFT, inputEl.value);
-        } catch (e) {}
+        try { localStorage.setItem(DRAFT, inputEl.value); } catch (e) {}
       });
 
       searchEl.addEventListener("input", render);
@@ -333,7 +320,7 @@
       // pulihkan draft terakhir
       try {
         const draft = localStorage.getItem(DRAFT);
-        if (draft) inputEl.value = draft;
+        if (draft) { inputEl.value = draft; tulisRow.hidden = false; }
       } catch (e) {}
 
       updateStats();
