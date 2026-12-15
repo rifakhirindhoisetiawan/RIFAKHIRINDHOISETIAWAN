@@ -13,6 +13,24 @@
 2. Buka menu **SHINIGAMI ID** → tekan tombol **⚙** → isi URL API (mis.
    `http://localhost:3000` di PC, atau URL deploy) → **SET**.
 
+### Deploy API online (Render, gratis)
+
+1. Buka [render.com](https://render.com) → daftar/masuk pakai akun GitHub.
+2. **New → Blueprint** → pilih repo ini (`RIFAKHIRINDHOISETIAWAN`).
+   Render membaca `render.yaml` di root (service `shinigami-api`,
+   rootDir `shinigami-api`, build `npm install && npm run build`,
+   start `npm start`) → klik **Apply**.
+   (Kalau tidak lewat Blueprint: **New → Web Service**, Root Directory
+   `shinigami-api`, Build Command `npm install && npm run build`,
+   Start Command `npm start`, Plan Free.)
+3. Tunggu build selesai → salin URL, mis.
+   `https://shinigami-api-xxxx.onrender.com`.
+4. Di menu **SHINIGAMI ID** → tombol **⚙** → tempel URL itu → **SET**.
+
+Catatan: paket gratis Render tidur kalau menganggur → permintaan pertama bisa
+lambat ±1 menit, lalu normal lagi. HTTPS dari Render, jadi aman dipanggil
+dari PWA GitHub Pages (beda dengan server lokal `http://`).
+
 ### Dari HP (satu Wi-Fi, tanpa deploy)
 
 Jalankan `start-lan.bat` di laptop, lalu di HP buka:
