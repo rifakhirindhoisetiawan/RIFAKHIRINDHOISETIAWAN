@@ -15,6 +15,8 @@
    - **folder GitHub**: `https://github.com/user/repo/tree/main/komik/ch01`
      (semua gambar di folder otomatis diambil & diurutkan)
    - file GitHub: `https://github.com/user/repo/blob/main/01.jpg`
+   - **URL ZIP/CBZ**: `https://raw.githubusercontent.com/user/repo/main/komik/ch01.cbz`
+     (langsung diunduh & dibuka, otomatis masuk CHAPTER TERSIMPAN)
    Atau pakai kartu **DARI FILE HP**: pilih banyak gambar, atau satu file
    **ZIP/CBZ** chapter (dibuka langsung di HP, tanpa upload).
 3. Klik **BACA** (atau setelah pilih file) → gambar tampil berurutan sebagai halaman.

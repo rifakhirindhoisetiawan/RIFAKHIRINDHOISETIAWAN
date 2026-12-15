@@ -45,7 +45,10 @@ Menu pembaca manga ala **Mihon** + kode sumber Mihon asli disimpan di folder ini
 3. **Root repo** (`https://github.com/owner/repo`) → isi folder root.
 4. **File GitHub** (`.../blob/branch/file.jpg`) → dikonversi ke
    `raw.githubusercontent.com`.
-5. Link non-GitHub yang bukan gambar tetap dicoba sebagai URL gambar.
+5. **URL ZIP/CBZ** (`.zip`/`.cbz`, termasuk GitHub raw/blob) → diunduh
+   sekali lewat `fetch`, dibuka seperti file ZIP, lalu chapter otomatis
+   disimpan ke library (judul = nama file) supaya bisa dibuka ulang.
+6. Link non-GitHub yang bukan gambar tetap dicoba sebagai URL gambar.
 
 - Batas API GitHub anonim ±60 request/jam per IP; kalau kena, muncul
   pesan "batas GitHub tercapai, coba lagi nanti" di daftar gagal.
