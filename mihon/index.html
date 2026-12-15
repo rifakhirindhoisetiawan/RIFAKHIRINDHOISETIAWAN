@@ -123,6 +123,19 @@
       </div>
 
       <div class="card">
+        <h2>Dari File HP</h2>
+        <input id="files" type="file" accept="image/*" multiple hidden />
+        <div class="btn-row">
+          <button id="btnFile" class="btn" type="button">Pilih Gambar</button>
+          <button id="btnFileTutup" class="btn" type="button">Tutup File</button>
+        </div>
+        <p class="hint">
+          Pilih banyak gambar sekaligus (satu chapter). Diurutkan sesuai nama
+          file. File dibaca langsung dari HP — nggak diupload ke mana-mana.
+        </p>
+      </div>
+
+      <div class="card">
         <h2>Pembaca — <span id="jml">0</span> halaman</h2>
         <div id="reader" class="reader"><div class="empty">Belum ada halaman</div></div>
         <div class="btn-row" id="navRow" hidden>
@@ -293,10 +306,38 @@
 
         btnBaca.addEventListener('click', baca);
 
+        // Baca langsung dari file di HP (tanpa URL, tanpa upload).
+        var fileInput = document.getElementById('files');
+        var fileUrls = [];
+        function lepasFile() {
+          fileUrls.forEach(function (u) { try { URL.revokeObjectURL(u); } catch (e) {} });
+          fileUrls = [];
+        }
+        document.getElementById('btnFile').addEventListener('click', function () { fileInput.click(); });
+        fileInput.addEventListener('change', function () {
+          var files = Array.prototype.slice.call(fileInput.files || [])
+            .filter(function (f) { return /^image\//.test(f.type) || IMG_RE.test(f.name); })
+            .sort(function (a, b) { return urutAlami(a.name, b.name); });
+          fileInput.value = '';
+          if (!files.length) { toast('Tidak ada file gambar'); return; }
+          lepasFile();
+          fileUrls = files.map(function (f) { return URL.createObjectURL(f); });
+          statusEl.textContent = '';
+          gagalList.textContent = '';
+          render(fileUrls);
+          toast(files.length + ' halaman dari file');
+        });
+        document.getElementById('btnFileTutup').addEventListener('click', function () {
+          lepasFile();
+          render([]);
+          toast('File ditutup');
+        });
+
         document.getElementById('btnHapus').addEventListener('click', function () {
           ta.value = '';
           tulisLocal(KEY_SRC, '');
           tulisLocal(KEY_PAGES, '');
+          lepasFile();
           statusEl.textContent = '';
           gagalList.textContent = '';
           render([]);
