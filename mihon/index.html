@@ -2,6 +2,8 @@
 <html lang="id">
   <head>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="preconnect" href="https://api.github.com" crossorigin />
+    <link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin />
     <meta charset="UTF-8" />
     <meta
       name="viewport"
@@ -66,6 +68,23 @@
         font-family: inherit;
         font-weight: 700;
       }
+      #status {
+        margin-top: 10px;
+      }
+      #gagalList {
+        margin-top: 10px;
+        font-size: 10px;
+        font-weight: 700;
+        line-height: 1.6;
+        color: var(--mori-danger);
+        word-break: break-all;
+      }
+      #gagalList:empty {
+        display: none;
+      }
+      .btn[disabled] {
+        opacity: 0.5;
+      }
     </style>
   </head>
   <body>
@@ -76,16 +95,16 @@
         </a>
         <div>
           <div class="head-title">Mihon</div>
-          <div class="head-sub">Manga reader · dari URL gambar</div>
+          <div class="head-sub">Manga reader · gambar / GitHub</div>
         </div>
       </div>
 
       <div class="card">
-        <h2>URL Gambar</h2>
+        <h2>Sumber Gambar</h2>
         <textarea
           id="urls"
           class="field mono"
-          placeholder="https://.../halaman-01.jpg&#10;https://.../halaman-02.jpg"
+          placeholder="https://raw.githubusercontent.com/user/repo/main/komik/ch01/01.jpg&#10;https://github.com/user/repo/tree/main/komik/ch01"
           spellcheck="false"
           autocapitalize="off"
           autocomplete="off"
@@ -95,9 +114,12 @@
           <button id="btnHapus" class="btn" type="button">Bersihkan</button>
         </div>
         <p class="hint">
-          Satu URL gambar per baris. Urutan baris = urutan halaman. Tersimpan
-          otomatis di HP ini.
+          Satu sumber per baris. Boleh: URL gambar langsung, <b>link folder
+          GitHub</b> (tree), atau link file GitHub (blob). Folder GitHub otomatis
+          diambil semua gambarnya, diurutkan sesuai nama file.
         </p>
+        <p id="status" class="hint"></p>
+        <div id="gagalList"></div>
       </div>
 
       <div class="card">
@@ -123,13 +145,20 @@
 
     <script>
       (function () {
-        var KEY = 'mihon_urls_v1';
+        var KEY_SRC = 'mihon_src_v1';
+        var KEY_PAGES = 'mihon_pages_v1';
+        var IMG_RE = /\.(jpe?g|png|webp|gif|avif|bmp)$/i;
+
         var ta = document.getElementById('urls');
         var reader = document.getElementById('reader');
         var jml = document.getElementById('jml');
         var navRow = document.getElementById('navRow');
+        var statusEl = document.getElementById('status');
+        var gagalList = document.getElementById('gagalList');
+        var btnBaca = document.getElementById('btnBaca');
         var toastEl = document.getElementById('toast');
         var hal = [];
+        var posisi = 0;
 
         var toastTimer = null;
         function toast(msg) {
@@ -139,24 +168,65 @@
           toastTimer = setTimeout(function () { toastEl.classList.remove('on'); }, 2200);
         }
 
-        function bacaSimpan() { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }
-        function tulisSimpan(v) { try { localStorage.setItem(KEY, v); } catch (e) {} }
+        function bacaLocal(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+        function tulisLocal(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 
-        function daftarUrl() {
+        function daftarSumber() {
           return ta.value.split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean);
         }
 
-        function render() {
-          var urls = daftarUrl();
+        function urutAlami(a, b) {
+          return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
+        }
+
+        // Link GitHub -> daftar URL gambar mentah.
+        // Bisa: https://github.com/owner/repo
+        //       https://github.com/owner/repo/tree/branch/folder
+        //       https://github.com/owner/repo/blob/branch/file.jpg
+        // Bukan link GitHub -> balikin null (dianggap URL gambar biasa).
+        async function dariGithub(u) {
+          var m = u.match(/^https?:\/\/github\.com\/([^\/]+)\/([^\/]+?)(?:\.git)?(?:\/(tree|blob)\/([^\/]+)(?:\/(.*))?)?\/?$/);
+          if (!m) return null;
+          var owner = m[1];
+          var repo = m[2];
+          var jenis = m[3];
+          var cabang = m[4];
+          var path = (m[5] || '').replace(/\/+$/, '');
+
+          if (jenis === 'blob') {
+            return ['https://raw.githubusercontent.com/' + owner + '/' + repo + '/' + cabang + '/' + path];
+          }
+
+          var api = 'https://api.github.com/repos/' + owner + '/' + repo + '/contents';
+          if (path) {
+            api += '/' + path.split('/').map(encodeURIComponent).join('/');
+          }
+          if (jenis === 'tree' && cabang) api += '?ref=' + encodeURIComponent(cabang);
+
+          var r = await fetch(api, { headers: { Accept: 'application/vnd.github+json' } });
+          if (!r.ok) {
+            if (r.status === 403 || r.status === 429) throw new Error('batas GitHub tercapai, coba lagi nanti');
+            throw new Error('GitHub ' + r.status + ' — ' + owner + '/' + repo);
+          }
+          var arr = await r.json();
+          if (!Array.isArray(arr)) arr = [arr];
+          return arr
+            .filter(function (it) { return it.type === 'file' && IMG_RE.test(it.name); })
+            .sort(function (a, b) { return urutAlami(a.name, b.name); })
+            .map(function (it) { return it.download_url; });
+        }
+
+        function render(pages) {
           hal = [];
+          posisi = 0;
           reader.innerHTML = '';
-          jml.textContent = urls.length;
-          navRow.hidden = urls.length === 0;
-          if (!urls.length) {
+          jml.textContent = pages.length;
+          navRow.hidden = pages.length === 0;
+          if (!pages.length) {
             reader.innerHTML = '<div class="empty">Belum ada halaman</div>';
             return;
           }
-          urls.forEach(function (u, i) {
+          pages.forEach(function (u, i) {
             var wrap = document.createElement('div');
             wrap.className = 'hal';
             wrap.id = 'hal-' + i;
@@ -182,7 +252,6 @@
           });
         }
 
-        var posisi = 0;
         function lompat(delta) {
           if (!hal.length) return;
           posisi = Math.max(0, Math.min(hal.length - 1, posisi + delta));
@@ -191,24 +260,58 @@
         document.getElementById('btnPrev').addEventListener('click', function () { lompat(-1); });
         document.getElementById('btnNext').addEventListener('click', function () { lompat(1); });
 
-        document.getElementById('btnBaca').addEventListener('click', function () {
-          var urls = daftarUrl();
-          tulisSimpan(urls.join('\n'));
-          posisi = 0;
-          render();
-          toast(urls.length ? urls.length + ' halaman siap dibaca' : 'Isi URL dulu');
-        });
+        async function baca() {
+          var sumber = daftarSumber();
+          if (!sumber.length) { toast('Isi sumber dulu'); return; }
+          btnBaca.disabled = true;
+          gagalList.textContent = '';
+          var pages = [];
+          var gagal = [];
+          for (var i = 0; i < sumber.length; i++) {
+            var u = sumber[i];
+            statusEl.textContent = 'MEMUAT ' + (i + 1) + '/' + sumber.length + '…';
+            try {
+              var hasil = await dariGithub(u);
+              if (hasil) {
+                if (!hasil.length) gagal.push(u + ' → tidak ada gambar');
+                pages = pages.concat(hasil);
+              } else {
+                pages.push(u);
+              }
+            } catch (e) {
+              gagal.push(u + ' → ' + (e && e.message ? e.message : 'gagal'));
+            }
+          }
+          statusEl.textContent = '';
+          btnBaca.disabled = false;
+          gagalList.textContent = gagal.join('\n');
+          tulisLocal(KEY_SRC, sumber.join('\n'));
+          tulisLocal(KEY_PAGES, JSON.stringify(pages));
+          render(pages);
+          toast(pages.length ? pages.length + ' halaman siap dibaca' : 'Tidak ada halaman');
+        }
+
+        btnBaca.addEventListener('click', baca);
 
         document.getElementById('btnHapus').addEventListener('click', function () {
           ta.value = '';
-          tulisSimpan('');
-          render();
+          tulisLocal(KEY_SRC, '');
+          tulisLocal(KEY_PAGES, '');
+          statusEl.textContent = '';
+          gagalList.textContent = '';
+          render([]);
           toast('Dibersihkan');
         });
 
-        // Muat terakhir kali dipakai, langsung tampil.
-        ta.value = bacaSimpan();
-        render();
+        // Muat terakhir kali dipakai. Halaman tersimpan langsung tampil
+        // tanpa nunggu GitHub; sumbernya tetap ada untuk dibaca ulang.
+        ta.value = bacaLocal(KEY_SRC) || '';
+        try {
+          var simpan = JSON.parse(bacaLocal(KEY_PAGES) || '[]');
+          render(Array.isArray(simpan) ? simpan : []);
+        } catch (e) {
+          render([]);
+        }
       })();
     </script>
     <script src="../floating-nav.js?v=21" defer></script>

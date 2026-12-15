@@ -12,14 +12,31 @@ Menu pembaca manga ala **Mihon** + kode sumber Mihon asli disimpan di folder ini
 
 ## Pembaca (`index.html`)
 
-- Textarea **URL GAMBAR**: satu URL per baris, urutan = urutan halaman.
+- Textarea **SUMBER GAMBAR**: satu sumber per baris, urutan = urutan halaman.
 - Tombol **BACA** → render semua gambar penuh lebar, bertumpuk ke bawah.
 - Tombol **BERSIHKAN** → kosongkan daftar.
-- Tombol **‹ SEBELUM / BERIKUT ›** → lompat antarhalaman.
+- Tombol **‹ SEBELUM / BERIKUT ›` → lompat antarhalaman.
 - Badge nomor halaman di kanan atas tiap gambar.
 - Gambar gagal dimuat → kotak merah "GAGAL MEMUAT: <url>".
-- Daftar URL tersimpan otomatis di `localStorage` (`mihon_urls_v1`) dan
-  langsung tampil lagi saat halaman dibuka.
+- Sumber & halaman tersimpan di `localStorage` (`mihon_src_v1` +
+  `mihon_pages_v1`); halaman terakhir langsung tampil tanpa nunggu GitHub.
+
+## Sumber yang diterima
+
+1. **URL gambar langsung** (`https://.../01.jpg`) → dipakai apa adanya.
+2. **Folder GitHub** (`https://github.com/owner/repo/tree/branch/folder`)
+   → daftar isi folder diambil lewat `api.github.com`, hanya file gambar
+   (`jpg/jpeg/png/webp/gif/avif/bmp`), diurutkan alami (1, 2, 10 — bukan
+   1, 10, 2), lalu tiap file dipakai `download_url`-nya.
+3. **Root repo** (`https://github.com/owner/repo`) → isi folder root.
+4. **File GitHub** (`.../blob/branch/file.jpg`) → dikonversi ke
+   `raw.githubusercontent.com`.
+5. Link non-GitHub yang bukan gambar tetap dicoba sebagai URL gambar.
+
+- Batas API GitHub anonim ±60 request/jam per IP; kalau kena, muncul
+  pesan "batas GitHub tercapai, coba lagi nanti" di daftar gagal.
+- Sumber yang gagal ditampilkan di bawah textarea (merah), halaman lain
+  yang berhasil tetap dibaca.
 
 ## UI
 

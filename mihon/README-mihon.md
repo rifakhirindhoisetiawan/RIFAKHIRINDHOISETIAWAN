@@ -10,9 +10,16 @@
 ## Cara pakai pembaca
 
 1. Buka menu **MIHON**.
-2. Tempel URL gambar (satu per baris) di kolom URL GAMBAR.
+2. Tempel sumber (satu per baris) di kolom SUMBER GAMBAR:
+   - URL gambar langsung: `https://.../01.jpg`
+   - **folder GitHub**: `https://github.com/user/repo/tree/main/komik/ch01`
+     (semua gambar di folder otomatis diambil & diurutkan)
+   - file GitHub: `https://github.com/user/repo/blob/main/01.jpg`
 3. Klik **BACA** → gambar tampil berurutan sebagai halaman.
 4. Gunakan **‹ SEBELUM / BERIKUT ›** untuk lompat halaman.
 5. Klik **BERSIHKAN** untuk mengosongkan.
+
+> Simpan komik di repo GitHub (folder per chapter), lalu cukup tempel link
+> foldernya. Kalau API GitHub kena batas (±60/jam per IP), coba lagi nanti.
 
 → Detail ada di `PRD-mihon.md`. Lisensi source Mihon ada di `LICENSE`.
