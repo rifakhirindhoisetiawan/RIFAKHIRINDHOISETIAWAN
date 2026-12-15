@@ -15,7 +15,9 @@
    - **folder GitHub**: `https://github.com/user/repo/tree/main/komik/ch01`
      (semua gambar di folder otomatis diambil & diurutkan)
    - file GitHub: `https://github.com/user/repo/blob/main/01.jpg`
-3. Klik **BACA** → gambar tampil berurutan sebagai halaman.
+   Atau pakai kartu **DARI FILE HP**: pilih banyak gambar, atau satu file
+   **ZIP/CBZ** chapter (dibuka langsung di HP, tanpa upload).
+3. Klik **BACA** (atau setelah pilih file) → gambar tampil berurutan sebagai halaman.
 4. Gunakan **‹ SEBELUM / BERIKUT ›** untuk lompat halaman.
 5. Klik **BERSIHKAN** untuk mengosongkan.
 

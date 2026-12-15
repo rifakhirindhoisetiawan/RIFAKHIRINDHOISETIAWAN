@@ -124,14 +124,15 @@
 
       <div class="card">
         <h2>Dari File HP</h2>
-        <input id="files" type="file" accept="image/*" multiple hidden />
+        <input id="files" type="file" accept="image/*,.zip,.cbz" multiple hidden />
         <div class="btn-row">
-          <button id="btnFile" class="btn" type="button">Pilih Gambar</button>
+          <button id="btnFile" class="btn" type="button">Pilih Gambar / ZIP</button>
           <button id="btnFileTutup" class="btn" type="button">Tutup File</button>
         </div>
         <p class="hint">
-          Pilih banyak gambar sekaligus (satu chapter). Diurutkan sesuai nama
-          file. File dibaca langsung dari HP — nggak diupload ke mana-mana.
+          Pilih banyak gambar sekaligus atau satu file <b>ZIP/CBZ</b> chapter.
+          Diurutkan sesuai nama file di dalamnya. File dibaca langsung dari HP
+          — nggak diupload ke mana-mana.
         </p>
       </div>
 
@@ -309,23 +310,96 @@
         // Baca langsung dari file di HP (tanpa URL, tanpa upload).
         var fileInput = document.getElementById('files');
         var fileUrls = [];
+        function mimeDari(nama) {
+          var ext = (nama.split('.').pop() || '').toLowerCase();
+          var map = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif', avif: 'image/avif', bmp: 'image/bmp' };
+          return map[ext] || 'image/jpeg';
+        }
         function lepasFile() {
           fileUrls.forEach(function (u) { try { URL.revokeObjectURL(u); } catch (e) {} });
           fileUrls = [];
         }
+
+        // ZIP/CBZ: baca daftar file dari central directory, lalu buka
+        // tiap gambar (method 0 = simpan apa adanya, 8 = deflate-raw).
+        async function bukaZip(file) {
+          var buf = new Uint8Array(await file.arrayBuffer());
+          var dv = new DataView(buf.buffer);
+          var eocd = -1;
+          var min = Math.max(0, buf.length - 22 - 65535);
+          for (var i = buf.length - 22; i >= min; i--) {
+            if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+          }
+          if (eocd < 0) throw new Error('bukan file ZIP yang valid');
+          var jumlah = dv.getUint16(eocd + 10, true);
+          var p = dv.getUint32(eocd + 16, true);
+          var hasil = [];
+          for (var n = 0; n < jumlah; n++) {
+            if (dv.getUint32(p, true) !== 0x02014b50) break;
+            var method = dv.getUint16(p + 10, true);
+            var csize = dv.getUint32(p + 20, true);
+            var nameLen = dv.getUint16(p + 28, true);
+            var extraLen = dv.getUint16(p + 30, true);
+            var komentarLen = dv.getUint16(p + 32, true);
+            var lho = dv.getUint32(p + 42, true);
+            var nama = new TextDecoder().decode(buf.subarray(p + 46, p + 46 + nameLen));
+            p += 46 + nameLen + extraLen + komentarLen;
+            if (/\/$/.test(nama) || !IMG_RE.test(nama)) continue;
+            if (dv.getUint32(lho, true) !== 0x04034b50) continue;
+            var start = lho + 30 + dv.getUint16(lho + 26, true) + dv.getUint16(lho + 28, true);
+            var data = buf.subarray(start, start + csize);
+            var isi;
+            if (method === 0) {
+              isi = new Blob([data], { type: mimeDari(nama) });
+            } else if (method === 8) {
+              if (typeof DecompressionStream === 'undefined') throw new Error('ZIP butuh browser yang lebih baru');
+              var stream = new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+              isi = await new Response(stream).blob();
+              isi = new Blob([isi], { type: mimeDari(nama) });
+            } else {
+              continue;
+            }
+            hasil.push({ nama: nama, blob: isi });
+          }
+          hasil.sort(function (a, b) { return urutAlami(a.nama, b.nama); });
+          return hasil;
+        }
+
         document.getElementById('btnFile').addEventListener('click', function () { fileInput.click(); });
-        fileInput.addEventListener('change', function () {
-          var files = Array.prototype.slice.call(fileInput.files || [])
-            .filter(function (f) { return /^image\//.test(f.type) || IMG_RE.test(f.name); })
-            .sort(function (a, b) { return urutAlami(a.name, b.name); });
+        fileInput.addEventListener('change', async function () {
+          var files = Array.prototype.slice.call(fileInput.files || []);
           fileInput.value = '';
-          if (!files.length) { toast('Tidak ada file gambar'); return; }
+          if (!files.length) return;
           lepasFile();
-          fileUrls = files.map(function (f) { return URL.createObjectURL(f); });
+          var urls = [];
+          var gagal = [];
+          for (var i = 0; i < files.length; i++) {
+            var f = files[i];
+            var ext = (f.name.split('.').pop() || '').toLowerCase();
+            if (/^image\//.test(f.type) || IMG_RE.test(f.name)) {
+              urls.push(URL.createObjectURL(f));
+            } else if (ext === 'zip' || ext === 'cbz' || /zip/.test(f.type)) {
+              try {
+                var isi = await bukaZip(f);
+                if (!isi.length) gagal.push(f.name + ' → tidak ada gambar');
+                isi.forEach(function (it) { urls.push(URL.createObjectURL(it.blob)); });
+              } catch (e) {
+                gagal.push(f.name + ' → ' + (e && e.message ? e.message : 'gagal dibuka'));
+              }
+            } else {
+              gagal.push(f.name + ' → bukan gambar/ZIP');
+            }
+          }
+          if (!urls.length) {
+            toast('Tidak ada halaman');
+            gagalList.textContent = gagal.join('\n');
+            return;
+          }
+          fileUrls = urls;
           statusEl.textContent = '';
-          gagalList.textContent = '';
+          gagalList.textContent = gagal.join('\n');
           render(fileUrls);
-          toast(files.length + ' halaman dari file');
+          toast(urls.length + ' halaman dari file');
         });
         document.getElementById('btnFileTutup').addEventListener('click', function () {
           lepasFile();

@@ -21,6 +21,17 @@ Menu pembaca manga ala **Mihon** + kode sumber Mihon asli disimpan di folder ini
 - Sumber & halaman tersimpan di `localStorage` (`mihon_src_v1` +
   `mihon_pages_v1`); halaman terakhir langsung tampil tanpa nunggu GitHub.
 
+## Dari file HP
+
+- Tombol **PILIH GAMBAR / ZIP** → `<input type="file" accept="image/*,.zip,.cbz" multiple>`.
+- Gambar dipilih banyak sekaligus, atau satu file **ZIP/CBZ** chapter.
+- ZIP dibuka di browser tanpa library tambahan: central directory dibaca
+  manual, method `0` (simpan) dipakai apa adanya, method `8` (deflate) lewat
+  `DecompressionStream('deflate-raw')`. Isi non-gambar diabaikan, gambar
+  diurutkan alami sesuai nama file di dalam ZIP.
+- File dibaca lokal lewat `URL.createObjectURL` — nggak diupload, hilang saat
+  halaman di-reload.
+
 ## Sumber yang diterima
 
 1. **URL gambar langsung** (`https://.../01.jpg`) → dipakai apa adanya.
