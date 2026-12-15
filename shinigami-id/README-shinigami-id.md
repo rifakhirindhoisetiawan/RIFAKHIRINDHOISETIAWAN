@@ -13,6 +13,20 @@
 2. Buka menu **SHINIGAMI ID** → tekan tombol **⚙** → isi URL API (mis.
    `http://localhost:3000` di PC, atau URL deploy) → **SET**.
 
+### Deploy API ke Supabase (Edge Function)
+
+Kode: `supabase/functions/shinigami/index.ts` (proxy ke `api.shngm.io` dengan
+bentuk respons sama seperti `shinigami-api/`).
+
+1. Via CLI: `supabase functions deploy shinigami --no-verify-jwt`
+2. Atau Dashboard Supabase → **Edge Functions** → **New function** → nama
+   `shinigami` → tempel isi file → matikan *Enforce JWT verification* →
+   **Deploy**.
+3. URL: `https://<project-ref>.supabase.co/functions/v1/shinigami` — untuk
+   project ini sudah jadi default di `shinigami-id.html`, jadi menu langsung
+   nyambung ke Supabase (tanpa laptop, tanpa tempel URL).
+4. Kalau belum di-deploy, app otomatis mencoba URL cadangan (tunnel).
+
 ### Deploy API online (Render, gratis)
 
 1. Buka [render.com](https://render.com) → daftar/masuk pakai akun GitHub.

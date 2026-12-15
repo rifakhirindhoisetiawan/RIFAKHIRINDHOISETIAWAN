@@ -30,6 +30,17 @@ Baca manga dari **API Shinigami** (`shinigami-api/`) atau dari file/ZIP di HP.
   dari HP (ZIP dibuka manual: central directory + `DecompressionStream`
   deflate-raw; tanpa library). Isi non-gambar diabaikan, urutan alami.
 
+## Hosting API
+
+- Utama: **Supabase Edge Function** `shinigami`
+  (`supabase/functions/shinigami/index.ts`) →
+  `https://<ref>.supabase.co/functions/v1/shinigami`. Sudah jadi default
+  untuk halaman https.
+- Cadangan: tunnel https / Render (`render.yaml`), dicoba otomatis kalau URL
+  utama gagal; URL yang berhasil disimpan ke `localStorage`.
+- Dari server lokal (http://IP:port), API otomatis diarahkan ke host yang
+  sama port 3000.
+
 ## Catatan
 
 - API harus jalan / di-deploy dulu; dari HP `localhost` tidak bisa dipakai

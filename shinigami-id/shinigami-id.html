@@ -503,7 +503,9 @@
       (function () {
         var API_KEY = 'komik_api_v1';
         // API default (https) supaya bisa dipakai dari PWA tanpa isi URL.
-        // Ganti baris ini kalau tunnel/URL deploy berubah.
+        // SUPABASE_API = Edge Function "shinigami" (lihat
+        // supabase/functions/shinigami/index.ts). DEFAULT_API = cadangan.
+        var SUPABASE_API = 'https://xsacwgxxoptdrgbbzzib.supabase.co/functions/v1/shinigami';
         var DEFAULT_API = 'https://replies-duties-objectives-centuries.trycloudflare.com';
         var apiInput = document.getElementById('apiBase');
         var apiRow = document.getElementById('apiRow');
@@ -518,7 +520,7 @@
           var host = location.hostname;
           var lokal = host === 'localhost' || host === '127.0.0.1' ||
             /^10\./.test(host) || /^192\.168\./.test(host) || /^172\.(1[6-9]|2\d|3[01])\./.test(host);
-          return lokal ? 'http://' + host + ':3000' : DEFAULT_API;
+          return lokal ? 'http://' + host + ':3000' : SUPABASE_API;
         }
         apiInput.value = bacaLocal(API_KEY) || apiOtomatis();
 
@@ -549,7 +551,9 @@
         // DEFAULT_API lalu simpan yang berhasil.
         async function getJSON(path) {
           var bases = [apiBase()];
-          if (bases[0] !== DEFAULT_API) bases.push(DEFAULT_API);
+          [SUPABASE_API, DEFAULT_API].forEach(function (u) {
+            if (bases.indexOf(u) < 0) bases.push(u);
+          });
           var lastErr = null;
           for (var i = 0; i < bases.length; i++) {
             var base = bases[i];
