@@ -1,4 +1,4 @@
-# PRD — Menu KOMIK (`komik/komik.html`)
+# PRD — Menu SHINIGAMI ID (`shinigami-id/shinigami-id.html`)
 
 Baca manga dari **API Shinigami** (`shinigami-api/`) atau dari file/ZIP di HP.
 
@@ -26,8 +26,8 @@ Baca manga dari **API Shinigami** (`shinigami-api/`) atau dari file/ZIP di HP.
   cari chapter, daftar chapter (tanggal upload).
 - Tap chapter → pembaca: semua halaman ditumpuk, badge nomor halaman,
   gambar gagal ditandai merah.
-- Tombol **BUKA FILE / ZIP**: pilih banyak gambar atau ZIP/CBZ chapter dari
-  HP (ZIP dibuka manual: central directory + `DecompressionStream`
+- Tombol **FILE** (ikon dokumen): pilih banyak gambar atau ZIP/CBZ chapter
+  dari HP (ZIP dibuka manual: central directory + `DecompressionStream`
   deflate-raw; tanpa library). Isi non-gambar diabaikan, urutan alami.
 
 ## Catatan
