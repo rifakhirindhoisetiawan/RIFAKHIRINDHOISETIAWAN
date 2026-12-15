@@ -2,7 +2,7 @@
 
 | File | Isi |
 |---|---|
-| `index.html` | Menu baca manga: daftar/populer/terbaru/cari, detail chapter, pembaca, buka file/ZIP dari HP. |
+| `komik.html` | Menu baca manga: daftar/populer/terbaru/cari, detail chapter, pembaca, buka file/ZIP dari HP. |
 | `PRD-komik.md` | Spesifikasi final. |
 | `README-komik.md` | File ini. |
 

@@ -1,4 +1,4 @@
-# PRD — Menu KOMIK (`komik/index.html`)
+# PRD — Menu KOMIK (`komik/komik.html`)
 
 Baca manga dari **API Shinigami** (`shinigami-api/`) atau dari file/ZIP di HP.
 
