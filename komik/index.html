@@ -276,6 +276,10 @@
           <button class="chip on" data-mode="popular" type="button">Populer</button>
           <button class="chip" data-mode="latest" type="button">Terbaru</button>
         </div>
+        <div class="api-row" style="margin:0 0 12px">
+          <input id="fileKomik" type="file" accept="image/*,.zip,.cbz" multiple hidden />
+          <button id="btnFileKomik" class="btn sm" type="button">Buka File / ZIP</button>
+        </div>
         <div id="grid" class="mgrid"></div>
         <div class="btn-row">
           <button id="more" class="btn sm" type="button" hidden>Lagi</button>
@@ -487,40 +491,140 @@
         }
         document.getElementById('chSearch').addEventListener('input', function (e) { renderChapter(e.target.value.trim()); });
 
+        function renderHalaman(urls) {
+          var pagesEl = document.getElementById('pages');
+          pagesEl.innerHTML = '';
+          urls.forEach(function (u, i) {
+            var wrap = document.createElement('div');
+            wrap.className = 'hal';
+            var no = document.createElement('span');
+            no.className = 'no';
+            no.textContent = String(i + 1);
+            var img = document.createElement('img');
+            img.loading = i > 2 ? 'lazy' : 'eager';
+            img.decoding = 'async';
+            img.alt = 'Halaman ' + (i + 1);
+            img.src = u;
+            img.onerror = function () {
+              img.remove();
+              var g = document.createElement('span');
+              g.className = 'gagal';
+              g.textContent = 'Gagal memuat halaman ' + (i + 1);
+              wrap.insertBefore(g, no);
+            };
+            wrap.appendChild(img);
+            wrap.appendChild(no);
+            pagesEl.appendChild(wrap);
+          });
+        }
+
         async function bukaBaca(c) {
           tampil('reader');
           document.getElementById('rdTitle').textContent = c.name || 'Chapter';
-          var pagesEl = document.getElementById('pages');
-          pagesEl.innerHTML = '<div class="empty">Memuat halaman…</div>';
+          document.getElementById('pages').innerHTML = '<div class="empty">Memuat halaman…</div>';
           try {
             var pages = await getJSON('/api/manga/chapter/' + encodeURIComponent(c.url) + '/pages');
-            pagesEl.innerHTML = '';
-            (pages || []).forEach(function (p, i) {
-              var wrap = document.createElement('div');
-              wrap.className = 'hal';
-              var img = document.createElement('img');
-              img.loading = i > 2 ? 'lazy' : 'eager';
-              img.decoding = 'async';
-              img.alt = 'Halaman ' + (i + 1);
-              img.src = p.imageUrl;
-              img.onerror = function () {
-                img.remove();
-                var g = document.createElement('span');
-                g.className = 'gagal';
-                g.textContent = 'Gagal memuat halaman ' + (i + 1);
-                wrap.insertBefore(g, no);
-              };
-              var no = document.createElement('span');
-              no.className = 'no';
-              no.textContent = String(i + 1);
-              wrap.appendChild(img);
-              wrap.appendChild(no);
-              pagesEl.appendChild(wrap);
-            });
+            renderHalaman((pages || []).map(function (p) { return p.imageUrl; }));
           } catch (e) {
-            pagesEl.innerHTML = '<div class="empty">Gagal: ' + (e.message || e) + '</div>';
+            document.getElementById('pages').innerHTML = '<div class="empty">Gagal: ' + (e.message || e) + '</div>';
           }
         }
+
+        // ==== BUKA FILE GAMBAR / ZIP / CBZ DARI HP ====
+        var IMG_RE = /\.(jpe?g|png|webp|gif|avif|bmp)$/i;
+        var fileUrls = [];
+        function urutAlami(a, b) {
+          return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
+        }
+        function mimeDari(nama) {
+          var ext = (nama.split('.').pop() || '').toLowerCase();
+          var map = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif', avif: 'image/avif', bmp: 'image/bmp' };
+          return map[ext] || 'image/jpeg';
+        }
+
+        // ZIP/CBZ: baca central directory, method 0 = simpan apa adanya,
+        // method 8 = deflate-raw (DecompressionStream bawaan browser).
+        async function bukaZip(file) {
+          var buf = new Uint8Array(await file.arrayBuffer());
+          var dv = new DataView(buf.buffer);
+          var eocd = -1;
+          var min = Math.max(0, buf.length - 22 - 65535);
+          for (var i = buf.length - 22; i >= min; i--) {
+            if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+          }
+          if (eocd < 0) throw new Error('bukan file ZIP yang valid');
+          var jumlah = dv.getUint16(eocd + 10, true);
+          var p = dv.getUint32(eocd + 16, true);
+          var hasil = [];
+          for (var n = 0; n < jumlah; n++) {
+            if (dv.getUint32(p, true) !== 0x02014b50) break;
+            var method = dv.getUint16(p + 10, true);
+            var csize = dv.getUint32(p + 20, true);
+            var nameLen = dv.getUint16(p + 28, true);
+            var extraLen = dv.getUint16(p + 30, true);
+            var komentarLen = dv.getUint16(p + 32, true);
+            var lho = dv.getUint32(p + 42, true);
+            var nama = new TextDecoder().decode(buf.subarray(p + 46, p + 46 + nameLen));
+            p += 46 + nameLen + extraLen + komentarLen;
+            if (/\/$/.test(nama) || !IMG_RE.test(nama)) continue;
+            if (dv.getUint32(lho, true) !== 0x04034b50) continue;
+            var start = lho + 30 + dv.getUint16(lho + 26, true) + dv.getUint16(lho + 28, true);
+            var data = buf.subarray(start, start + csize);
+            var isi;
+            if (method === 0) {
+              isi = new Blob([data], { type: mimeDari(nama) });
+            } else if (method === 8) {
+              if (typeof DecompressionStream === 'undefined') throw new Error('ZIP butuh browser yang lebih baru');
+              var stream = new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+              isi = await new Response(stream).blob();
+              isi = new Blob([isi], { type: mimeDari(nama) });
+            } else {
+              continue;
+            }
+            hasil.push({ nama: nama, blob: isi });
+          }
+          hasil.sort(function (a, b) { return urutAlami(a.nama, b.nama); });
+          return hasil;
+        }
+
+        var fileKomik = document.getElementById('fileKomik');
+        document.getElementById('btnFileKomik').addEventListener('click', function () { fileKomik.click(); });
+        fileKomik.addEventListener('change', async function () {
+          var files = Array.prototype.slice.call(fileKomik.files || []);
+          fileKomik.value = '';
+          if (!files.length) return;
+          fileUrls.forEach(function (u) { try { URL.revokeObjectURL(u); } catch (e) {} });
+          fileUrls = [];
+          var pages = [];
+          var gagal = [];
+          for (var i = 0; i < files.length; i++) {
+            var f = files[i];
+            var ext = (f.name.split('.').pop() || '').toLowerCase();
+            if (/^image\//.test(f.type) || IMG_RE.test(f.name)) {
+              pages.push({ nama: f.name, blob: f });
+            } else if (ext === 'zip' || ext === 'cbz' || /zip/.test(f.type)) {
+              try {
+                var isi = await bukaZip(f);
+                if (!isi.length) gagal.push(f.name + ' → tidak ada gambar');
+                pages = pages.concat(isi);
+              } catch (e) {
+                gagal.push(f.name + ' → ' + (e && e.message ? e.message : 'gagal dibuka'));
+              }
+            } else {
+              gagal.push(f.name + ' → bukan gambar/ZIP');
+            }
+          }
+          if (!pages.length) {
+            toast(gagal.length ? gagal[0] : 'Tidak ada halaman');
+            return;
+          }
+          fileUrls = pages.map(function (it) { return URL.createObjectURL(it.blob); });
+          document.getElementById('rdTitle').textContent =
+            files.length === 1 ? files[0].name : files.length + ' file';
+          tampil('reader');
+          renderHalaman(fileUrls);
+          toast(pages.length + ' halaman dari file');
+        });
 
         document.getElementById('backList').addEventListener('click', function () { tampil('list'); });
         document.getElementById('backDetail').addEventListener('click', function () { tampil('detail'); });
