@@ -19,11 +19,19 @@
     />
     <link rel="stylesheet" href="../public/mori-style.css" />
     <style>
+      /* ===== TOOLBAR ===== */
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 6;
+        background: var(--mori-bg);
+        padding-bottom: 2px;
+      }
       .api-row {
         display: flex;
         align-items: center;
         gap: 8px;
-        margin-bottom: 12px;
+        margin: 0 0 10px;
       }
       .api-row .field {
         flex: 1;
@@ -37,10 +45,17 @@
         height: 38px;
         padding: 0 12px;
       }
+      .chip-bar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 10px 0 12px;
+      }
       .chip-row {
         display: flex;
         gap: 8px;
-        margin: 12px 0;
+        flex: 1;
+        min-width: 0;
       }
       .chip {
         height: 30px;
@@ -55,23 +70,36 @@
         letter-spacing: 0.7px;
         text-transform: uppercase;
         cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        white-space: nowrap;
       }
       .chip.on {
         background: var(--mori-text);
         border-color: var(--mori-text);
         color: var(--mori-bg);
       }
+      .chip.ikon {
+        padding: 0 10px;
+        flex-shrink: 0;
+      }
+      .chip svg {
+        width: 13px;
+        height: 13px;
+        display: block;
+      }
+
+      /* ===== GRID MANGA ===== */
       .mgrid {
         display: grid;
         grid-template-columns: repeat(3, 1fr);
-        gap: 12px 10px;
+        gap: 14px 10px;
       }
       .mcard {
-        display: block;
-        text-decoration: none;
-        color: var(--mori-text);
-        cursor: pointer;
         min-width: 0;
+        cursor: pointer;
       }
       .mcover {
         position: relative;
@@ -87,6 +115,11 @@
         height: 100%;
         object-fit: cover;
         display: block;
+        opacity: 0;
+        transition: opacity 0.25s ease;
+      }
+      .mcover img.siap {
+        opacity: 1;
       }
       .mcover .kosong {
         position: absolute;
@@ -99,65 +132,165 @@
         letter-spacing: 1px;
         color: var(--mori-text-2);
         text-transform: uppercase;
+        text-align: center;
+        padding: 8px;
       }
       .mtitle {
-        margin-top: 5px;
-        font-size: 10px;
+        margin-top: 6px;
+        font-size: 10.5px;
         font-weight: 700;
-        line-height: 1.3;
+        line-height: 1.35;
         display: -webkit-box;
         -webkit-line-clamp: 2;
         -webkit-box-orient: vertical;
         overflow: hidden;
       }
+
+      /* ===== DETAIL ===== */
+      .subbar {
+        position: sticky;
+        top: 0;
+        z-index: 6;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--mori-bg);
+        padding: 8px 0;
+        border-bottom: 1px solid var(--mori-line);
+        margin-bottom: 12px;
+      }
+      .subbar .rt {
+        flex: 1;
+        min-width: 0;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
       .detail-head {
         display: flex;
         gap: 12px;
-        margin: 12px 0;
+        margin: 4px 0 12px;
       }
       .detail-head .mcover {
-        flex: 0 0 96px;
-        width: 96px;
-        aspect-ratio: 2 / 3;
+        flex: 0 0 104px;
+        width: 104px;
       }
       .detail-info {
         flex: 1;
         min-width: 0;
-        font-size: 11px;
-        font-weight: 700;
-        line-height: 1.5;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
       }
       .detail-info .nm {
         font-size: 14px;
-        margin-bottom: 4px;
+        font-weight: 700;
+        line-height: 1.3;
       }
       .detail-info .sub {
         font-size: 9px;
+        font-weight: 700;
         letter-spacing: 0.5px;
         text-transform: uppercase;
         color: var(--mori-text-2);
+        line-height: 1.5;
+      }
+      .detail-info .tag {
+        display: inline-block;
+        padding: 2px 7px;
+        border: 1px solid var(--mori-line);
+        border-radius: 6px;
+        background: var(--mori-surface);
+        font-size: 8px;
+        font-weight: 700;
+        letter-spacing: 0.6px;
+        text-transform: uppercase;
       }
       .detail-desc {
         font-size: 11px;
         font-weight: 700;
-        line-height: 1.6;
+        line-height: 1.7;
         color: var(--mori-text-2);
-        margin-bottom: 12px;
+        margin-bottom: 6px;
         white-space: pre-line;
+        display: -webkit-box;
+        -webkit-line-clamp: 5;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      .detail-desc.buka {
+        -webkit-line-clamp: unset;
+        overflow: visible;
+        display: block;
+      }
+      .desc-toggle {
+        border: none;
+        background: transparent;
+        padding: 0;
+        margin: 0 0 12px;
+        font-family: inherit;
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: 0.6px;
+        text-transform: uppercase;
+        color: var(--mori-text);
+        text-decoration: underline;
+        cursor: pointer;
+      }
+      .ch-wrap {
+        margin-top: 12px;
+      }
+      .ch-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+      .ch-head .judul {
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: 1.2px;
+        text-transform: uppercase;
+        color: var(--mori-text-2);
+      }
+      .ch-head .jml {
+        font-size: 9px;
+        font-weight: 700;
+        color: var(--mori-text-2);
       }
       .chlist {
-        margin-top: 10px;
+        border-top: 1px solid var(--mori-line);
       }
       .ch-row {
         display: flex;
         align-items: center;
-        gap: 8px;
-        padding: 10px 0;
+        gap: 10px;
+        padding: 11px 2px;
         border-bottom: 1px solid var(--mori-line);
         cursor: pointer;
       }
-      .ch-row:last-child {
-        border-bottom: none;
+      .ch-row:active {
+        background: var(--mori-surface);
+      }
+      .ch-num {
+        flex-shrink: 0;
+        min-width: 34px;
+        height: 22px;
+        padding: 0 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid var(--mori-line);
+        border-radius: 6px;
+        background: #fff;
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: 0.4px;
       }
       .ch-row .cn {
         flex: 1;
@@ -176,12 +309,37 @@
       }
       .ch-row .ca {
         flex-shrink: 0;
-        font-size: 10px;
+        font-size: 13px;
         font-weight: 700;
         color: var(--mori-text-2);
       }
+
+      /* ===== PEMBACA ===== */
+      .reader-bar {
+        position: sticky;
+        top: 0;
+        z-index: 6;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 0;
+        background: var(--mori-bg);
+        border-bottom: 1px solid var(--mori-line);
+        margin-bottom: 8px;
+      }
+      .reader-bar .rt {
+        flex: 1;
+        min-width: 0;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
       .reader {
-        margin-top: 10px;
+        margin-top: 4px;
       }
       .reader .hal {
         position: relative;
@@ -192,6 +350,7 @@
         display: block;
         width: 100%;
         height: auto;
+        min-height: 60px;
       }
       .reader .hal .no {
         position: absolute;
@@ -221,28 +380,6 @@
         word-break: break-all;
         text-align: center;
       }
-      .reader-bar {
-        position: sticky;
-        top: 0;
-        z-index: 5;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        padding: 8px 0;
-        background: var(--mori-bg);
-        border-bottom: 1px solid var(--mori-line);
-      }
-      .reader-bar .rt {
-        flex: 1;
-        min-width: 0;
-        font-size: 10px;
-        font-weight: 700;
-        letter-spacing: 0.5px;
-        text-transform: uppercase;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
       #status {
         margin-top: 10px;
       }
@@ -262,23 +399,31 @@
 
       <!-- DAFTAR -->
       <div id="viewList">
-        <div class="api-row">
-          <input id="apiBase" class="field mono" placeholder="http://localhost:3000" spellcheck="false" autocomplete="off" />
-          <button id="btnApi" class="btn sm" type="button">Set</button>
-        </div>
-        <div class="search-row">
-          <div class="search-box">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
-            <input id="q" type="text" placeholder="Cari manga" autocomplete="off" />
+        <div class="topbar">
+          <div class="search-row">
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
+              <input id="q" type="text" placeholder="Cari manga" autocomplete="off" />
+            </div>
           </div>
-        </div>
-        <div class="chip-row">
-          <button class="chip on" data-mode="popular" type="button">Populer</button>
-          <button class="chip" data-mode="latest" type="button">Terbaru</button>
-        </div>
-        <div class="api-row" style="margin:0 0 12px">
-          <input id="fileKomik" type="file" accept="image/*,.zip,.cbz" multiple hidden />
-          <button id="btnFileKomik" class="btn sm" type="button">Buka File / ZIP</button>
+          <div class="chip-bar">
+            <div class="chip-row">
+              <button class="chip on" data-mode="popular" type="button">Populer</button>
+              <button class="chip" data-mode="latest" type="button">Terbaru</button>
+            </div>
+            <input id="fileKomik" type="file" accept="image/*,.zip,.cbz" multiple hidden />
+            <button id="btnFileKomik" class="chip ikon" type="button" title="Buka file / ZIP dari HP">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              File
+            </button>
+            <button id="btnApiToggle" class="chip ikon" type="button" title="Atur API" aria-label="Atur API">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            </button>
+          </div>
+          <div class="api-row" id="apiRow" hidden>
+            <input id="apiBase" class="field mono" placeholder="http://localhost:3000" spellcheck="false" autocomplete="off" />
+            <button id="btnApi" class="btn sm" type="button">Set</button>
+          </div>
         </div>
         <div id="grid" class="mgrid"></div>
         <div class="btn-row">
@@ -289,23 +434,34 @@
 
       <!-- DETAIL -->
       <div id="viewDetail" hidden>
-        <button id="backList" class="btn sm" type="button">‹ Daftar</button>
+        <div class="subbar">
+          <button id="backList" class="btn sm" type="button" aria-label="Kembali">‹</button>
+          <span class="rt">Detail</span>
+        </div>
         <div class="detail-head">
           <div class="mcover" id="dtCover"></div>
           <div class="detail-info">
             <div class="nm" id="dtTitle">…</div>
             <div class="sub" id="dtSub"></div>
+            <div><span class="tag" id="dtStatus" hidden></span></div>
           </div>
         </div>
         <p class="detail-desc" id="dtDesc"></p>
-        <input id="chSearch" class="field" type="search" placeholder="Cari chapter" autocomplete="off" />
-        <div id="chList" class="chlist"></div>
+        <button id="btnDesc" class="desc-toggle" type="button" hidden>Selengkapnya</button>
+        <div class="ch-wrap">
+          <div class="ch-head">
+            <span class="judul">Chapter</span>
+            <span class="jml" id="dtJml"></span>
+          </div>
+          <input id="chSearch" class="field" type="search" placeholder="Cari chapter" autocomplete="off" />
+          <div id="chList" class="chlist"></div>
+        </div>
       </div>
 
       <!-- PEMBACA -->
       <div id="viewReader" hidden>
         <div class="reader-bar">
-          <button id="backDetail" class="btn sm" type="button">‹ Detail</button>
+          <button id="backDetail" class="btn sm" type="button" aria-label="Kembali">‹</button>
           <span class="rt" id="rdTitle"></span>
         </div>
         <div id="pages" class="reader"></div>
@@ -318,14 +474,20 @@
       (function () {
         var API_KEY = 'komik_api_v1';
         var apiInput = document.getElementById('apiBase');
+        var apiRow = document.getElementById('apiRow');
         function bacaLocal(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
         function tulisLocal(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
         function apiBase() {
           return (apiInput.value.trim() || 'http://localhost:3000').replace(/\/+$/, '');
         }
         apiInput.value = bacaLocal(API_KEY) || 'http://localhost:3000';
+
+        document.getElementById('btnApiToggle').addEventListener('click', function () {
+          apiRow.hidden = !apiRow.hidden;
+        });
         document.getElementById('btnApi').addEventListener('click', function () {
           tulisLocal(API_KEY, apiBase());
+          apiRow.hidden = true;
           muatList(true);
         });
 
@@ -363,6 +525,7 @@
           img.decoding = 'async';
           img.alt = m.title || '';
           img.src = m.thumbnail || '';
+          img.onload = function () { img.classList.add('siap'); };
           img.onerror = function () {
             img.remove();
             var k = document.createElement('div');
@@ -382,7 +545,7 @@
 
         async function muatList(reset) {
           if (reset) { state.page = 1; state.items = []; gridEl.innerHTML = ''; }
-          statusEl.textContent = 'Memuat…';
+          statusEl.textContent = 'MEMUAT…';
           try {
             var data;
             if (state.q) {
@@ -395,13 +558,13 @@
             moreBtn.hidden = !state.hasNext;
             statusEl.textContent = state.items.length ? '' : 'Tidak ada hasil';
           } catch (e) {
-            statusEl.textContent = 'API gagal: ' + (e.message || e) + ' — cek URL API / server.';
+            statusEl.textContent = 'API gagal: ' + (e.message || e) + ' — atur URL API lewat tombol ⚙.';
           }
         }
 
-        document.querySelectorAll('.chip').forEach(function (c) {
+        document.querySelectorAll('.chip[data-mode]').forEach(function (c) {
           c.addEventListener('click', function () {
-            document.querySelectorAll('.chip').forEach(function (x) { x.classList.toggle('on', x === c); });
+            document.querySelectorAll('.chip[data-mode]').forEach(function (x) { x.classList.toggle('on', x === c); });
             state.mode = c.dataset.mode;
             state.q = '';
             document.getElementById('q').value = '';
@@ -435,7 +598,11 @@
           tampil('detail');
           document.getElementById('dtTitle').textContent = m.title || '';
           document.getElementById('dtSub').textContent = 'Memuat…';
+          document.getElementById('dtStatus').hidden = true;
           document.getElementById('dtDesc').textContent = '';
+          document.getElementById('dtDesc').classList.remove('buka');
+          document.getElementById('btnDesc').hidden = true;
+          document.getElementById('dtJml').textContent = '';
           document.getElementById('chList').innerHTML = '';
           document.getElementById('chSearch').value = '';
           var cover = document.getElementById('dtCover');
@@ -444,14 +611,19 @@
           ci.loading = 'lazy';
           ci.alt = m.title || '';
           ci.src = m.thumbnail || '';
+          ci.onload = function () { ci.classList.add('siap'); };
           ci.onerror = function () { ci.remove(); };
           cover.appendChild(ci);
           try {
             var info = await getJSON('/api/manga/' + encodeURIComponent(m.url));
             document.getElementById('dtTitle').textContent = info.title || m.title || '';
             document.getElementById('dtSub').textContent =
-              [info.status, info.author ? 'By ' + info.author : '', info.genre].filter(Boolean).join(' · ');
+              [info.author ? 'By ' + info.author : '', info.genre].filter(Boolean).join(' · ');
+            var st = document.getElementById('dtStatus');
+            st.textContent = info.status || '';
+            st.hidden = !info.status;
             document.getElementById('dtDesc').textContent = info.description || '';
+            document.getElementById('btnDesc').hidden = (info.description || '').length < 160;
             if (info.thumbnail) ci.src = info.thumbnail;
             var chapters = await getJSON('/api/manga/' + encodeURIComponent(m.url) + '/chapters');
             chapterSekarang = chapters || [];
@@ -461,11 +633,18 @@
           }
         }
 
+        document.getElementById('btnDesc').addEventListener('click', function () {
+          var d = document.getElementById('dtDesc');
+          var buka = d.classList.toggle('buka');
+          this.textContent = buka ? 'Sembunyikan' : 'Selengkapnya';
+        });
+
         function renderChapter(filter) {
           var list = document.getElementById('chList');
           list.innerHTML = '';
           var f = filter.toLowerCase();
           var rows = chapterSekarang.filter(function (c) { return !f || String(c.name).toLowerCase().indexOf(f) >= 0; });
+          document.getElementById('dtJml').textContent = rows.length + ' chapter';
           if (!rows.length) {
             list.innerHTML = '<div class="empty">Tidak ada chapter</div>';
             return;
@@ -473,9 +652,13 @@
           rows.forEach(function (c) {
             var row = document.createElement('div');
             row.className = 'ch-row';
+            var num = (String(c.name || '').match(/(\d+(?:\.\d+)?)/) || [])[1] || '·';
             var n = document.createElement('span');
-            n.className = 'cn';
-            n.textContent = c.name || 'Chapter';
+            n.className = 'ch-num';
+            n.textContent = num;
+            var t = document.createElement('span');
+            t.className = 'cn';
+            t.textContent = c.name || 'Chapter';
             var d = document.createElement('span');
             d.className = 'cd';
             if (c.dateUpload) d.textContent = new Date(c.dateUpload).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: '2-digit' });
@@ -483,6 +666,7 @@
             a.className = 'ca';
             a.textContent = '›';
             row.appendChild(n);
+            row.appendChild(t);
             row.appendChild(d);
             row.appendChild(a);
             row.addEventListener('click', function () { bukaBaca(c); });

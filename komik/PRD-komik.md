@@ -16,9 +16,12 @@ Baca manga dari **API Shinigami** (`shinigami-api/`) atau dari file/ZIP di HP.
 
 ## UI
 
-- Baris API + tombol SET, search bar (gaya seragam `CARI`), chip
-  **POPULER / TERBARU**, grid cover 3 kolom, tombol **LAGI** untuk halaman
-  berikutnya.
+- Search bar (gaya seragam `CARI`) di atas, lalu toolbar chip:
+  **POPULER / TERBARU**, tombol file (buka gambar/ZIP dari HP), dan tombol
+  **⚙** yang membuka/menutup baris API + tombol SET (disembunyikan supaya
+  tidak ramai).
+- Grid cover 3 kolom (rasio 2:3, cover fade-in saat termuat), tombol
+  **LAGI** untuk halaman berikutnya.
 - Tap manga → detail: cover, judul, status/author/genre, deskripsi, kolom
   cari chapter, daftar chapter (tanggal upload).
 - Tap chapter → pembaca: semua halaman ditumpuk, badge nomor halaman,
