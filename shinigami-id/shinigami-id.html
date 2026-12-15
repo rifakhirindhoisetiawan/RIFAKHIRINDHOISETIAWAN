@@ -36,14 +36,21 @@
       .api-row .field {
         flex: 1;
         min-width: 0;
-        height: 38px;
+        height: 40px;
         padding: 0 12px;
         font-size: 11px;
+        border: 1.5px solid rgba(26, 25, 23, 0.3);
+        border-radius: 10px;
+        background: var(--mori-surface);
       }
       .api-row .btn {
         flex-shrink: 0;
-        height: 38px;
-        padding: 0 12px;
+        height: 40px;
+        padding: 0 14px;
+        border-radius: 10px;
+        background: var(--mori-text);
+        border-color: var(--mori-text);
+        color: var(--mori-bg);
       }
       .chip-bar {
         display: flex;
@@ -61,7 +68,7 @@
         height: 30px;
         padding: 0 12px;
         border: 1px solid var(--mori-line);
-        border-radius: 8px;
+        border-radius: 10px;
         background: #fff;
         color: var(--mori-text-2);
         font-family: inherit;
@@ -94,8 +101,30 @@
       /* ===== GRID MANGA ===== */
       .mgrid {
         display: grid;
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
         gap: 14px 10px;
+      }
+      @media (min-width: 560px) {
+        .mgrid {
+          grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+        }
+      }
+      /* Kartu placeholder saat menunggu data API. */
+      .skel .mcover {
+        background: linear-gradient(90deg, #f2eee2 25%, #e8e2d2 50%, #f2eee2 75%);
+        background-size: 200% 100%;
+        animation: sk 1.2s linear infinite;
+      }
+      .skel .mtitle {
+        height: 10px;
+        width: 80%;
+        background: #e8e2d2;
+        border-radius: 4px;
+        margin-top: 8px;
+      }
+      @keyframes sk {
+        0% { background-position: 200% 0; }
+        100% { background-position: -200% 0; }
       }
       .mcard {
         min-width: 0;
@@ -543,8 +572,18 @@
           return el;
         }
 
+        function tampilSkeleton() {
+          gridEl.innerHTML = '';
+          for (var i = 0; i < 9; i++) {
+            var el = document.createElement('div');
+            el.className = 'mcard skel';
+            el.innerHTML = '<div class="mcover"></div><div class="mtitle"></div>';
+            gridEl.appendChild(el);
+          }
+        }
+
         async function muatList(reset) {
-          if (reset) { state.page = 1; state.items = []; gridEl.innerHTML = ''; }
+          if (reset) { state.page = 1; state.items = []; tampilSkeleton(); }
           statusEl.textContent = 'MEMUAT…';
           try {
             var data;
@@ -553,11 +592,13 @@
             } else {
               data = await getJSON('/api/manga/' + state.mode + '?page=' + state.page);
             }
+            if (reset) gridEl.innerHTML = '';
             state.hasNext = !!data.hasNextPage;
             (data.mangas || []).forEach(function (m) { state.items.push(m); gridEl.appendChild(kartu(m)); });
             moreBtn.hidden = !state.hasNext;
             statusEl.textContent = state.items.length ? '' : 'Tidak ada hasil';
           } catch (e) {
+            if (reset) gridEl.innerHTML = '';
             statusEl.textContent = 'API gagal: ' + (e.message || e) + ' — atur URL API lewat tombol ⚙.';
           }
         }
