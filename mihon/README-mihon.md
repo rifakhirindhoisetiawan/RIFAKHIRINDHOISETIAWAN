@@ -18,6 +18,8 @@
    Atau pakai kartu **DARI FILE HP**: pilih banyak gambar, atau satu file
    **ZIP/CBZ** chapter (dibuka langsung di HP, tanpa upload).
 3. Klik **BACA** (atau setelah pilih file) → gambar tampil berurutan sebagai halaman.
+   Chapter dari file otomatis masuk **CHAPTER TERSIMPAN** (IndexedDB) — lain
+   kali tinggal tekan **BUKA**, atau **×** untuk menghapus.
 4. Gunakan **‹ SEBELUM / BERIKUT ›** untuk lompat halaman.
 5. Klik **BERSIHKAN** untuk mengosongkan.
 

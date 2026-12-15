@@ -85,6 +85,54 @@
       .btn[disabled] {
         opacity: 0.5;
       }
+      .lib-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 9px 0;
+        border-bottom: 1px solid var(--mori-line);
+      }
+      .lib-row:last-child {
+        border-bottom: none;
+      }
+      .lib-info {
+        flex: 1;
+        min-width: 0;
+      }
+      .lib-judul {
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .lib-meta {
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+        color: var(--mori-text-2);
+        margin-top: 2px;
+      }
+      .lib-btn {
+        height: 28px;
+        padding: 0 10px;
+        border: 1px solid var(--mori-line);
+        border-radius: 8px;
+        background: #fff;
+        color: var(--mori-text);
+        font-family: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+        cursor: pointer;
+      }
+      .lib-btn.x {
+        color: var(--mori-danger);
+        border-color: rgba(185, 28, 28, 0.4);
+        background: transparent;
+      }
     </style>
   </head>
   <body>
@@ -134,6 +182,11 @@
           Diurutkan sesuai nama file di dalamnya. File dibaca langsung dari HP
           — nggak diupload ke mana-mana.
         </p>
+      </div>
+
+      <div class="card" id="libCard" hidden>
+        <h2>Chapter Tersimpan</h2>
+        <div id="libList" class="list"></div>
       </div>
 
       <div class="card">
@@ -365,24 +418,115 @@
           return hasil;
         }
 
+        // ==== LIBRARY CHAPTER (IndexedDB) ====
+        // Chapter yang dibuka dari file disimpan di HP supaya lain kali
+        // cukup satu tap, nggak pilih file ulang.
+        var DB_NAME = 'mihon_db_v1';
+        var STORE = 'chapter';
+        var dbPromise = null;
+        function bukaDb() {
+          if (!('indexedDB' in window)) return Promise.reject(new Error('tanpa indexedDB'));
+          if (!dbPromise) {
+            dbPromise = new Promise(function (res, rej) {
+              var req = indexedDB.open(DB_NAME, 1);
+              req.onupgradeneeded = function () { req.result.createObjectStore(STORE, { keyPath: 'id' }); };
+              req.onsuccess = function () { res(req.result); };
+              req.onerror = function () { rej(req.error); };
+            });
+          }
+          return dbPromise;
+        }
+        function idb(req) {
+          return new Promise(function (res, rej) {
+            req.onsuccess = function () { res(req.result); };
+            req.onerror = function () { rej(req.error); };
+          });
+        }
+        async function toko(mode) {
+          var d = await bukaDb();
+          return d.transaction(STORE, mode).objectStore(STORE);
+        }
+        async function libraryDaftar() {
+          try { return await idb((await toko('readonly')).getAll()); } catch (e) { return []; }
+        }
+        async function librarySimpan(rec) {
+          try { await idb((await toko('readwrite')).put(rec)); return true; } catch (e) { return false; }
+        }
+        async function libraryAmbil(id) {
+          try { return await idb((await toko('readonly')).get(id)); } catch (e) { return null; }
+        }
+        async function libraryHapus(id) {
+          try { await idb((await toko('readwrite')).delete(id)); } catch (e) {}
+        }
+
+        var libCard = document.getElementById('libCard');
+        var libList = document.getElementById('libList');
+        async function renderLibrary() {
+          var rows = await libraryDaftar();
+          rows.sort(function (a, b) { return b.dibuat - a.dibuat; });
+          libCard.hidden = rows.length === 0;
+          libList.innerHTML = '';
+          rows.forEach(function (r) {
+            var row = document.createElement('div');
+            row.className = 'lib-row';
+            var info = document.createElement('div');
+            info.className = 'lib-info';
+            var judul = document.createElement('div');
+            judul.className = 'lib-judul';
+            judul.textContent = r.judul;
+            var meta = document.createElement('div');
+            meta.className = 'lib-meta';
+            meta.textContent = r.halaman.length + ' halaman · ' + new Date(r.dibuat).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+            info.appendChild(judul);
+            info.appendChild(meta);
+            var bBuka = document.createElement('button');
+            bBuka.className = 'lib-btn';
+            bBuka.type = 'button';
+            bBuka.textContent = 'Buka';
+            bBuka.addEventListener('click', function () { bukaChapter(r.id); });
+            var bHapus = document.createElement('button');
+            bHapus.className = 'lib-btn x';
+            bHapus.type = 'button';
+            bHapus.textContent = '×';
+            bHapus.addEventListener('click', async function () {
+              await libraryHapus(r.id);
+              renderLibrary();
+              toast('Chapter dihapus');
+            });
+            row.appendChild(info);
+            row.appendChild(bBuka);
+            row.appendChild(bHapus);
+            libList.appendChild(row);
+          });
+        }
+        async function bukaChapter(id) {
+          var r = await libraryAmbil(id);
+          if (!r) { toast('Chapter tidak ditemukan'); return; }
+          lepasFile();
+          fileUrls = r.halaman.map(function (h) { return URL.createObjectURL(h.blob); });
+          render(fileUrls);
+          toast(r.judul + ' dibuka');
+          window.scrollTo({ top: 0 });
+        }
+
         document.getElementById('btnFile').addEventListener('click', function () { fileInput.click(); });
         fileInput.addEventListener('change', async function () {
           var files = Array.prototype.slice.call(fileInput.files || []);
           fileInput.value = '';
           if (!files.length) return;
           lepasFile();
-          var urls = [];
+          var pages = [];
           var gagal = [];
           for (var i = 0; i < files.length; i++) {
             var f = files[i];
             var ext = (f.name.split('.').pop() || '').toLowerCase();
             if (/^image\//.test(f.type) || IMG_RE.test(f.name)) {
-              urls.push(URL.createObjectURL(f));
+              pages.push({ nama: f.name, blob: f });
             } else if (ext === 'zip' || ext === 'cbz' || /zip/.test(f.type)) {
               try {
                 var isi = await bukaZip(f);
                 if (!isi.length) gagal.push(f.name + ' → tidak ada gambar');
-                isi.forEach(function (it) { urls.push(URL.createObjectURL(it.blob)); });
+                isi.forEach(function (it) { pages.push(it); });
               } catch (e) {
                 gagal.push(f.name + ' → ' + (e && e.message ? e.message : 'gagal dibuka'));
               }
@@ -390,16 +534,28 @@
               gagal.push(f.name + ' → bukan gambar/ZIP');
             }
           }
-          if (!urls.length) {
+          if (!pages.length) {
             toast('Tidak ada halaman');
             gagalList.textContent = gagal.join('\n');
             return;
           }
-          fileUrls = urls;
+          fileUrls = pages.map(function (it) { return URL.createObjectURL(it.blob); });
           statusEl.textContent = '';
           gagalList.textContent = gagal.join('\n');
           render(fileUrls);
-          toast(urls.length + ' halaman dari file');
+          var judul = files.length === 1 ? files[0].name.replace(/\.[^.]+$/, '') : 'Gambar ' + files.length + ' file';
+          var tersimpan = await librarySimpan({
+            id: judul.toLowerCase(),
+            judul: judul,
+            dibuat: Date.now(),
+            halaman: pages.map(function (it) { return { nama: it.nama, blob: it.blob }; }),
+          });
+          if (tersimpan) {
+            renderLibrary();
+            toast(pages.length + ' halaman · tersimpan');
+          } else {
+            toast(pages.length + ' halaman dari file');
+          }
         });
         document.getElementById('btnFileTutup').addEventListener('click', function () {
           lepasFile();
@@ -427,6 +583,7 @@
         } catch (e) {
           render([]);
         }
+        renderLibrary();
       })();
     </script>
     <script src="../floating-nav.js?v=21" defer></script>

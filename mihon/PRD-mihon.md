@@ -29,8 +29,11 @@ Menu pembaca manga ala **Mihon** + kode sumber Mihon asli disimpan di folder ini
   manual, method `0` (simpan) dipakai apa adanya, method `8` (deflate) lewat
   `DecompressionStream('deflate-raw')`. Isi non-gambar diabaikan, gambar
   diurutkan alami sesuai nama file di dalam ZIP.
-- File dibaca lokal lewat `URL.createObjectURL` — nggak diupload, hilang saat
-  halaman di-reload.
+- File dibaca lokal lewat `URL.createObjectURL` (nggak diupload).
+- Chapter yang dibuka otomatis disimpan ke **IndexedDB** (`mihon_db_v1`,
+  object store `chapter`) → muncul di kartu **CHAPTER TERSIMPAN** dan bisa
+  dibuka lagi satu tap (tombol **BUKA** / hapus **×**). Judul = nama file
+  (ZIP tanpa ekstensi) atau "Gambar N file"; judul yang sama menimpa yang lama.
 
 ## Sumber yang diterima
 
