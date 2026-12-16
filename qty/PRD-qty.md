@@ -6,8 +6,13 @@ berat penuh.
 
 ## Data
 
-Disimpan di perangkat: `localStorage` `mylove_qty_v1` (array). Data lama
-dari kunci `mylove_berat_v1` tetap dibaca sebagai cadangan.
+Utama: tabel Supabase **`public.qty_items`** (jalankan `qty/setup.sql`).
+Cache di perangkat: `localStorage` `mylove_qty_v1` (dipakai saat offline /
+tabel belum ada). Data lama dari kunci `mylove_berat_v1` tetap dibaca.
+
+Saat halaman dibuka: tampil dari cache → tarik dari Supabase → render ulang.
+Saat simpan/edit/hapus: langsung ke HP lalu disinkron ke Supabase; kalau
+gagal muncul toast "Tersimpan di HP, gagal sync".
 
 | Field | Keterangan |
 |---|---|

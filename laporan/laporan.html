@@ -144,8 +144,11 @@
     <div id="toast" role="status" aria-live="polite"></div>
 
     <script type="module">
+      import { SUPABASE_URL, SUPABASE_KEY } from "../src/js/supabase-config.js";
+
       const KEY = "mylove_reports_v1";
       const DRAFT = "mylove_report_draft";
+      const TABEL = "laporan_reports";
       const inputEl = document.getElementById("inputText");
       const searchEl = document.getElementById("search");
       const listEl = document.getElementById("list");
@@ -156,6 +159,46 @@
       const toastEl = document.getElementById("toast");
       let reports = load();
       let viewerId = null;
+      let online = false;
+
+      // ==== SINKRON SUPABASE ====
+      // Tabel dibuat lewat laporan/setup.sql. Kalau belum ada / offline,
+      // halaman tetap jalan dari localStorage.
+      const H = { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY };
+
+      async function sbAmbil() {
+        const r = await fetch(SUPABASE_URL + "/rest/v1/" + TABEL + "?select=*&order=id.desc", { headers: H });
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        const rows = await r.json();
+        return rows.map((x) => ({ id: Number(x.id), text: x.teks, at: x.dibuat }));
+      }
+
+      async function sbSimpan(rec) {
+        const r = await fetch(SUPABASE_URL + "/rest/v1/" + TABEL, {
+          method: "POST",
+          headers: { ...H, "Content-Type": "application/json", Prefer: "resolution=merge-duplicates" },
+          body: JSON.stringify({ id: rec.id, teks: rec.text, dibuat: rec.at }),
+        });
+        if (!r.ok) throw new Error("HTTP " + r.status);
+      }
+
+      async function sbHapus(id) {
+        const r = await fetch(SUPABASE_URL + "/rest/v1/" + TABEL + "?id=eq." + id, { method: "DELETE", headers: H });
+        if (!r.ok) throw new Error("HTTP " + r.status);
+      }
+
+      async function syncAwal() {
+        try {
+          reports = await sbAmbil();
+          online = true;
+          persist();
+          render();
+        } catch (e) {
+          online = false;
+          render();
+          console.warn("Supabase:", e.message);
+        }
+      }
 
       function load() {
         try {
@@ -244,7 +287,7 @@
       function render() {
         const q = searchEl.value.trim().toLowerCase();
         const filtered = reports.filter((r) => !q || r.text.toLowerCase().includes(q));
-        modeInfo.textContent = reports.length + " laporan" + (q ? " · " + filtered.length + " cocok" : "");
+        modeInfo.textContent = reports.length + " laporan" + (q ? " · " + filtered.length + " cocok" : "") + (online ? "" : " · lokal");
         if (!filtered.length) {
           listEl.innerHTML = '<tr><td colspan="4"><div class="empty">' + (reports.length ? "Tidak cocok" : "Belum ada laporan") + "</div></td></tr>";
           return;
@@ -261,10 +304,12 @@
         });
         listEl.querySelectorAll("[data-del]").forEach((b) => {
           b.addEventListener("click", () => {
-            reports = reports.filter((r) => r.id !== parseInt(b.dataset.del));
+            const id = parseInt(b.dataset.del);
+            reports = reports.filter((r) => r.id !== id);
             persist();
             render();
             toast("Dihapus");
+            sbHapus(id).catch(() => toast("Dihapus di HP, gagal sync"));
           });
         });
       }
@@ -292,13 +337,15 @@
       document.getElementById("btnSave").addEventListener("click", () => {
         const text = inputEl.value.trim();
         if (!text) { toast("Tulis sesuatu dulu"); return; }
-        reports.unshift({ id: Date.now(), text, at: new Date().toISOString() });
+        const rec = { id: Date.now(), text, at: new Date().toISOString() };
+        reports.unshift(rec);
         persist();
         inputEl.value = "";
         try { localStorage.removeItem(DRAFT); } catch (e) {}
         updateStats();
         render();
         toast("Tersimpan");
+        sbSimpan(rec).catch(() => toast("Tersimpan di HP, gagal sync"));
       });
 
       document.getElementById("btnCopy").addEventListener("click", () => salin(inputEl.value.trim()));
@@ -325,6 +372,7 @@
 
       updateStats();
       render();
+      syncAwal();
     </script>
     <script src="../floating-nav.js?v=21" defer></script>
   </body>

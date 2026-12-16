@@ -165,8 +165,11 @@
     <div id="toast" role="status" aria-live="polite"></div>
 
     <script type="module">
+      import { SUPABASE_URL, SUPABASE_KEY } from '../src/js/supabase-config.js';
+
       const KEY = 'mylove_qty_v1';
       const KEY_LAMA = 'mylove_berat_v1';
+      const TABEL = 'qty_items';
       const listEl = document.getElementById('list');
       const searchEl = document.getElementById('search');
       const modeInfo = document.getElementById('modeInfo');
@@ -175,6 +178,57 @@
       const toastEl = document.getElementById('toast');
       let items = load();
       let editId = null;
+      let online = false;
+
+      // ==== SINKRON SUPABASE ====
+      // Tabel dibuat lewat qty/setup.sql. Kalau belum ada / offline,
+      // halaman tetap jalan dari localStorage.
+      const H = { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY };
+
+      async function sbAmbil() {
+        const r = await fetch(SUPABASE_URL + '/rest/v1/' + TABEL + '?select=*&order=id.desc', { headers: H });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const rows = await r.json();
+        return rows.map((x) => ({
+          id: Number(x.id),
+          nama: x.nama,
+          isi: Number(x.isi) || 0,
+          satuan: x.satuan || 'ml',
+          kosong: Number(x.kosong) || 0,
+          penuh: Number(x.penuh) || 0,
+          at: x.updated_at,
+        }));
+      }
+
+      async function sbSimpan(rec) {
+        const r = await fetch(SUPABASE_URL + '/rest/v1/' + TABEL, {
+          method: 'POST',
+          headers: { ...H, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates' },
+          body: JSON.stringify({
+            id: rec.id, nama: rec.nama, isi: rec.isi, satuan: rec.satuan,
+            kosong: rec.kosong, penuh: rec.penuh, updated_at: new Date().toISOString(),
+          }),
+        });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+      }
+
+      async function sbHapus(id) {
+        const r = await fetch(SUPABASE_URL + '/rest/v1/' + TABEL + '?id=eq.' + id, { method: 'DELETE', headers: H });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+      }
+
+      async function syncAwal() {
+        try {
+          items = await sbAmbil();
+          online = true;
+          persist();
+          render();
+        } catch (e) {
+          online = false;
+          render();
+          console.warn('Supabase:', e.message);
+        }
+      }
 
       function load() {
         try {
@@ -227,18 +281,20 @@
       function render() {
         const q = searchEl.value.trim().toLowerCase();
         const filtered = items.filter((r) => !q || String(r.nama).toLowerCase().includes(q));
-        modeInfo.textContent = items.length + ' item' + (q ? ' · ' + filtered.length + ' cocok' : '');
+        modeInfo.textContent = items.length + ' item' + (q ? ' · ' + filtered.length + ' cocok' : '') + (online ? '' : ' · lokal');
         if (!filtered.length) {
           listEl.innerHTML = '<tr><td colspan="6"><div class="empty">' + (items.length ? 'Tidak cocok' : 'Belum ada item') + '</div></td></tr>';
         } else {
           listEl.innerHTML = filtered.map((r, i) => rowHtml(r, i + 1)).join('');
           listEl.querySelectorAll('[data-edit]').forEach((b) => b.addEventListener('click', () => mulaiEdit(parseInt(b.dataset.edit))));
           listEl.querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', () => {
-            items = items.filter((x) => x.id !== parseInt(b.dataset.del));
+            const id = parseInt(b.dataset.del);
+            items = items.filter((x) => x.id !== id);
             persist();
             render();
             isiKalItem();
             toast('Dihapus');
+            sbHapus(id).catch(() => toast('Dihapus di HP, gagal sync'));
           }));
         }
         isiKalItem();
@@ -310,8 +366,7 @@
       });
       document.getElementById('btnTutup').addEventListener('click', tutupTulis);
       document.getElementById('btnRefresh').addEventListener('click', () => {
-        items = load();
-        render();
+        syncAwal();
         toast('Dimuat ulang');
       });
 
@@ -327,7 +382,8 @@
           penuh: Number(document.getElementById('fPenuh').value) || 0,
           at: new Date().toISOString(),
         };
-        if (editId) {
+        const modeEdit = !!editId;
+        if (modeEdit) {
           items = items.map((x) => (x.id === editId ? { ...x, ...rec } : x));
         } else {
           items.unshift(rec);
@@ -335,11 +391,13 @@
         persist();
         tutupTulis();
         render();
-        toast(editId ? 'Diperbarui' : 'Tersimpan');
+        toast(modeEdit ? 'Diperbarui' : 'Tersimpan');
+        sbSimpan(rec).catch(() => toast('Tersimpan di HP, gagal sync'));
       });
 
       searchEl.addEventListener('input', render);
       render();
+      syncAwal();
     </script>
     <script src="../floating-nav.js?v=21" defer></script>
   </body>
