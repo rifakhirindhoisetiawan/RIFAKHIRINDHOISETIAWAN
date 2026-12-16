@@ -178,9 +178,13 @@ tetap di folder landing tersebut.
   (bukan `rel="stylesheet"` biasa). Jangan balik ke stylesheet blocking.
 - Semua halaman punya `preconnect`/`dns-prefetch` ke `cdn.jsdelivr.net` supaya
   modul Supabase bisa diunduh lebih awal.
+- **Service worker `sw.js`** (root) dipasang dari `floating-nav.js`: cache aset
+  statis (gambar, css, js, font) dengan strategi *cache-first + update di
+  belakang*; HTML *network-first* supaya perubahan langsung terlihat. Request
+  ke Supabase/API tidak di-cache. Ini yang bikin buka berikutnya cepat.
 
 - **Tiap kali ubah `floating-nav.js`, naikkan angka `?v=N` di SEMUA tag script**
-  (sekarang `?v=21`) — kalau nggak, browser pakai file dari cache & perubahan
+  (sekarang `?v=22`) — kalau nggak, browser pakai file dari cache & perubahan
   nggak kelihatan (gejala "nggak ke-refresh otomatis").
 
 ### Thumbnail kosong / belum ada foto

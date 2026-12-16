@@ -6,6 +6,14 @@
 
   var homeUrl = new URL('index.html', script.src).href;
 
+  // Pasang service worker (sw.js di root) supaya aset di-cache di HP:
+  // buka berikutnya jauh lebih cepat dan tetap jalan saat offline.
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      try { navigator.serviceWorker.register(new URL('sw.js', script.src)); } catch (e) {}
+    });
+  }
+
   var css = document.createElement('style');
   css.textContent = [
     '#floatingNav{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;',
