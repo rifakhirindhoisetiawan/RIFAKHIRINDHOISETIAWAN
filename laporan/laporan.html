@@ -189,8 +189,18 @@
 
       async function syncAwal() {
         try {
-          reports = await sbAmbil();
+          const remote = await sbAmbil();
           online = true;
+          if (!remote.length && reports.length) {
+            // Supabase masih kosong tapi HP punya data lama: pindahkan.
+            for (const r of reports) {
+              try { await sbSimpan(r); } catch (e) {}
+            }
+            render();
+            toast("Data HP dipindah ke Supabase");
+            return;
+          }
+          reports = remote;
           persist();
           render();
         } catch (e) {
