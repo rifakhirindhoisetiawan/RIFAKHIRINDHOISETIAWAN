@@ -111,8 +111,9 @@ tetap di folder landing tersebut.
 - **Semua halaman**, termasuk `index.html` sendiri, punya nav bawah melayang
   (ala update Instagram):
   pill krem transparan, `bottom:18px`, **tidak nempel ke bawah**, blur tipis.
-- 4 tombol: **‹** kembali, **›** berikutnya (`history.back/forward`),
-  **⌂ HOME** langsung ke `index.html`, **🔥 STRIKE** harian.
+- 5 tombol: **‹** kembali, **›** berikutnya (`history.back/forward`),
+  **⌂ HOME** langsung ke `index.html`, **🔥 STRIKE** harian, **👤 PROFIL**
+  (buka `profil/profil.html` — masuk pakai ID unik).
 - **Ikon panah kembali/berikutnya WAJIB SVG inline** (`.fn-back`/`.fn-next`,
   chevron `stroke-width=2.4`), bukan karakter teks `&#8249;`/`&#8250;` —
   karakter teks dirender beda-beda tiap halaman tergantung font fallback,
@@ -184,7 +185,7 @@ tetap di folder landing tersebut.
   ke Supabase/API tidak di-cache. Ini yang bikin buka berikutnya cepat.
 
 - **Tiap kali ubah `floating-nav.js`, naikkan angka `?v=N` di SEMUA tag script**
-  (sekarang `?v=22`) — kalau nggak, browser pakai file dari cache & perubahan
+  (sekarang `?v=23`) — kalau nggak, browser pakai file dari cache & perubahan
   nggak kelihatan (gejala "nggak ke-refresh otomatis").
 
 ### Thumbnail kosong / belum ada foto

@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>PROFIL</title>
+    <link rel="manifest" href="../manifest.json" />
+    <meta content="#fffbf2" name="theme-color" />
+    <link rel="stylesheet" href="../public/mori-style.css" />
+    <style>
+      .profil-card {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .profil-nama {
+        font-size: 18px;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+      }
+      .profil-id {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--mori-text-2);
+        letter-spacing: 0.6px;
+      }
+      .badge-peran {
+        display: inline-block;
+        padding: 3px 8px;
+        border: 1px solid currentColor;
+        border-radius: 6px;
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: 0.6px;
+        text-transform: uppercase;
+        color: var(--mori-text-2);
+        width: fit-content;
+      }
+      .badge-peran.admin {
+        color: #b45309;
+        background: #fdf6ec;
+      }
+      .hasil-id {
+        margin-top: 12px;
+        padding: 12px;
+        border: 1px solid var(--mori-line);
+        border-radius: 8px;
+        background: var(--mori-bg);
+      }
+      .hasil-label {
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: 0.6px;
+        text-transform: uppercase;
+        color: var(--mori-text-2);
+        margin-bottom: 6px;
+      }
+      .hasil-kode {
+        font-size: 16px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        margin-bottom: 10px;
+      }
+      .tabel-wrap {
+        border: 1.5px solid rgba(26, 25, 23, 0.3);
+        border-radius: 10px;
+        overflow-x: auto;
+        margin-top: 10px;
+      }
+      .tbl {
+        width: 100%;
+        min-width: 420px;
+        border-collapse: collapse;
+        background: var(--mori-surface);
+        font-size: 11px;
+      }
+      .tbl th {
+        height: 32px;
+        padding: 0 8px;
+        text-align: left;
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: 0.6px;
+        text-transform: uppercase;
+        border-bottom: 1px solid var(--mori-line);
+      }
+      .tbl td {
+        height: 46px;
+        padding: 6px 8px;
+        background: var(--mori-bg);
+        vertical-align: middle;
+        border-bottom: 1px solid var(--mori-line);
+      }
+      .tbl tr:last-child td {
+        border-bottom: none;
+      }
+      .tbl .kode {
+        font-weight: 700;
+        letter-spacing: 0.4px;
+        white-space: nowrap;
+      }
+      .tbl .nm {
+        font-weight: 700;
+        text-transform: uppercase;
+      }
+      .tbl .meta {
+        font-size: 9px;
+        color: var(--mori-text-2);
+        font-weight: 700;
+        margin-top: 2px;
+      }
+      .tbl .c-aksi {
+        width: 56px;
+        text-align: center;
+      }
+      .act {
+        width: 30px;
+        height: 30px;
+        border: 1px solid rgba(185, 28, 28, 0.35);
+        border-radius: 8px;
+        background: #fff;
+        color: var(--mori-danger);
+        font-size: 16px;
+        font-weight: 700;
+        line-height: 1;
+        cursor: pointer;
+      }
+      .act[disabled] {
+        opacity: 0.35;
+        cursor: not-allowed;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <div class="head">
+        <a class="back" href="../index.html" title="Kembali" aria-label="Kembali">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        </a>
+        <div>
+          <div class="head-title">Profil</div>
+          <div class="head-sub">Akses pakai ID unik</div>
+        </div>
+      </div>
+
+      <div class="card" id="masukCard">
+        <h2>Masuk</h2>
+        <input id="idInput" class="field mono" placeholder="ID UNIK" autocomplete="off" autocapitalize="characters" spellcheck="false" />
+        <div class="btn-row">
+          <button id="btnMasuk" class="btn primary" type="button">Masuk</button>
+        </div>
+        <p class="hint">ID dibuat oleh admin. Huruf besar/kecil nggak berpengaruh.</p>
+      </div>
+
+      <div class="card profil-card" id="akunCard" hidden>
+        <h2>Profil Kamu</h2>
+        <span class="badge-peran" id="pPeran">User</span>
+        <div class="profil-nama" id="pNama">-</div>
+        <div class="profil-id" id="pId">-</div>
+        <p class="hint" id="pCatatan" hidden></p>
+        <div class="btn-row">
+          <button id="btnKeluar" class="btn" type="button">Keluar</button>
+        </div>
+      </div>
+
+      <div class="card" id="adminCard" hidden>
+        <h2>Buat Akun Private</h2>
+        <input id="namaBaru" class="field" placeholder="Nama akun" autocomplete="off" />
+        <input id="catatanBaru" class="field" placeholder="Catatan (opsional)" style="margin-top:8px" autocomplete="off" />
+        <div class="btn-row">
+          <button id="btnBuat" class="btn primary" type="button">Buat ID</button>
+        </div>
+        <div class="hasil-id" id="hasilId" hidden>
+          <div class="hasil-label">ID baru — salin &amp; simpan</div>
+          <div class="hasil-kode" id="kodeBaru"></div>
+          <button id="btnSalinKode" class="btn sm" type="button">Salin</button>
+        </div>
+      </div>
+
+      <div class="card" id="daftarCard" hidden>
+        <h2>Daftar Akun</h2>
+        <input id="cariAkun" class="field" type="text" placeholder="Cari ID / nama" autocomplete="off" />
+        <div class="tabel-wrap">
+          <table class="tbl">
+            <thead>
+              <tr><th>ID</th><th>Nama</th><th>Peran</th><th class="c-aksi">Aksi</th></tr>
+            </thead>
+            <tbody id="daftarBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script type="module">
+      import { SUPABASE_URL, SUPABASE_KEY } from '../src/js/supabase-config.js';
+
+      const SESSION = 'mylove_profil_v1';
+      const H = { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY };
+      let akun = null;
+      let daftarAkun = [];
+
+      const toastEl = document.getElementById('toast');
+      let toastTimer = null;
+      function toast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('on');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('on'), 2400);
+      }
+
+      function api(path, opts = {}) {
+        return fetch(SUPABASE_URL + '/rest/v1/profil' + path, {
+          ...opts,
+          headers: { ...H, ...(opts.headers || {}) },
+        }).then(async (r) => {
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          const t = await r.text();
+          return t ? JSON.parse(t) : null;
+        });
+      }
+
+      const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+      // ID acak tanpa huruf/angka yang mirip (0/O, 1/I/L).
+      function buatId() {
+        const chars = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+        const arr = new Uint8Array(8);
+        crypto.getRandomValues(arr);
+        const s = Array.from(arr, (n) => chars[n % chars.length]).join('');
+        return 'PRV-' + s.slice(0, 4) + '-' + s.slice(4);
+      }
+
+      async function masuk(id, diam) {
+        id = String(id || '').trim().toUpperCase();
+        if (!id) { toast('Isi ID dulu'); return; }
+        try {
+          const rows = await api('?id=eq.' + encodeURIComponent(id) + '&select=*');
+          if (!rows.length) { toast('ID tidak dikenal'); return; }
+          if (rows[0].aktif === false) { toast('ID dinonaktifkan'); return; }
+          akun = rows[0];
+          try { localStorage.setItem(SESSION, akun.id); } catch (e) {}
+          document.getElementById('idInput').value = '';
+          tampilAkun();
+          if (!diam) toast('Masuk sebagai ' + akun.nama);
+        } catch (e) {
+          toast('Gagal: jalankan profil/setup.sql dulu');
+        }
+      }
+
+      function tampilAkun() {
+        const ada = !!akun;
+        document.getElementById('masukCard').hidden = ada;
+        document.getElementById('akunCard').hidden = !ada;
+        const admin = ada && akun.peran === 'admin';
+        document.getElementById('adminCard').hidden = !admin;
+        document.getElementById('daftarCard').hidden = !admin;
+        if (!ada) return;
+        const peran = document.getElementById('pPeran');
+        peran.textContent = akun.peran === 'admin' ? 'Admin' : 'User';
+        peran.className = 'badge-peran' + (akun.peran === 'admin' ? ' admin' : '');
+        document.getElementById('pNama').textContent = akun.nama || '-';
+        document.getElementById('pId').textContent = akun.id;
+        const cat = document.getElementById('pCatatan');
+        cat.textContent = akun.catatan || '';
+        cat.hidden = !akun.catatan;
+        if (admin) muatDaftar();
+      }
+
+      async function muatDaftar() {
+        try {
+          daftarAkun = (await api('?select=*&order=dibuat.asc')) || [];
+          renderDaftar();
+        } catch (e) {
+          toast('Gagal memuat daftar');
+        }
+      }
+
+      function renderDaftar() {
+        const q = document.getElementById('cariAkun').value.trim().toLowerCase();
+        const rows = daftarAkun.filter((r) => !q || String(r.id).toLowerCase().includes(q) || String(r.nama || '').toLowerCase().includes(q));
+        const body = document.getElementById('daftarBody');
+        if (!rows.length) {
+          body.innerHTML = '<tr><td colspan="4"><div class="empty">Tidak ada akun</div></td></tr>';
+          return;
+        }
+        body.innerHTML = rows.map((r) =>
+          '<tr>' +
+            '<td><div class="kode">' + esc(r.id) + '</div></td>' +
+            '<td><div class="nm">' + esc(r.nama) + '</div>' + (r.catatan ? '<div class="meta">' + esc(r.catatan) + '</div>' : '') + '</td>' +
+            '<td><span class="badge-peran' + (r.peran === 'admin' ? ' admin' : '') + '">' + esc(r.peran || 'user') + '</span></td>' +
+            '<td class="c-aksi"><button class="act" type="button" data-hapus="' + esc(r.id) + '" title="Hapus"' +
+              (akun && r.id === akun.id ? ' disabled' : '') + '>×</button></td>' +
+          '</tr>'
+        ).join('');
+        body.querySelectorAll('[data-hapus]').forEach((b) => {
+          b.addEventListener('click', () => hapusAkun(b.dataset.hapus));
+        });
+      }
+
+      async function hapusAkun(id) {
+        if (!confirm('Hapus akun ' + id + '?')) return;
+        try {
+          await api('?id=eq.' + encodeURIComponent(id), { method: 'DELETE' });
+          toast('Dihapus');
+          muatDaftar();
+        } catch (e) {
+          toast('Gagal menghapus');
+        }
+      }
+
+      document.getElementById('btnMasuk').addEventListener('click', () => masuk(document.getElementById('idInput').value));
+      document.getElementById('idInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') masuk(e.target.value); });
+      document.getElementById('btnKeluar').addEventListener('click', () => {
+        akun = null;
+        try { localStorage.removeItem(SESSION); } catch (e) {}
+        tampilAkun();
+        toast('Keluar');
+      });
+      document.getElementById('cariAkun').addEventListener('input', renderDaftar);
+
+      document.getElementById('btnBuat').addEventListener('click', async () => {
+        const nama = document.getElementById('namaBaru').value.trim();
+        if (!nama) { toast('Isi nama akun'); return; }
+        const id = buatId();
+        try {
+          await api('', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Prefer: 'return=representation' },
+            body: JSON.stringify({
+              id,
+              nama,
+              catatan: document.getElementById('catatanBaru').value.trim() || null,
+              peran: 'user',
+            }),
+          });
+          document.getElementById('hasilId').hidden = false;
+          document.getElementById('kodeBaru').textContent = id;
+          document.getElementById('namaBaru').value = '';
+          document.getElementById('catatanBaru').value = '';
+          muatDaftar();
+          toast('Akun dibuat');
+        } catch (e) {
+          toast('Gagal membuat ID (cek setup.sql)');
+        }
+      });
+
+      document.getElementById('btnSalinKode').addEventListener('click', async () => {
+        const kode = document.getElementById('kodeBaru').textContent;
+        try {
+          await navigator.clipboard.writeText(kode);
+          toast('ID tersalin');
+        } catch (e) {
+          toast(kode);
+        }
+      });
+
+      // Masuk otomatis kalau ID terakhir tersimpan.
+      let simpan = '';
+      try { simpan = localStorage.getItem(SESSION) || ''; } catch (e) {}
+      if (simpan) masuk(simpan, true);
+    </script>
+    <script src="../floating-nav.js?v=23" defer></script>
+  </body>
+</html>
