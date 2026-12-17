@@ -64,11 +64,11 @@
     }
     .table-wrap::-webkit-scrollbar{display:none;width:0;height:0}
 
-    /* table-layout:fixed -> lebar kolom diambil dari header, jadi tabel
-       SELALU muat di dalam kotak .table-wrap. Tanpa ini, kolom KATEGORI
-       membuat tabel lebih lebar dari kotaknya di HP: kolom FOTO terdorong
-       keluar layar dan border tepi tabel tidak lagi mengelilingi isi. */
-    .menu-table{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}
+    /* table-layout:fixed -> lebar kolom diambil dari header. min-width
+       membuat tabel TIDAK dipaksa muat di HP sempit: isinya bisa digeser
+       (scroll horizontal) di dalam .table-wrap, jadi kolom NAMA tidak
+       kepotong. Di layar lebar tabel tetap 100%. */
+    .menu-table{width:100%;min-width:640px;border-collapse:collapse;font-size:13px;table-layout:fixed}
     .menu-table thead th{
       position:sticky;top:0;z-index:1;
       background:var(--mori-surface);color:var(--mori-text-2);
