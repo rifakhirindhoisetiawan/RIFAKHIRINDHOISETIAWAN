@@ -1,9 +1,12 @@
--- Tabel PROFIL (akun private dengan ID unik) + akses anon penuh.
--- Jalankan di Supabase SQL Editor.
+-- Tabel PROFIL: akun private dengan ID unik + PIN.
+-- Tabel DIKUNCI (tanpa policy RLS) sehingga tidak bisa dibaca/ditulis
+-- langsung lewat API anon. Akses hanya lewat fungsi di bawah
+-- (SECURITY DEFINER), jadi orang lain tidak bisa melihat daftar ID.
 create table if not exists public.profil (
   id text primary key,
   nama text not null,
   peran text default 'user',
+  pin text not null,
   catatan text,
   aktif boolean default true,
   dibuat timestamptz default now(),
@@ -12,11 +15,75 @@ create table if not exists public.profil (
 
 alter table public.profil enable row level security;
 
-drop policy if exists profil_all on public.profil;
-create policy profil_all on public.profil
-  for all using (true) with check (true);
+-- Tidak ada policy = anon tidak bisa select/insert/update/delete langsung.
 
--- ID admin pertama (ganti sesukamu; dipakai untuk masuk & membuat akun lain).
-insert into public.profil (id, nama, peran)
-values ('ADMIN', 'Admin', 'admin')
+create or replace function public.profil_masuk(p_id text, p_pin text)
+returns table (id text, nama text, peran text, catatan text)
+language sql security definer set search_path = public as $$
+  select p.id, p.nama, p.peran, p.catatan
+  from profil p
+  where upper(p.id) = upper(p_id) and p.pin = p_pin and coalesce(p.aktif, true)
+$$;
+
+create or replace function public.cek_admin(p_id text, p_pin text)
+returns boolean language sql security definer set search_path = public as $$
+  select exists(
+    select 1 from profil
+    where upper(id) = upper(p_id) and pin = p_pin and peran = 'admin' and coalesce(aktif, true)
+  )
+$$;
+
+create or replace function public.profil_daftar(p_id text, p_pin text)
+returns table (id text, nama text, peran text, catatan text, dibuat timestamptz)
+language plpgsql security definer set search_path = public as $$
+begin
+  if not cek_admin(p_id, p_pin) then
+    raise exception 'Bukan admin';
+  end if;
+  return query
+    select p.id, p.nama, p.peran, p.catatan, p.dibuat from profil p order by p.dibuat asc;
+end $$;
+
+create or replace function public.profil_buat(p_id text, p_pin text, p_nama text, p_catatan text default null)
+returns table (id text, pin text)
+language plpgsql security definer set search_path = public as $$
+declare
+  v_huruf text := 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  v_id text;
+  v_pin text;
+  i int;
+begin
+  if not cek_admin(p_id, p_pin) then
+    raise exception 'Bukan admin';
+  end if;
+  loop
+    v_id := 'PRV-';
+    for i in 1..8 loop
+      v_id := v_id || substr(v_huruf, 1 + floor(random() * length(v_huruf))::int, 1);
+      if i = 4 then v_id := v_id || '-'; end if;
+    end loop;
+    exit when not exists (select 1 from profil where id = v_id);
+  end loop;
+  v_pin := lpad((floor(random() * 1000000))::int::text, 6, '0');
+  insert into profil (id, nama, peran, pin, catatan)
+  values (v_id, p_nama, 'user', v_pin, p_catatan);
+  return query select v_id, v_pin;
+end $$;
+
+create or replace function public.profil_hapus(p_id text, p_pin text, p_target text)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if not cek_admin(p_id, p_pin) then
+    raise exception 'Bukan admin';
+  end if;
+  if upper(p_target) = upper(p_id) then
+    raise exception 'Tidak bisa hapus akun sendiri';
+  end if;
+  delete from profil where upper(id) = upper(p_target);
+end $$;
+
+-- ID admin pertama: GANTI dua nilai di bawah, lalu jalankan.
+-- (Nilai asli jangan ditulis di repo publik ini.)
+insert into public.profil (id, nama, peran, pin)
+values ('GANTI_ID_ADMIN', 'Admin', 'admin', 'GANTI_PIN_ADMIN')
 on conflict (id) do nothing;

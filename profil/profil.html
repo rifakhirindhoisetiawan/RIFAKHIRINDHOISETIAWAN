@@ -31,6 +31,10 @@
       .mode{font-size:10px;font-weight:700;letter-spacing:.6px;color:var(--mori-text-2);text-transform:uppercase}
 
       .search-th{padding:0 12px !important;height:44px !important;border-bottom:1px solid var(--mori-line) !important}
+      .sesi-th{padding:0 12px !important;height:44px !important;border-bottom:1px solid var(--mori-line) !important;background:var(--mori-bg) !important}
+      .sesi-th .mini-inp{flex:1;min-width:0;height:36px;border:1px solid var(--mori-line);border-radius:8px;background:#fff;color:var(--mori-text);font-size:12px;font-weight:700;letter-spacing:.5px;padding:0 10px;outline:none;text-transform:uppercase}
+      .sesi-th .mini-inp.pin{flex:0 0 88px;text-transform:none;letter-spacing:1px}
+      .sesi-th .mini-inp:focus{background:#fffdf7;border-color:rgba(26,25,23,.35)}
       .search-box{display:flex;align-items:center;min-width:0;flex:1;height:44px}
       .search-box input{flex:1;min-width:0;height:44px;padding:0;font:inherit;font-size:13px;font-weight:700;color:var(--mori-text);background:transparent;border:none;outline:none;text-transform:uppercase;-webkit-appearance:none;appearance:none}
       .search-box input::placeholder{color:var(--mori-text-2);opacity:1;font-weight:700}
@@ -85,17 +89,16 @@
               </th>
             </tr>
             <tr id="masukRow">
-              <th class="search-th">
+              <th class="sesi-th">
                 <div class="baris-in">
-                  <div class="search-box">
-                    <input id="idInput" placeholder="ID UNIK" autocomplete="off" autocapitalize="characters" spellcheck="false" />
-                  </div>
+                  <input id="idInput" class="mini-inp" placeholder="ID UNIK" autocomplete="off" autocapitalize="characters" spellcheck="false" />
+                  <input id="pinInput" class="mini-inp pin" type="password" placeholder="PIN" inputmode="numeric" autocomplete="off" />
                   <button id="btnMasuk" class="chip on" type="button">Masuk</button>
                 </div>
               </th>
             </tr>
             <tr id="akunRow" hidden>
-              <th class="search-th">
+              <th class="sesi-th">
                 <div class="baris-in">
                   <div class="sesi-info">
                     <span class="badge-peran" id="pPeran">User</span>
@@ -177,8 +180,8 @@
       import { SUPABASE_URL, SUPABASE_KEY } from '../src/js/supabase-config.js';
 
       const SESSION = 'mylove_profil_v1';
-      const H = { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY };
-      let akun = null;
+      const H = { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json' };
+      let akun = null; // { id, pin, nama, peran }
       let daftarAkun = [];
 
       const toastEl = document.getElementById('toast');
@@ -190,10 +193,13 @@
         toastTimer = setTimeout(() => toastEl.classList.remove('on'), 2400);
       }
 
-      function api(path, opts = {}) {
-        return fetch(SUPABASE_URL + '/rest/v1/profil' + path, {
-          ...opts,
-          headers: { ...H, ...(opts.headers || {}) },
+      // Panggil fungsi RPC di Supabase. Tabel profil sendiri dikunci,
+      // jadi tidak ada yang bisa membaca daftar ID langsung.
+      function rpc(fn, isi) {
+        return fetch(SUPABASE_URL + '/rest/v1/rpc/' + fn, {
+          method: 'POST',
+          headers: H,
+          body: JSON.stringify(isi || {}),
         }).then(async (r) => {
           if (!r.ok) throw new Error('HTTP ' + r.status);
           const t = await r.text();
@@ -203,25 +209,18 @@
 
       const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-      // ID acak tanpa huruf/angka yang mirip (0/O, 1/I/L).
-      function buatId() {
-        const chars = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-        const arr = new Uint8Array(8);
-        crypto.getRandomValues(arr);
-        const s = Array.from(arr, (n) => chars[n % chars.length]).join('');
-        return 'PRV-' + s.slice(0, 4) + '-' + s.slice(4);
-      }
-
-      async function masuk(id, diam) {
+      async function masuk(id, pin, diam) {
         id = String(id || '').trim().toUpperCase();
+        pin = String(pin || '').trim();
         if (!id) { toast('Isi ID dulu'); return; }
+        if (!pin) { toast('Isi PIN dulu'); return; }
         try {
-          const rows = await api('?id=eq.' + encodeURIComponent(id) + '&select=*');
-          if (!rows.length) { toast('ID tidak dikenal'); return; }
-          if (rows[0].aktif === false) { toast('ID dinonaktifkan'); return; }
-          akun = rows[0];
-          try { localStorage.setItem(SESSION, akun.id); } catch (e) {}
+          const rows = await rpc('profil_masuk', { p_id: id, p_pin: pin });
+          if (!rows || !rows.length) { toast('ID / PIN salah'); return; }
+          akun = { ...rows[0], pin };
+          try { localStorage.setItem(SESSION, JSON.stringify({ id: akun.id, pin })); } catch (e) {}
           document.getElementById('idInput').value = '';
+          document.getElementById('pinInput').value = '';
           tampilAkun();
           if (!diam) toast('Masuk sebagai ' + akun.nama);
         } catch (e) {
@@ -252,8 +251,9 @@
       }
 
       async function muatDaftar() {
+        if (!akun) return;
         try {
-          daftarAkun = (await api('?select=*&order=dibuat.asc')) || [];
+          daftarAkun = (await rpc('profil_daftar', { p_id: akun.id, p_pin: akun.pin })) || [];
           renderDaftar();
         } catch (e) {
           toast('Gagal memuat daftar');
@@ -287,7 +287,7 @@
       async function hapusAkun(id) {
         if (!confirm('Hapus akun ' + id + '?')) return;
         try {
-          await api('?id=eq.' + encodeURIComponent(id), { method: 'DELETE' });
+          await rpc('profil_hapus', { p_id: akun.id, p_pin: akun.pin, p_target: id });
           toast('Dihapus');
           muatDaftar();
         } catch (e) {
@@ -295,8 +295,10 @@
         }
       }
 
-      document.getElementById('btnMasuk').addEventListener('click', () => masuk(document.getElementById('idInput').value));
-      document.getElementById('idInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') masuk(e.target.value); });
+      const cobaMasuk = () => masuk(document.getElementById('idInput').value, document.getElementById('pinInput').value);
+      document.getElementById('btnMasuk').addEventListener('click', cobaMasuk);
+      document.getElementById('idInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') cobaMasuk(); });
+      document.getElementById('pinInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') cobaMasuk(); });
       document.getElementById('btnKeluar').addEventListener('click', () => {
         akun = null;
         try { localStorage.removeItem(SESSION); } catch (e) {}
@@ -318,20 +320,17 @@
       document.getElementById('btnBuat').addEventListener('click', async () => {
         const nama = document.getElementById('namaBaru').value.trim();
         if (!nama) { toast('Isi nama akun'); return; }
-        const id = buatId();
         try {
-          await api('', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', Prefer: 'return=representation' },
-            body: JSON.stringify({
-              id,
-              nama,
-              catatan: document.getElementById('catatanBaru').value.trim() || null,
-              peran: 'user',
-            }),
+          const hasil = await rpc('profil_buat', {
+            p_id: akun.id,
+            p_pin: akun.pin,
+            p_nama: nama,
+            p_catatan: document.getElementById('catatanBaru').value.trim() || null,
           });
+          const baru = hasil && hasil[0];
+          if (!baru) throw new Error('kosong');
           document.getElementById('hasilId').hidden = false;
-          document.getElementById('kodeBaru').textContent = id;
+          document.getElementById('kodeBaru').textContent = baru.id + '  ·  PIN ' + baru.pin;
           document.getElementById('namaBaru').value = '';
           document.getElementById('catatanBaru').value = '';
           muatDaftar();
@@ -345,16 +344,17 @@
         const kode = document.getElementById('kodeBaru').textContent;
         try {
           await navigator.clipboard.writeText(kode);
-          toast('ID tersalin');
+          toast('ID & PIN tersalin');
         } catch (e) {
           toast(kode);
         }
       });
 
-      // Masuk otomatis kalau ID terakhir tersimpan.
-      let simpan = '';
-      try { simpan = localStorage.getItem(SESSION) || ''; } catch (e) {}
-      if (simpan) masuk(simpan, true);
+      // Masuk otomatis kalau sesi terakhir tersimpan.
+      try {
+        const simpan = JSON.parse(localStorage.getItem(SESSION) || 'null');
+        if (simpan && simpan.id && simpan.pin) masuk(simpan.id, simpan.pin, true);
+      } catch (e) {}
     </script>
     <script src="../floating-nav.js?v=23" defer></script>
   </body>

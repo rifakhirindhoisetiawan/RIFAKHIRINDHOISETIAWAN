@@ -10,14 +10,25 @@ Tabel `public.profil` — jalankan `profil/setup.sql`:
 
 | Kolom | Fungsi |
 |---|---|
-| `id` text | primary key = ID unik (mis. `PRV-AB12-CD34`, admin `ADMIN`) |
+| `id` text | primary key = ID unik (mis. `PRV-AB12-CD34`, admin `MRD-XXXX-XXXX`) |
 | `nama` text | nama akun |
 | `peran` text | `admin` / `user` |
+| `pin` text | PIN rahasia akun |
 | `catatan` text | catatan opsional |
 | `aktif` boolean | kalau `false`, ID tidak bisa dipakai |
 | `dibuat`, `updated_at` | audit |
 
-Policy RLS `profil_all` untuk anon (pola sama seperti menu lain).
+**Privasi:** RLS aktif dan **tidak ada policy** → anon tidak bisa membaca,
+menulis, atau mendaftar ID lewat API. Semua akses lewat fungsi
+`SECURITY DEFINER`:
+
+- `profil_masuk(p_id, p_pin)` → data akun kalau ID + PIN cocok.
+- `cek_admin(p_id, p_pin)` → boolean.
+- `profil_daftar(p_id, p_pin)` → daftar akun (admin saja).
+- `profil_buat(p_id, p_pin, p_nama, p_catatan)` → ID + PIN baru (admin saja).
+- `profil_hapus(p_id, p_pin, p_target)` → hapus akun (admin saja).
+
+ID admin pertama diisi lewat `setup.sql` (ID/PIN-nya tidak disimpan di repo).
 
 ## UI (tabel gaya STORAGE / admin lain)
 
