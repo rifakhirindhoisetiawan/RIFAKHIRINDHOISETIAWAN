@@ -19,14 +19,15 @@ Tabel `public.profil` — jalankan `profil/setup.sql`:
 
 Policy RLS `profil_all` untuk anon (pola sama seperti menu lain).
 
-## UI
+## UI (tabel gaya STORAGE / admin lain)
 
-- **Masuk**: input ID unik + tombol MASUK (Enter juga bisa). Huruf besar/kecil
-  tidak berpengaruh. ID terakhir disimpan di `localStorage` dan masuk otomatis.
-- **Profil**: badge peran (ADMIN/USER), nama, ID, catatan, tombol KELUAR.
-- **Admin saja**:
-  - **Buat Akun Private**: isi nama + catatan → BUAT ID → ID acak
-    (`PRV-XXXX-XXXX`, tanpa karakter mirip 0/O/1/I/L) muncul + tombol SALIN.
-  - **Daftar Akun**: tabel ID | NAMA | PERAN | AKSI (hapus, dengan konfirmasi;
-    akun sendiri tidak bisa dihapus).
-- Tanpa foto.
+- Tabel **SESI**: toolbar "PROFIL" + badge status (BELUM MASUK / MASUK),
+  baris ID UNIK + tombol MASUK, atau baris info akun (peran, nama, ID) +
+  KELUAR saat sudah masuk.
+- Tabel **AKUN** (khusus admin): toolbar **+** (buka form buat akun),
+  **↻** (muat ulang), info jumlah akun; form NAMA AKUN + CATATAN →
+  BUAT ID → ID acak (`PRV-XXXX-XXXX`, tanpa karakter mirip 0/O/1/I/L) +
+  SALIN; baris CARI; kolom **NO | ID | NAMA | PERAN | AKSI** (hapus dengan
+  konfirmasi; akun sendiri tidak bisa dihapus).
+- Huruf besar/kecil ID tidak berpengaruh; ID terakhir disimpan di
+  `localStorage` dan masuk otomatis. Tanpa foto.

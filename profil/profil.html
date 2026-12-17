@@ -3,197 +3,175 @@
   <head>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>PROFIL</title>
     <link rel="manifest" href="../manifest.json" />
-    <meta content="#fffbf2" name="theme-color" />
-    <link rel="stylesheet" href="../public/mori-style.css" />
+    <meta name="theme-color" content="#fffbf2" />
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
     <style>
-      .profil-card {
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
-      }
-      .profil-nama {
-        font-size: 18px;
-        font-weight: 700;
-        letter-spacing: 0.5px;
-        text-transform: uppercase;
-      }
-      .profil-id {
-        font-size: 12px;
-        font-weight: 700;
-        color: var(--mori-text-2);
-        letter-spacing: 0.6px;
-      }
-      .badge-peran {
-        display: inline-block;
-        padding: 3px 8px;
-        border: 1px solid currentColor;
-        border-radius: 6px;
-        font-size: 9px;
-        font-weight: 700;
-        letter-spacing: 0.6px;
-        text-transform: uppercase;
-        color: var(--mori-text-2);
-        width: fit-content;
-      }
-      .badge-peran.admin {
-        color: #b45309;
-        background: #fdf6ec;
-      }
-      .hasil-id {
-        margin-top: 12px;
-        padding: 12px;
-        border: 1px solid var(--mori-line);
-        border-radius: 8px;
-        background: var(--mori-bg);
-      }
-      .hasil-label {
-        font-size: 9px;
-        font-weight: 700;
-        letter-spacing: 0.6px;
-        text-transform: uppercase;
-        color: var(--mori-text-2);
-        margin-bottom: 6px;
-      }
-      .hasil-kode {
-        font-size: 16px;
-        font-weight: 700;
-        letter-spacing: 1px;
-        margin-bottom: 10px;
-      }
-      .tabel-wrap {
-        border: 1.5px solid rgba(26, 25, 23, 0.3);
-        border-radius: 10px;
-        overflow-x: auto;
-        margin-top: 10px;
-      }
-      .tbl {
-        width: 100%;
-        min-width: 420px;
-        border-collapse: collapse;
-        background: var(--mori-surface);
-        font-size: 11px;
-      }
-      .tbl th {
-        height: 32px;
-        padding: 0 8px;
-        text-align: left;
-        font-size: 9px;
-        font-weight: 700;
-        letter-spacing: 0.6px;
-        text-transform: uppercase;
-        border-bottom: 1px solid var(--mori-line);
-      }
-      .tbl td {
-        height: 46px;
-        padding: 6px 8px;
-        background: var(--mori-bg);
-        vertical-align: middle;
-        border-bottom: 1px solid var(--mori-line);
-      }
-      .tbl tr:last-child td {
-        border-bottom: none;
-      }
-      .tbl .kode {
-        font-weight: 700;
-        letter-spacing: 0.4px;
-        white-space: nowrap;
-      }
-      .tbl .nm {
-        font-weight: 700;
-        text-transform: uppercase;
-      }
-      .tbl .meta {
-        font-size: 9px;
-        color: var(--mori-text-2);
-        font-weight: 700;
-        margin-top: 2px;
-      }
-      .tbl .c-aksi {
-        width: 56px;
-        text-align: center;
-      }
-      .act {
-        width: 30px;
-        height: 30px;
-        border: 1px solid rgba(185, 28, 28, 0.35);
-        border-radius: 8px;
-        background: #fff;
-        color: var(--mori-danger);
-        font-size: 16px;
-        font-weight: 700;
-        line-height: 1;
-        cursor: pointer;
-      }
-      .act[disabled] {
-        opacity: 0.35;
-        cursor: not-allowed;
-      }
+      input,textarea,select,button{font-family:inherit}
+      *{margin:0;padding:0;box-sizing:border-box}
+      :root{--mori-bg:#fffbf2;--mori-surface:#f7f3e9;--mori-text:#1a1917;--mori-text-2:#6e6a64;--mori-line:rgba(26,25,23,.14)}
+      html,body{width:100%;background:var(--mori-bg);color:var(--mori-text);font-family:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+      body{padding:12px 18px 110px;max-width:100%;overflow-x:auto}
+      .wrap{width:100%;max-width:800px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+      ::-webkit-scrollbar{width:0;height:0}
+      *{scrollbar-width:none;-ms-overflow-style:none}
+
+      /* Frame tabel sama seperti STORAGE (1.5px gelap + radius 10px) */
+      .table-wrap{border:1.5px solid rgba(26,25,23,.3);border-radius:10px;background:var(--mori-bg);overflow-x:auto;-webkit-overflow-scrolling:touch}
+      .menu-table{width:100%;min-width:520px;table-layout:fixed;border-collapse:collapse;font-size:12px;background:var(--mori-surface)}
+      .menu-table th{background:var(--mori-surface);color:var(--mori-text);font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;text-align:left;height:34px;padding:0 10px;border-bottom:1px solid var(--mori-line)}
+      .menu-table td{height:52px;padding:6px 10px;background:var(--mori-bg);vertical-align:middle;border-bottom:1px solid var(--mori-line)}
+      .menu-table tbody tr:last-child td{border-bottom:none}
+
+      .tool-th{padding:8px 10px !important;height:auto !important;border-bottom:1px solid var(--mori-line) !important}
+      .tulis-in{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+      .btn-ico{width:32px;height:32px;flex:0 0 32px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--mori-line);border-radius:8px;background:#fff;color:var(--mori-text);font-size:17px;font-weight:700;cursor:pointer}
+      .mode{font-size:10px;font-weight:700;letter-spacing:.6px;color:var(--mori-text-2);text-transform:uppercase}
+
+      .search-th{padding:0 12px !important;height:44px !important;border-bottom:1px solid var(--mori-line) !important}
+      .search-box{display:flex;align-items:center;min-width:0;flex:1;height:44px}
+      .search-box input{flex:1;min-width:0;height:44px;padding:0;font:inherit;font-size:13px;font-weight:700;color:var(--mori-text);background:transparent;border:none;outline:none;text-transform:uppercase;-webkit-appearance:none;appearance:none}
+      .search-box input::placeholder{color:var(--mori-text-2);opacity:1;font-weight:700}
+      .baris-in{display:flex;align-items:center;gap:8px;width:100%}
+
+      .chip{height:32px;padding:0 12px;border:1px solid var(--mori-line);border-radius:8px;background:#fff;color:var(--mori-text-2);font-size:9px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+      .chip.on{background:var(--mori-text);color:var(--mori-bg);border-color:var(--mori-text)}
+
+      .tulis-th{padding:10px !important;height:auto !important;border-bottom:1px solid var(--mori-line) !important;background:var(--mori-surface) !important}
+      .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+      .form-grid .full{grid-column:1 / -1}
+      .inp{width:100%;height:36px;border:1px solid var(--mori-line);border-radius:8px;background:#fff;color:var(--mori-text);font-size:13px;font-weight:700;padding:0 10px;outline:none;-webkit-appearance:none;appearance:none}
+      .inp:focus{background:#fffdf7;border-color:rgba(26,25,23,.35)}
+      .tulis-aksi{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+      .hasil-id{margin-top:10px;padding:10px 12px;border:1px solid var(--mori-line);border-radius:8px;background:var(--mori-bg)}
+      .hasil-label{font-size:9px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--mori-text-2);margin-bottom:4px}
+      .hasil-kode{font-size:15px;font-weight:700;letter-spacing:1px;margin-bottom:8px}
+
+      .sesi-info{display:flex;align-items:center;gap:8px;flex:1;min-width:0;flex-wrap:wrap}
+      .sesi-nama{font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .sesi-id{font-size:10px;font-weight:700;color:var(--mori-text-2);letter-spacing:.4px;white-space:nowrap}
+      .badge-peran{display:inline-block;padding:3px 7px;border:1px solid currentColor;border-radius:6px;font-size:8px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--mori-text-2)}
+      .badge-peran.admin{color:#b45309;background:#fdf6ec}
+
+      .c-no{width:40px;text-align:center;color:var(--mori-text-2);font-size:11px}
+      .c-peran{width:84px;text-align:center}
+      .c-aksi{width:64px;text-align:center}
+      .kode{font-weight:700;letter-spacing:.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .nm{font-weight:700;text-transform:uppercase;line-height:1.3;word-break:break-word}
+      .meta{font-size:10px;color:var(--mori-text-2);font-weight:700;margin-top:2px}
+      .act{width:32px;height:32px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:1px solid rgba(185,28,28,.35);border-radius:8px;background:#fff;color:#b91c1c;font-size:16px;font-weight:700;line-height:1;cursor:pointer}
+      .act[disabled]{opacity:.35;cursor:not-allowed}
+      .empty{font-size:11px;font-weight:700;color:var(--mori-text-2);letter-spacing:1px;text-transform:uppercase;text-align:center;padding:30px 10px}
+
+      #toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%) translateY(12px);background:#1a1917;color:#fffbf2;font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;padding:10px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:1001;max-width:90vw;text-align:center}
+      #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
     </style>
   </head>
   <body>
-    <div class="app">
-      <div class="head">
-        <a class="back" href="../index.html" title="Kembali" aria-label="Kembali">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
-        </a>
-        <div>
-          <div class="head-title">Profil</div>
-          <div class="head-sub">Akses pakai ID unik</div>
-        </div>
+    <div class="wrap">
+      <!-- SESI -->
+      <div class="table-wrap">
+        <table class="menu-table">
+          <colgroup><col /></colgroup>
+          <thead>
+            <tr>
+              <th class="tool-th">
+                <div class="tulis-in">
+                  <span class="mode">Profil</span>
+                  <span class="badge-peran" id="statusSesi">Belum masuk</span>
+                </div>
+              </th>
+            </tr>
+            <tr id="masukRow">
+              <th class="search-th">
+                <div class="baris-in">
+                  <div class="search-box">
+                    <input id="idInput" placeholder="ID UNIK" autocomplete="off" autocapitalize="characters" spellcheck="false" />
+                  </div>
+                  <button id="btnMasuk" class="chip on" type="button">Masuk</button>
+                </div>
+              </th>
+            </tr>
+            <tr id="akunRow" hidden>
+              <th class="search-th">
+                <div class="baris-in">
+                  <div class="sesi-info">
+                    <span class="badge-peran" id="pPeran">User</span>
+                    <span class="sesi-nama" id="pNama">-</span>
+                    <span class="sesi-id" id="pId">-</span>
+                  </div>
+                  <button id="btnKeluar" class="chip" type="button">Keluar</button>
+                </div>
+              </th>
+            </tr>
+          </thead>
+        </table>
       </div>
 
-      <div class="card" id="masukCard">
-        <h2>Masuk</h2>
-        <input id="idInput" class="field mono" placeholder="ID UNIK" autocomplete="off" autocapitalize="characters" spellcheck="false" />
-        <div class="btn-row">
-          <button id="btnMasuk" class="btn primary" type="button">Masuk</button>
-        </div>
-        <p class="hint">ID dibuat oleh admin. Huruf besar/kecil nggak berpengaruh.</p>
-      </div>
-
-      <div class="card profil-card" id="akunCard" hidden>
-        <h2>Profil Kamu</h2>
-        <span class="badge-peran" id="pPeran">User</span>
-        <div class="profil-nama" id="pNama">-</div>
-        <div class="profil-id" id="pId">-</div>
-        <p class="hint" id="pCatatan" hidden></p>
-        <div class="btn-row">
-          <button id="btnKeluar" class="btn" type="button">Keluar</button>
-        </div>
-      </div>
-
-      <div class="card" id="adminCard" hidden>
-        <h2>Buat Akun Private</h2>
-        <input id="namaBaru" class="field" placeholder="Nama akun" autocomplete="off" />
-        <input id="catatanBaru" class="field" placeholder="Catatan (opsional)" style="margin-top:8px" autocomplete="off" />
-        <div class="btn-row">
-          <button id="btnBuat" class="btn primary" type="button">Buat ID</button>
-        </div>
-        <div class="hasil-id" id="hasilId" hidden>
-          <div class="hasil-label">ID baru — salin &amp; simpan</div>
-          <div class="hasil-kode" id="kodeBaru"></div>
-          <button id="btnSalinKode" class="btn sm" type="button">Salin</button>
-        </div>
-      </div>
-
-      <div class="card" id="daftarCard" hidden>
-        <h2>Daftar Akun</h2>
-        <input id="cariAkun" class="field" type="text" placeholder="Cari ID / nama" autocomplete="off" />
-        <div class="tabel-wrap">
-          <table class="tbl">
-            <thead>
-              <tr><th>ID</th><th>Nama</th><th>Peran</th><th class="c-aksi">Aksi</th></tr>
-            </thead>
-            <tbody id="daftarBody"></tbody>
-          </table>
-        </div>
+      <!-- ADMIN -->
+      <div class="table-wrap" id="adminWrap" hidden>
+        <table class="menu-table">
+          <colgroup>
+            <col style="width:40px" />
+            <col style="width:132px" />
+            <col />
+            <col style="width:84px" />
+            <col style="width:64px" />
+          </colgroup>
+          <thead>
+            <tr>
+              <th colspan="5" class="tool-th">
+                <div class="tulis-in">
+                  <button class="btn-ico" id="btnBuatToggle" type="button" title="Buat akun">+</button>
+                  <button class="btn-ico" id="btnReload" type="button" title="Muat ulang">&#8635;</button>
+                  <span class="mode" id="modeInfo">0 akun</span>
+                </div>
+              </th>
+            </tr>
+            <tr id="buatRow" hidden>
+              <th colspan="5" class="tulis-th">
+                <div class="form-grid">
+                  <label class="full">Nama akun
+                    <input id="namaBaru" class="inp" type="text" placeholder="NAMA AKUN" autocomplete="off" />
+                  </label>
+                  <label class="full">Catatan (opsional)
+                    <input id="catatanBaru" class="inp" type="text" placeholder="CATATAN" autocomplete="off" />
+                  </label>
+                </div>
+                <div class="tulis-aksi">
+                  <button id="btnBuat" class="chip on" type="button">Buat ID</button>
+                  <button id="btnBuatTutup" class="chip" type="button">Tutup</button>
+                </div>
+                <div class="hasil-id" id="hasilId" hidden>
+                  <div class="hasil-label">ID baru — salin &amp; simpan</div>
+                  <div class="hasil-kode" id="kodeBaru"></div>
+                  <button id="btnSalinKode" class="chip on" type="button">Salin</button>
+                </div>
+              </th>
+            </tr>
+            <tr>
+              <th colspan="5" class="search-th">
+                <div class="search-box"><input id="cariAkun" placeholder="CARI" autocomplete="off" /></div>
+              </th>
+            </tr>
+            <tr>
+              <th class="c-no">No</th>
+              <th>ID</th>
+              <th>Nama</th>
+              <th class="c-peran">Peran</th>
+              <th class="c-aksi">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="daftarBody">
+            <tr><td colspan="5"><div class="empty">Belum ada akun</div></td></tr>
+          </tbody>
+        </table>
       </div>
     </div>
 
-    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <div id="toast" role="status" aria-live="polite"></div>
 
     <script type="module">
       import { SUPABASE_URL, SUPABASE_KEY } from '../src/js/supabase-config.js';
@@ -253,20 +231,23 @@
 
       function tampilAkun() {
         const ada = !!akun;
-        document.getElementById('masukCard').hidden = ada;
-        document.getElementById('akunCard').hidden = !ada;
+        document.getElementById('masukRow').hidden = ada;
+        document.getElementById('akunRow').hidden = !ada;
         const admin = ada && akun.peran === 'admin';
-        document.getElementById('adminCard').hidden = !admin;
-        document.getElementById('daftarCard').hidden = !admin;
-        if (!ada) return;
+        document.getElementById('adminWrap').hidden = !admin;
+        const status = document.getElementById('statusSesi');
+        if (!ada) {
+          status.textContent = 'Belum masuk';
+          status.className = 'badge-peran';
+          return;
+        }
+        status.textContent = 'Masuk';
+        status.className = 'badge-peran' + (admin ? ' admin' : '');
         const peran = document.getElementById('pPeran');
-        peran.textContent = akun.peran === 'admin' ? 'Admin' : 'User';
-        peran.className = 'badge-peran' + (akun.peran === 'admin' ? ' admin' : '');
+        peran.textContent = admin ? 'Admin' : 'User';
+        peran.className = 'badge-peran' + (admin ? ' admin' : '');
         document.getElementById('pNama').textContent = akun.nama || '-';
         document.getElementById('pId').textContent = akun.id;
-        const cat = document.getElementById('pCatatan');
-        cat.textContent = akun.catatan || '';
-        cat.hidden = !akun.catatan;
         if (admin) muatDaftar();
       }
 
@@ -282,16 +263,18 @@
       function renderDaftar() {
         const q = document.getElementById('cariAkun').value.trim().toLowerCase();
         const rows = daftarAkun.filter((r) => !q || String(r.id).toLowerCase().includes(q) || String(r.nama || '').toLowerCase().includes(q));
+        document.getElementById('modeInfo').textContent = daftarAkun.length + ' akun' + (q ? ' · ' + rows.length + ' cocok' : '');
         const body = document.getElementById('daftarBody');
         if (!rows.length) {
-          body.innerHTML = '<tr><td colspan="4"><div class="empty">Tidak ada akun</div></td></tr>';
+          body.innerHTML = '<tr><td colspan="5"><div class="empty">' + (daftarAkun.length ? 'Tidak cocok' : 'Belum ada akun') + '</div></td></tr>';
           return;
         }
-        body.innerHTML = rows.map((r) =>
+        body.innerHTML = rows.map((r, i) =>
           '<tr>' +
+            '<td class="c-no">' + (i + 1) + '</td>' +
             '<td><div class="kode">' + esc(r.id) + '</div></td>' +
             '<td><div class="nm">' + esc(r.nama) + '</div>' + (r.catatan ? '<div class="meta">' + esc(r.catatan) + '</div>' : '') + '</td>' +
-            '<td><span class="badge-peran' + (r.peran === 'admin' ? ' admin' : '') + '">' + esc(r.peran || 'user') + '</span></td>' +
+            '<td class="c-peran"><span class="badge-peran' + (r.peran === 'admin' ? ' admin' : '') + '">' + esc(r.peran || 'user') + '</span></td>' +
             '<td class="c-aksi"><button class="act" type="button" data-hapus="' + esc(r.id) + '" title="Hapus"' +
               (akun && r.id === akun.id ? ' disabled' : '') + '>×</button></td>' +
           '</tr>'
@@ -321,6 +304,16 @@
         toast('Keluar');
       });
       document.getElementById('cariAkun').addEventListener('input', renderDaftar);
+      document.getElementById('btnReload').addEventListener('click', () => { muatDaftar(); toast('Dimuat ulang'); });
+
+      document.getElementById('btnBuatToggle').addEventListener('click', () => {
+        const row = document.getElementById('buatRow');
+        row.hidden = !row.hidden;
+        if (!row.hidden) document.getElementById('namaBaru').focus();
+      });
+      document.getElementById('btnBuatTutup').addEventListener('click', () => {
+        document.getElementById('buatRow').hidden = true;
+      });
 
       document.getElementById('btnBuat').addEventListener('click', async () => {
         const nama = document.getElementById('namaBaru').value.trim();
