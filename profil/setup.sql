@@ -87,3 +87,41 @@ end $$;
 insert into public.profil (id, nama, peran, pin)
 values ('GANTI_ID_ADMIN', 'Admin', 'admin', 'GANTI_PIN_ADMIN')
 on conflict (id) do nothing;
+
+-- ===== MENU PRIVATE PER AKUN =====
+create table if not exists public.profil_menus (
+  profil_id text not null references public.profil(id) on delete cascade,
+  menu text not null,
+  dibuat timestamptz default now(),
+  primary key (profil_id, menu)
+);
+alter table public.profil_menus enable row level security;
+
+create or replace function public.profil_menu_semua(p_id text, p_pin text)
+returns table (profil_id text, menu text)
+language plpgsql security definer set search_path = public as $$
+begin
+  if not cek_admin(p_id, p_pin) then raise exception 'Bukan admin'; end if;
+  return query select m.profil_id, m.menu from profil_menus m;
+end $$;
+
+create or replace function public.profil_menu_saya(p_id text, p_pin text)
+returns table (menu text)
+language sql security definer set search_path = public as $$
+  select m.menu
+  from profil_menus m
+  join profil p on p.id = m.profil_id
+  where upper(p.id) = upper(p_id) and p.pin = p_pin and coalesce(p.aktif, true)
+$$;
+
+create or replace function public.profil_menu_set(p_id text, p_pin text, p_target text, p_menu text, p_pasang boolean)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if not cek_admin(p_id, p_pin) then raise exception 'Bukan admin'; end if;
+  if not exists (select 1 from profil where id = p_target) then raise exception 'Akun tidak ada'; end if;
+  if p_pasang then
+    insert into profil_menus (profil_id, menu) values (p_target, p_menu) on conflict do nothing;
+  else
+    delete from profil_menus where profil_id = p_target and menu = p_menu;
+  end if;
+end $$;

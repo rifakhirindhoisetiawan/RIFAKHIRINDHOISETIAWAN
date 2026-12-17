@@ -1,0 +1,27 @@
+// Daftar menu portal (satu sumber untuk index.html dan halaman PROFIL).
+// Tambah menu baru di sini, bukan di dalam index.html.
+export const MENU_ITEMS = [
+  { label: "GRID", href: "grid/grid.html", folder: "grid", ext: "jpg", thumb: "grid/image-index.jpg" },
+  { label: "KOPI", href: "kopi/kopi.html", folder: "ja-di", ext: "png", thumb: "kopi/image-index.jpg" },
+  { label: "STOK OPNAME", href: "stok-opname/stock.html", folder: "time-kamera", ext: "png", thumb: "assets/images/stock-opname/1.jpg" },
+  { label: "DAILY TASK", href: "daily-task/daily-task.html", folder: "admin", ext: "jpg", thumb: "daily-task/image-index.jpg" },
+  { label: "NOTE", href: "note/note.html", folder: "note", ext: "jpg", thumb: "note/image-index.jpg" },
+  { label: "PLANO", href: "plano/index.html", folder: "plano", ext: "jpg", thumb: "assets/images/plano/1.jpg" },
+  { label: "EXP", href: "exp/exp.html", folder: "exp", ext: "png", thumb: "assets/images/exp/1.jpg" },
+  { label: "MUSNAH", href: "musnah/musnah-admin.html", folder: "pagi", ext: "png", thumb: "assets/images/pagi/1.jpg" },
+  { label: "OFO", href: "ofo/ofo.html", folder: "siang", ext: "png", thumb: "assets/images/siang/1.jpg" },
+  { label: "MORI", href: "mori/index.html", folder: "mori", ext: "png", thumb: "assets/images/mori/1.jpg" },
+  { label: "LINK", href: "link/link.html", folder: "link", ext: "png", thumb: "assets/images/link/1.jpg" },
+  { label: "LAPORAN", href: "laporan/laporan.html", folder: "blank", ext: "png", thumb: "assets/images/blank.png" },
+  { label: "TIME KAMERA", href: "time-kamera/time-kamera.html", folder: "time-kamera", ext: "png", thumb: "assets/images/time-kamera/1.jpg" },
+  { label: "DUAL KAMERA", href: "dual-kamera/dual-kamera.html", folder: "dual-kamera", ext: "png", thumb: "assets/images/dual-kamera/1.jpg" },
+  { label: "NIK", href: "nik/nik.html", folder: "pulang", ext: "png", thumb: "assets/images/pulang/1.jpg" },
+  { label: "HARGA", href: "harga/harga.html", folder: "mori", ext: "png", thumb: "assets/images/mori/1.jpg" },
+  { label: "LAKASIR", href: "lakasir/lakasir.html", folder: "lakasir", ext: "png", thumb: "lakasir/icon.svg" },
+  { label: "REVIEW", href: "review/review.html", folder: "mori", ext: "png", thumb: "assets/images/mori/1.jpg" },
+  { label: "QTY", href: "qty/qty.html", folder: "blank", ext: "png", thumb: "assets/images/blank.png" },
+  { label: "PROFIL", href: "profil/profil.html", folder: "blank", ext: "png", thumb: "assets/images/blank.png" },
+  { label: "STORAGE", href: "storage/storage.html", folder: "blank", ext: "png", thumb: "assets/images/blank.png" },
+  { label: "MINUS", href: "minus/minus.html", folder: "blank", ext: "png", thumb: "assets/images/blank.png" },
+  { label: "TASK", href: "task/task.html", folder: "blank", ext: "png", thumb: "assets/images/blank.png" },
+];
