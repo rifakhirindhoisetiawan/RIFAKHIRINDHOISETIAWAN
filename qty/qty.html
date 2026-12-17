@@ -297,7 +297,8 @@
         } else {
           listEl.innerHTML = filtered.map((r, i) => rowHtml(r, i + 1)).join('');
           listEl.querySelectorAll('[data-edit]').forEach((b) => b.addEventListener('click', () => mulaiEdit(parseInt(b.dataset.edit))));
-          listEl.querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', () => {
+          listEl.querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', async () => {
+            if (!(await konfirmasiHapus('Hapus item ini?'))) return;
             const id = parseInt(b.dataset.del);
             items = items.filter((x) => x.id !== id);
             persist();
@@ -409,6 +410,6 @@
       render();
       syncAwal();
     </script>
-    <script src="../floating-nav.js?v=23" defer></script>
+    <script src="../floating-nav.js?v=24" defer></script>
   </body>
 </html>

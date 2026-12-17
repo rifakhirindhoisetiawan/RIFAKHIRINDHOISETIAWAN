@@ -47,6 +47,18 @@
     '#fnStrikeCard .fnPulih{width:100%;height:34px;margin-top:8px;border:1px solid #b91c1c;border-radius:8px;background:#b91c1c;color:#fff;font:700 10px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.6px;text-transform:uppercase;cursor:pointer}',
     '#fnStrikeCard .fnPulih[hidden]{display:none}',
 
+    // ==== POP-UP KONFIRMASI HAPUS (dipakai semua halaman) ====
+    '#fnKonfirmBg{position:fixed;inset:0;z-index:10002;background:rgba(26,25,23,.5);display:none;align-items:center;justify-content:center;padding:18px}',
+    '#fnKonfirmBg.open{display:flex}',
+    '#fnKonfirmCard{width:min(300px,100%);background:#fffbf2;border:1.5px solid rgba(26,25,23,.3);border-radius:10px;overflow:hidden;text-align:center}',
+    '#fnKonfirmCard .fnHead{background:#f7f3e9;border-bottom:1px solid rgba(26,25,23,.14);padding:10px 12px;font:700 10px/1.2 Inter,"Segoe UI",system-ui,sans-serif;letter-spacing:.6px;text-transform:uppercase;color:#1a1917}',
+    '#fnKonfirmCard .fnBody{padding:16px 14px}',
+    '#fnKonfirmCard .fnTeks{font:700 11px/1.6 Inter,"Segoe UI",system-ui,sans-serif;color:#1a1917;word-break:break-word}',
+    '#fnKonfirmCard .fnAksi{display:flex;gap:8px;margin-top:14px}',
+    '#fnKonfirmCard .fnAksi button{flex:1;height:34px;border-radius:8px;font:700 10px/1 Inter,"Segoe UI",system-ui,sans-serif;letter-spacing:.6px;text-transform:uppercase;cursor:pointer}',
+    '#fnKonfirmCard .fnBatal{border:1px solid rgba(26,25,23,.14);background:#fff;color:#1a1917}',
+    '#fnKonfirmCard .fnYa{border:1px solid #b91c1c;background:#b91c1c;color:#fff}',
+
     // ==== SEARCH BAR SERAGAM DI SEMUA MENU ====
     // Satu bentuk untuk semua: kotak krem, garis 1.5px, radius 10,
     // tinggi 46, font Inter tebal. Selector "body ..." supaya menang
@@ -113,6 +125,40 @@
   });
   strikeBg.addEventListener('click', function (e) { if (e.target === strikeBg) tutupStrike(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') tutupStrike(); });
+
+  // Pop-up konfirmasi hapus bersama. Pakai di setiap aksi hapus:
+  //   if (!(await konfirmasiHapus('Hapus item ini?'))) return;
+  window.konfirmasiHapus = function (pesan) {
+    return new Promise(function (resolve) {
+      var bg = document.createElement('div');
+      bg.id = 'fnKonfirmBg';
+      bg.innerHTML =
+        '<div id="fnKonfirmCard" role="dialog" aria-modal="true">' +
+          '<div class="fnHead">Konfirmasi Hapus</div>' +
+          '<div class="fnBody">' +
+            '<div class="fnTeks"></div>' +
+            '<div class="fnAksi">' +
+              '<button type="button" class="fnBatal">Batal</button>' +
+              '<button type="button" class="fnYa">Hapus</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      bg.querySelector('.fnTeks').textContent = pesan || 'Yakin hapus ini?';
+      function tutup(hasil) {
+        bg.remove();
+        document.removeEventListener('keydown', esc);
+        resolve(hasil);
+      }
+      function esc(e) { if (e.key === 'Escape') tutup(false); }
+      bg.querySelector('.fnBatal').addEventListener('click', function () { tutup(false); });
+      bg.querySelector('.fnYa').addEventListener('click', function () { tutup(true); });
+      bg.addEventListener('click', function (e) { if (e.target === bg) tutup(false); });
+      document.addEventListener('keydown', esc);
+      document.body.appendChild(bg);
+      bg.classList.add('open');
+      bg.querySelector('.fnYa').focus();
+    });
+  };
 
   // Nama kolom pencarian SERAGAM: semua placeholder jadi "CARI".
   // Satu tempat untuk semua halaman; jangan tulis placeholder lain di modul.

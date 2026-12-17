@@ -313,7 +313,8 @@
           });
         });
         listEl.querySelectorAll("[data-del]").forEach((b) => {
-          b.addEventListener("click", () => {
+          b.addEventListener("click", async () => {
+            if (!(await konfirmasiHapus("Hapus laporan ini?"))) return;
             const id = parseInt(b.dataset.del);
             reports = reports.filter((r) => r.id !== id);
             persist();
@@ -384,6 +385,6 @@
       render();
       syncAwal();
     </script>
-    <script src="../floating-nav.js?v=23" defer></script>
+    <script src="../floating-nav.js?v=24" defer></script>
   </body>
 </html>

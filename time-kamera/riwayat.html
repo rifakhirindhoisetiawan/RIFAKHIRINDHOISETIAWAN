@@ -227,7 +227,8 @@
         b.addEventListener("click", () => download(parseInt(b.dataset.dl)));
       });
       shotsEl.querySelectorAll("[data-del]").forEach((b) => {
-        b.addEventListener("click", () => {
+        b.addEventListener("click", async () => {
+          if (!(await konfirmasiHapus("Hapus foto ini?"))) return;
           shots = shots.filter((s) => s.id !== parseInt(b.dataset.del));
           persist();
           render();
@@ -237,6 +238,6 @@
 
     render();
   </script>
-    <script src="../floating-nav.js?v=23" defer></script>
+    <script src="../floating-nav.js?v=24" defer></script>
 </body>
 </html>

@@ -125,7 +125,8 @@
         b.addEventListener("click", () => openById(parseInt(b.dataset.open)));
       });
       listEl.querySelectorAll("[data-del]").forEach((b) => {
-        b.addEventListener("click", () => {
+        b.addEventListener("click", async () => {
+          if (!(await konfirmasiHapus("Hapus link ini?"))) return;
           links = links.filter((l) => l.id !== parseInt(b.dataset.del));
           persist();
           render();
@@ -186,6 +187,6 @@
 
     render();
   </script>
-    <script src="../floating-nav.js?v=23" defer></script>
+    <script src="../floating-nav.js?v=24" defer></script>
 </body>
 </html>
