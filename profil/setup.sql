@@ -44,7 +44,10 @@ begin
     select p.id, p.nama, p.peran, p.catatan, p.dibuat from profil p order by p.dibuat asc;
 end $$;
 
-create or replace function public.profil_buat(p_id text, p_pin text, p_nama text, p_catatan text default null)
+-- p_id_baru: ID pilihan sendiri (dari tombol ACAK); null = dibuat acak di sini.
+drop function if exists public.profil_buat(text, text, text, text);
+
+create or replace function public.profil_buat(p_id text, p_pin text, p_nama text, p_catatan text default null, p_id_baru text default null)
 returns table (id text, pin text)
 language plpgsql security definer set search_path = public as $$
 declare
@@ -56,14 +59,21 @@ begin
   if not cek_admin(p_id, p_pin) then
     raise exception 'Bukan admin';
   end if;
-  loop
-    v_id := 'PRV-';
-    for i in 1..8 loop
-      v_id := v_id || substr(v_huruf, 1 + floor(random() * length(v_huruf))::int, 1);
-      if i = 4 then v_id := v_id || '-'; end if;
+  if p_id_baru is not null and length(trim(p_id_baru)) > 0 then
+    if exists (select 1 from profil p where upper(p.id) = upper(trim(p_id_baru))) then
+      raise exception 'ID sudah dipakai';
+    end if;
+    v_id := upper(trim(p_id_baru));
+  else
+    loop
+      v_id := 'PRV-';
+      for i in 1..8 loop
+        v_id := v_id || substr(v_huruf, 1 + floor(random() * length(v_huruf))::int, 1);
+        if i = 4 then v_id := v_id || '-'; end if;
+      end loop;
+      exit when not exists (select 1 from profil p where p.id = v_id);
     end loop;
-    exit when not exists (select 1 from profil p where p.id = v_id);
-  end loop;
+  end if;
   v_pin := lpad((floor(random() * 1000000))::int::text, 6, '0');
   insert into profil (id, nama, peran, pin, catatan)
   values (v_id, p_nama, 'user', v_pin, p_catatan);

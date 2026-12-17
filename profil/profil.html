@@ -116,6 +116,10 @@
       <div class="card" id="buatCard" hidden>
         <h2>Buat Akun Private</h2>
         <input id="namaBaru" class="field" placeholder="NAMA AKUN" autocomplete="off" />
+        <div style="display:flex;gap:8px;margin-bottom:8px">
+          <input id="idBaru" class="field" style="margin:0" placeholder="ID (ACAK OTOMATIS)" autocomplete="off" autocapitalize="characters" spellcheck="false" />
+          <button id="btnAcak" class="btn" type="button" style="height:40px;flex-shrink:0">Acak</button>
+        </div>
         <input id="catatanBaru" class="field" placeholder="CATATAN (OPSIONAL)" autocomplete="off" />
         <div class="btn-row">
           <button id="btnBuat" class="btn primary" type="button">Buat ID</button>
@@ -159,10 +163,23 @@
           headers: H,
           body: JSON.stringify(isi || {}),
         }).then(async (r) => {
-          if (!r.ok) throw new Error('HTTP ' + r.status);
           const t = await r.text();
+          if (!r.ok) {
+            let msg = 'HTTP ' + r.status;
+            try { msg = JSON.parse(t).message || msg; } catch (e) {}
+            throw new Error(msg);
+          }
           return t ? JSON.parse(t) : null;
         });
+      }
+
+      // ID acak tanpa huruf/angka yang mirip (0/O, 1/I/L).
+      function acakId() {
+        const chars = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+        const arr = new Uint8Array(8);
+        crypto.getRandomValues(arr);
+        const s = Array.from(arr, (n) => chars[n % chars.length]).join('');
+        return 'PRV-' + s.slice(0, 4) + '-' + s.slice(4);
       }
 
       const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -273,6 +290,7 @@
         });
         document.getElementById('tileBuat').addEventListener('click', () => {
           document.getElementById('buatCard').hidden = false;
+          if (!document.getElementById('idBaru').value) document.getElementById('idBaru').value = acakId();
           document.getElementById('namaBaru').focus();
           document.getElementById('buatCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
         });
@@ -330,6 +348,9 @@
       document.getElementById('pinInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') cobaMasuk(); });
       document.getElementById('btnKeluar').addEventListener('click', keluar);
       document.getElementById('btnBuatTutup').addEventListener('click', () => { document.getElementById('buatCard').hidden = true; });
+      document.getElementById('btnAcak').addEventListener('click', () => {
+        document.getElementById('idBaru').value = acakId();
+      });
 
       document.getElementById('btnBuat').addEventListener('click', async () => {
         const nama = document.getElementById('namaBaru').value.trim();
@@ -340,6 +361,7 @@
             p_pin: akun.pin,
             p_nama: nama,
             p_catatan: document.getElementById('catatanBaru').value.trim() || null,
+            p_id_baru: document.getElementById('idBaru').value.trim() || null,
           });
           const baru = hasil && hasil[0];
           if (!baru) throw new Error('kosong');
@@ -347,10 +369,11 @@
           document.getElementById('kodeBaru').textContent = baru.id + '  ·  PIN ' + baru.pin;
           document.getElementById('namaBaru').value = '';
           document.getElementById('catatanBaru').value = '';
+          document.getElementById('idBaru').value = acakId();
           await muatAdmin();
           toast('Akun dibuat');
         } catch (e) {
-          toast('Gagal membuat ID (cek setup.sql)');
+          toast('Gagal: ' + (e.message || 'cek setup.sql'));
         }
       });
 
