@@ -62,7 +62,7 @@ begin
       v_id := v_id || substr(v_huruf, 1 + floor(random() * length(v_huruf))::int, 1);
       if i = 4 then v_id := v_id || '-'; end if;
     end loop;
-    exit when not exists (select 1 from profil where id = v_id);
+    exit when not exists (select 1 from profil p where p.id = v_id);
   end loop;
   v_pin := lpad((floor(random() * 1000000))::int::text, 6, '0');
   insert into profil (id, nama, peran, pin, catatan)
