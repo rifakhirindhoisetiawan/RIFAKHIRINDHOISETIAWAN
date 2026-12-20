@@ -85,33 +85,6 @@
         </div>
       </div>
 
-      <!-- NOTIFIKASI -->
-      <div class="card">
-        <h2>Notifikasi</h2>
-        <div class="btn-row">
-          <button id="btnNotif" class="btn" type="button">Tes Notifikasi</button>
-        </div>
-      </div>
-
-      <!-- PENGINGAT MENU -->
-      <div class="card">
-        <h2>Pengingat Menu</h2>
-        <select id="ingatMenu" class="field"></select>
-        <select id="ingatJam" class="field">
-          <option value="1">Tiap 1 jam</option>
-          <option value="2" selected>Tiap 2 jam</option>
-          <option value="3">Tiap 3 jam</option>
-          <option value="4">Tiap 4 jam</option>
-          <option value="6">Tiap 6 jam</option>
-          <option value="12">Tiap 12 jam</option>
-        </select>
-        <div class="btn-row">
-          <button id="btnIngatOn" class="btn primary" type="button">Aktifkan</button>
-          <button id="btnIngatOff" class="btn" type="button">Matikan</button>
-        </div>
-        <p class="hint" id="ingatStatus"></p>
-      </div>
-
       <!-- SESI -->
       <div class="sesi-bar" id="sesiBar" hidden>
         <span class="badge" id="pPeran">User</span>
@@ -374,51 +347,6 @@
       document.getElementById('idInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') cobaMasuk(); });
       document.getElementById('pinInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') cobaMasuk(); });
       document.getElementById('btnKeluar').addEventListener('click', keluar);
-      document.getElementById('btnNotif').addEventListener('click', async () => {
-        const ok = await kirimNotif('MyLove', 'Notifikasi berhasil!');
-        toast(ok ? 'Notifikasi terkirim' : 'Izin notifikasi ditolak / tidak didukung');
-      });
-
-      // Pengingat menu tiap N jam - dibaca & dijalankan oleh floating-nav.js.
-      const INGAT_KEY = 'mylove_ingat_v1';
-      function bacaIngat() {
-        try { return JSON.parse(localStorage.getItem(INGAT_KEY) || 'null'); } catch (e) { return null; }
-      }
-      function tampilIngat() {
-        const s = bacaIngat();
-        const st = document.getElementById('ingatStatus');
-        if (s && s.aktif) {
-          st.textContent = 'AKTIF: ' + s.menu + ' tiap ' + s.jam + ' jam (terakhir ' +
-            new Date(s.terakhir || 0).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ')';
-          document.getElementById('ingatMenu').value = s.menu;
-          document.getElementById('ingatJam').value = String(s.jam);
-        } else {
-          st.textContent = 'Belum aktif. Pengingat jalan selama aplikasi terbuka / di background (izin notifikasi harus diizinkan).';
-        }
-      }
-      document.getElementById('ingatMenu').innerHTML = MENU_ITEMS.map((m) => '<option>' + m.label + '</option>').join('');
-      document.getElementById('btnIngatOn').addEventListener('click', () => {
-        const label = document.getElementById('ingatMenu').value;
-        const item = MENU_ITEMS.find((m) => m.label === label);
-        try {
-          localStorage.setItem(INGAT_KEY, JSON.stringify({
-            aktif: true,
-            menu: label,
-            href: item ? item.href : 'index.html',
-            jam: Number(document.getElementById('ingatJam').value) || 1,
-            terakhir: Date.now(),
-          }));
-        } catch (e) {}
-        tampilIngat();
-        toast('Pengingat aktif');
-      });
-      document.getElementById('btnIngatOff').addEventListener('click', () => {
-        const s = bacaIngat() || {};
-        try { localStorage.setItem(INGAT_KEY, JSON.stringify({ ...s, aktif: false })); } catch (e) {}
-        tampilIngat();
-        toast('Pengingat mati');
-      });
-      tampilIngat();
       document.getElementById('btnBuatTutup').addEventListener('click', () => { document.getElementById('buatCard').hidden = true; });
       document.getElementById('btnAcak').addEventListener('click', () => {
         document.getElementById('idBaru').value = acakId();
@@ -465,6 +393,6 @@
         if (simpan && simpan.id && simpan.pin) masuk(simpan.id, simpan.pin, true);
       } catch (e) {}
     </script>
-    <script src="../floating-nav.js?v=27" defer></script>
+    <script src="../floating-nav.js?v=28" defer></script>
   </body>
 </html>

@@ -199,27 +199,40 @@
     }
   };
 
-  // Pengingat menu tiap N jam (diatur di halaman PROFIL, kunci
-  // 'mylove_ingat_v1'). Jalan selama aplikasi terbuka / di background.
-  var INGAT_KEY = 'mylove_ingat_v1';
-  function cekIngat() {
-    var s = null;
-    try { s = JSON.parse(localStorage.getItem(INGAT_KEY) || 'null'); } catch (e) {}
-    if (!s || !s.aktif || !s.menu) return;
-    var jeda = (Number(s.jam) || 1) * 3600000;
+  // Pengingat menu (diatur di menu NOTIFIKASI, kunci 'mylove_notif_v1').
+  // Tiap item: tiap N jam atau jam tertentu tiap hari. Jalan selama
+  // aplikasi terbuka / di background.
+  var NOTIF_KEY = 'mylove_notif_v1';
+  function cekNotif() {
+    var arr = [];
+    try { arr = JSON.parse(localStorage.getItem(NOTIF_KEY) || '[]'); } catch (e) {}
+    if (!Array.isArray(arr) || !arr.length) return;
     var sekarang = Date.now();
-    if (sekarang - (Number(s.terakhir) || 0) < jeda) return;
-    s.terakhir = sekarang;
-    try { localStorage.setItem(INGAT_KEY, JSON.stringify(s)); } catch (e) {}
-    window.kirimNotif(
-      'Pengingat Menu',
-      'Udah ' + (s.jam || 1) + ' jam - buka ' + s.menu + ' sekarang.',
-      new URL(s.href || 'index.html', script.src).href
-    );
+    var berubah = false;
+    arr.forEach(function (n) {
+      if (!n || !n.aktif || !n.menu) return;
+      var target = 0;
+      if (n.mode === 'harian') {
+        var d = new Date();
+        var b = String(n.waktu || '08:00').split(':');
+        target = new Date(d.getFullYear(), d.getMonth(), d.getDate(), Number(b[0]) || 0, Number(b[1]) || 0, 0, 0).getTime();
+      } else {
+        target = (Number(n.terakhir) || sekarang) + (Number(n.jam) || 1) * 3600000;
+      }
+      if (sekarang < target || (Number(n.terakhir) || 0) >= target) return;
+      n.terakhir = sekarang;
+      berubah = true;
+      window.kirimNotif(
+        'Pengingat ' + n.menu,
+        'Waktunya buka ' + n.menu + '.',
+        new URL(n.href || 'index.html', script.src).href
+      );
+    });
+    if (berubah) { try { localStorage.setItem(NOTIF_KEY, JSON.stringify(arr)); } catch (e) {} }
   }
   window.addEventListener('load', function () {
-    cekIngat();
-    setInterval(cekIngat, 60000);
+    cekNotif();
+    setInterval(cekNotif, 30000);
   });
 
   // Nama kolom pencarian SERAGAM: semua placeholder jadi "CARI".

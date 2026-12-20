@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>NOTIFIKASI</title>
+    <link rel="manifest" href="../manifest.json" />
+    <meta name="theme-color" content="#fffbf2" />
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
+    <style>
+      input,textarea,select,button{font-family:inherit}
+      *{margin:0;padding:0;box-sizing:border-box}
+      :root{--mori-bg:#fffbf2;--mori-surface:#f7f3e9;--mori-text:#1a1917;--mori-text-2:#6e6a64;--mori-line:rgba(26,25,23,.14)}
+      html,body{width:100%;background:var(--mori-bg);color:var(--mori-text);font-family:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+      body{padding:12px 18px 40px;max-width:100%;overflow-x:auto}
+      .wrap{width:100%;max-width:800px;margin:0 auto}
+      ::-webkit-scrollbar{width:0;height:0}
+      *{scrollbar-width:none;-ms-overflow-style:none}
+
+      .table-wrap{border:1.5px solid rgba(26,25,23,.3);border-radius:10px;background:var(--mori-bg);overflow-x:auto;-webkit-overflow-scrolling:touch}
+      .menu-table{width:100%;min-width:560px;table-layout:fixed;border-collapse:collapse;font-size:12px;background:var(--mori-surface)}
+      .menu-table th{background:var(--mori-surface);color:var(--mori-text);font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;text-align:left;height:34px;padding:0 8px;border-bottom:1px solid var(--mori-line)}
+      .menu-table td{height:52px;padding:6px 8px;background:var(--mori-bg);vertical-align:middle;border-bottom:1px solid var(--mori-line)}
+      .menu-table tbody tr:last-child td{border-bottom:none}
+
+      .tool-th{padding:8px 10px !important;height:auto !important;border-bottom:1px solid var(--mori-line) !important}
+      .tulis-in{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+      .btn-ico{width:32px;height:32px;flex:0 0 32px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--mori-line);border-radius:8px;background:#fff;color:var(--mori-text);font-size:15px;font-weight:700;cursor:pointer}
+      .mode{font-size:10px;font-weight:700;letter-spacing:.6px;color:var(--mori-text-2);text-transform:uppercase}
+
+      .search-th{padding:0 12px !important;height:44px !important;border-bottom:1px solid var(--mori-line) !important}
+      .search-box{display:flex;align-items:center;min-width:0;height:44px}
+      .search-box input{flex:1;min-width:0;height:44px;padding:0;font:inherit;font-size:13px;font-weight:700;color:var(--mori-text);background:transparent;border:none;outline:none;text-transform:uppercase;-webkit-appearance:none;appearance:none}
+      .search-box input::placeholder{color:var(--mori-text-2);opacity:1;font-weight:700}
+
+      .tulis-th{padding:10px !important;height:auto !important;border-bottom:1px solid var(--mori-line) !important;background:var(--mori-surface) !important}
+      .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+      .form-grid .full{grid-column:1 / -1}
+      .form-grid label{display:flex;flex-direction:column;gap:4px;font-size:9px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--mori-text-2)}
+      .inp{width:100%;height:36px;border:1px solid var(--mori-line);border-radius:8px;background:#fff;color:var(--mori-text);font-size:13px;font-weight:700;padding:0 10px;outline:none;-webkit-appearance:none;appearance:none}
+      .inp:focus{background:#fffdf7;border-color:rgba(26,25,23,.35)}
+      .tulis-aksi{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+      .chip{height:32px;padding:0 12px;border:1px solid var(--mori-line);border-radius:8px;background:#fff;color:var(--mori-text-2);font-size:9px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+      .chip.on{background:var(--mori-text);color:var(--mori-bg);border-color:var(--mori-text)}
+
+      .c-no{width:40px;text-align:center;color:var(--mori-text-2);font-size:11px}
+      .c-jadwal{width:118px;text-align:center}
+      .c-status{width:96px;text-align:center}
+      .c-aksi{width:64px;text-align:center}
+      .nm{font-weight:700;font-size:12px;letter-spacing:.3px;text-transform:uppercase;line-height:1.3}
+      .meta{font-size:10px;color:var(--mori-text-2);font-weight:700;margin-top:3px}
+      .kind{font-size:10px;font-weight:700;color:var(--mori-text-2);text-transform:uppercase}
+      .stat{height:24px;padding:0 8px;border:1px solid var(--mori-line);border-radius:6px;background:#fff;font-size:8px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;cursor:pointer;color:var(--mori-text-2)}
+      .stat.on{background:var(--mori-text);color:var(--mori-bg);border-color:var(--mori-text)}
+      .act{width:32px;height:32px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:1px solid rgba(185,28,28,.35);border-radius:8px;background:#fff;color:#b91c1c;font-size:16px;font-weight:700;line-height:1;cursor:pointer}
+      .empty{font-size:11px;font-weight:700;color:var(--mori-text-2);letter-spacing:1px;text-transform:uppercase;text-align:center;padding:30px 10px}
+
+      #toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%) translateY(12px);background:#1a1917;color:#fffbf2;font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;padding:10px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:1001;max-width:90vw;text-align:center}
+      #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="table-wrap">
+        <table class="menu-table">
+          <colgroup>
+            <col style="width:40px" />
+            <col />
+            <col style="width:118px" />
+            <col style="width:96px" />
+            <col style="width:64px" />
+          </colgroup>
+          <thead>
+            <tr>
+              <th colspan="5" class="tool-th">
+                <div class="tulis-in">
+                  <button class="btn-ico" id="btnTulis" type="button" title="Tambah pengingat">+</button>
+                  <button class="btn-ico" id="btnIzin" type="button" title="Izinkan / tes notifikasi">&#128276;</button>
+                  <span class="mode" id="modeInfo">0 pengingat</span>
+                </div>
+              </th>
+            </tr>
+            <tr id="tulisRow" hidden>
+              <th colspan="5" class="tulis-th">
+                <div class="form-grid">
+                  <label class="full">Menu
+                    <select id="fMenu" class="inp"></select>
+                  </label>
+                  <label>Jadwal
+                    <select id="fMode" class="inp">
+                      <option value="interval">Tiap N jam</option>
+                      <option value="harian">Jam tertentu</option>
+                    </select>
+                  </label>
+                  <label id="lblJam">Tiap (jam)
+                    <select id="fJam" class="inp">
+                      <option value="1">1 jam</option>
+                      <option value="2" selected>2 jam</option>
+                      <option value="3">3 jam</option>
+                      <option value="4">4 jam</option>
+                      <option value="6">6 jam</option>
+                      <option value="12">12 jam</option>
+                    </select>
+                  </label>
+                  <label id="lblWaktu" hidden>Jam berapa
+                    <input id="fWaktu" class="inp" type="time" value="08:00" />
+                  </label>
+                </div>
+                <div class="tulis-aksi">
+                  <button id="btnSave" class="chip on" type="button">Simpan</button>
+                  <button id="btnTutup" class="chip" type="button">Tutup</button>
+                </div>
+              </th>
+            </tr>
+            <tr>
+              <th colspan="5" class="search-th">
+                <div class="search-box"><input id="search" placeholder="CARI" autocomplete="off" /></div>
+              </th>
+            </tr>
+            <tr>
+              <th class="c-no">No</th>
+              <th>Menu</th>
+              <th class="c-jadwal">Jadwal</th>
+              <th class="c-status">Status</th>
+              <th class="c-aksi">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="list"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="toast" role="status" aria-live="polite"></div>
+
+    <script type="module">
+      import { MENU_ITEMS } from '../src/js/menus.js';
+
+      const KEY = 'mylove_notif_v1';
+      const listEl = document.getElementById('list');
+      const searchEl = document.getElementById('search');
+      const modeInfo = document.getElementById('modeInfo');
+      const tulisRow = document.getElementById('tulisRow');
+      const fMenu = document.getElementById('fMenu');
+      const fMode = document.getElementById('fMode');
+      const fJam = document.getElementById('fJam');
+      const fWaktu = document.getElementById('fWaktu');
+      let items = load();
+
+      const toastEl = document.getElementById('toast');
+      let toastTimer = null;
+      function toast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('on');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('on'), 2400);
+      }
+
+      function load() {
+        try {
+          const arr = JSON.parse(localStorage.getItem(KEY) || '[]');
+          return Array.isArray(arr) ? arr : [];
+        } catch (e) { return []; }
+      }
+      function persist() {
+        try { localStorage.setItem(KEY, JSON.stringify(items)); }
+        catch (e) { toast('Penyimpanan penuh'); }
+      }
+
+      const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const jamTeks = (t) => t ? new Date(t).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) : '-';
+      function jadwal(n) {
+        return n.mode === 'harian' ? (n.waktu || '08:00') + ' tiap hari' : 'Tiap ' + (n.jam || 1) + ' jam';
+      }
+
+      function render() {
+        const q = searchEl.value.trim().toLowerCase();
+        const rows = items.filter((n) => !q || String(n.menu).toLowerCase().includes(q));
+        modeInfo.textContent = items.length + ' pengingat' + (q ? ' · ' + rows.length + ' cocok' : '');
+        if (!rows.length) {
+          listEl.innerHTML = '<tr><td colspan="5"><div class="empty">' + (items.length ? 'Tidak cocok' : 'Belum ada pengingat') + '</div></td></tr>';
+          return;
+        }
+        listEl.innerHTML = rows.map((n, i) =>
+          '<tr>' +
+            '<td class="c-no">' + (i + 1) + '</td>' +
+            '<td><div class="nm">' + esc(n.menu) + '</div><div class="meta">terakhir ' + jamTeks(n.terakhir) + '</div></td>' +
+            '<td class="c-jadwal"><span class="kind">' + esc(jadwal(n)) + '</span></td>' +
+            '<td class="c-status"><button class="stat' + (n.aktif ? ' on' : '') + '" type="button" data-toggle="' + n.id + '">' + (n.aktif ? 'Aktif' : 'Mati') + '</button></td>' +
+            '<td class="c-aksi"><button class="act" type="button" data-hapus="' + n.id + '" title="Hapus">×</button></td>' +
+          '</tr>'
+        ).join('');
+        listEl.querySelectorAll('[data-toggle]').forEach((b) => {
+          b.addEventListener('click', () => {
+            const n = items.find((x) => x.id === Number(b.dataset.toggle));
+            if (!n) return;
+            n.aktif = !n.aktif;
+            if (n.aktif) n.terakhir = Date.now();
+            persist();
+            render();
+            toast(n.aktif ? 'Pengingat aktif' : 'Pengingat mati');
+          });
+        });
+        listEl.querySelectorAll('[data-hapus]').forEach((b) => {
+          b.addEventListener('click', async () => {
+            if (!(await konfirmasiHapus('Hapus pengingat ini?'))) return;
+            items = items.filter((x) => x.id !== Number(b.dataset.hapus));
+            persist();
+            render();
+            toast('Dihapus');
+          });
+        });
+      }
+
+      document.getElementById('btnTulis').addEventListener('click', () => {
+        tulisRow.hidden = !tulisRow.hidden;
+        if (!tulisRow.hidden) document.getElementById('fMenu').focus();
+      });
+      document.getElementById('btnTutup').addEventListener('click', () => { tulisRow.hidden = true; });
+      fMode.addEventListener('change', () => {
+        const harian = fMode.value === 'harian';
+        document.getElementById('lblJam').hidden = harian;
+        document.getElementById('lblWaktu').hidden = !harian;
+      });
+
+      document.getElementById('btnSave').addEventListener('click', () => {
+        const label = fMenu.value;
+        const item = MENU_ITEMS.find((m) => m.label === label);
+        items.unshift({
+          id: Date.now(),
+          menu: label,
+          href: item ? item.href : 'index.html',
+          mode: fMode.value,
+          jam: Number(fJam.value) || 1,
+          waktu: fWaktu.value || '08:00',
+          aktif: true,
+          terakhir: Date.now(),
+        });
+        persist();
+        render();
+        tulisRow.hidden = true;
+        toast('Pengingat disimpan');
+      });
+
+      document.getElementById('btnIzin').addEventListener('click', async () => {
+        const ok = await kirimNotif('MyLove', 'Notifikasi siap dipakai!');
+        toast(ok ? 'Notifikasi OK' : 'Izin notifikasi ditolak / tidak didukung');
+      });
+
+      searchEl.addEventListener('input', render);
+
+      fMenu.innerHTML = MENU_ITEMS.map((m) => '<option>' + m.label + '</option>').join('');
+      render();
+    </script>
+    <script src="../floating-nav.js?v=28" defer></script>
+  </body>
+</html>

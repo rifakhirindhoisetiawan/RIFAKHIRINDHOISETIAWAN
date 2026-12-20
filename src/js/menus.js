@@ -13,6 +13,7 @@ export const MENU_ITEMS = [
   { label: "MORI", href: "mori/index.html", folder: "mori", ext: "png", thumb: "assets/images/mori/1.jpg" },
   { label: "LINK", href: "link/link.html", folder: "link", ext: "png", thumb: "assets/images/link/1.jpg" },
   { label: "LAPORAN", href: "laporan/laporan.html", folder: "blank", ext: "png", thumb: "assets/images/blank.png" },
+  { label: "NOTIFIKASI", href: "notif/notif.html", folder: "blank", ext: "png", thumb: "assets/images/blank.png" },
   { label: "TIME KAMERA", href: "time-kamera/time-kamera.html", folder: "time-kamera", ext: "png", thumb: "assets/images/time-kamera/1.jpg" },
   { label: "DUAL KAMERA", href: "dual-kamera/dual-kamera.html", folder: "dual-kamera", ext: "png", thumb: "assets/images/dual-kamera/1.jpg" },
   { label: "NIK", href: "nik/nik.html", folder: "pulang", ext: "png", thumb: "assets/images/pulang/1.jpg" },
