@@ -187,12 +187,16 @@
       data: { url: url || homeUrl },
     };
     try {
+      var reg = null;
       if ('serviceWorker' in navigator) {
-        var reg = await navigator.serviceWorker.ready;
-        await reg.showNotification(judul, opsi);
-        return true;
+        // Jangan tunggu selamanya kalau service worker belum aktif.
+        reg = await Promise.race([
+          navigator.serviceWorker.ready,
+          new Promise(function (r) { setTimeout(function () { r(null); }, 2500); }),
+        ]);
       }
-      new Notification(judul, opsi);
+      if (reg) await reg.showNotification(judul, opsi);
+      else new Notification(judul, opsi);
       return true;
     } catch (e) {
       return false;

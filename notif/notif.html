@@ -76,7 +76,7 @@
               <th colspan="5" class="tool-th">
                 <div class="tulis-in">
                   <button class="btn-ico" id="btnTulis" type="button" title="Tambah pengingat">+</button>
-                  <button class="btn-ico" id="btnIzin" type="button" title="Izinkan / tes notifikasi">&#128276;</button>
+                  <button class="chip on" id="btnTes" type="button">Tes Notifikasi</button>
                   <span class="mode" id="modeInfo">0 pengingat</span>
                 </div>
               </th>
@@ -242,9 +242,15 @@
         toast('Pengingat disimpan');
       });
 
-      document.getElementById('btnIzin').addEventListener('click', async () => {
+      document.getElementById('btnTes').addEventListener('click', async () => {
         const ok = await kirimNotif('MyLove', 'Notifikasi siap dipakai!');
-        toast(ok ? 'Notifikasi OK' : 'Izin notifikasi ditolak / tidak didukung');
+        if (ok) {
+          toast('Notifikasi muncul');
+        } else if ('Notification' in window && Notification.permission === 'denied') {
+          toast('Izin notifikasi diblokir - izinkan di setelan Chrome');
+        } else {
+          toast('Gagal - izin ditolak / tidak didukung');
+        }
       });
 
       searchEl.addEventListener('input', render);
@@ -252,6 +258,6 @@
       fMenu.innerHTML = MENU_ITEMS.map((m) => '<option>' + m.label + '</option>').join('');
       render();
     </script>
-    <script src="../floating-nav.js?v=28" defer></script>
+    <script src="../floating-nav.js?v=29" defer></script>
   </body>
 </html>
