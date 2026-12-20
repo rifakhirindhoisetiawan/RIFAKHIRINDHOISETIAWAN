@@ -16,10 +16,18 @@
 
   var css = document.createElement('style');
   css.textContent = [
+    // Kotak biru/abu saat tap di HP = highlight bawaan browser: matikan.
+    // touch-action:manipulation buang jeda 300ms sebelum klik.
+    '*{-webkit-tap-highlight-color:transparent}',
+    'a,button,[role="button"],input,label,select{touch-action:manipulation}',
+    // Animasi shimmer di tile menu berhenti setelah gambarnya termuat
+    // (kalau dibiarkan terus, HP repaint tanpa henti).
+    '.icon-box:has(img.loaded){animation:none !important}',
+    // Latar solid (tanpa backdrop-filter blur) - blur di elemen fixed bikin
+    // scroll berat di HP.
     '#floatingNav{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;',
-    'display:flex;align-items:center;gap:4px;padding:5px;background:rgba(247,243,233,.94);',
-    'border:1.5px solid rgba(26,25,23,.3);border-radius:16px;box-shadow:0 6px 20px rgba(26,25,23,.16);',
-    'backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}',
+    'display:flex;align-items:center;gap:4px;padding:5px;background:#f7f3e9;',
+    'border:1.5px solid rgba(26,25,23,.3);border-radius:16px;box-shadow:0 6px 20px rgba(26,25,23,.16)}',
     '#floatingNav button{width:32px;height:32px;padding:0;border:1px solid transparent;border-radius:8px;background:transparent;',
     'color:#1a1917;font-family:Inter, "Segoe UI", system-ui, -apple-system, sans-serif;font-size:16px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer}',
     '#floatingNav button:active{background:rgba(26,25,23,.08)}',
