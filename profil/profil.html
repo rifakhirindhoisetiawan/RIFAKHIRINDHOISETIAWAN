@@ -85,6 +85,14 @@
         </div>
       </div>
 
+      <!-- NOTIFIKASI -->
+      <div class="card">
+        <h2>Notifikasi</h2>
+        <div class="btn-row">
+          <button id="btnNotif" class="btn" type="button">Tes Notifikasi</button>
+        </div>
+      </div>
+
       <!-- SESI -->
       <div class="sesi-bar" id="sesiBar" hidden>
         <span class="badge" id="pPeran">User</span>
@@ -347,6 +355,10 @@
       document.getElementById('idInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') cobaMasuk(); });
       document.getElementById('pinInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') cobaMasuk(); });
       document.getElementById('btnKeluar').addEventListener('click', keluar);
+      document.getElementById('btnNotif').addEventListener('click', async () => {
+        const ok = await kirimNotif('MyLove', 'Notifikasi berhasil!');
+        toast(ok ? 'Notifikasi terkirim' : 'Izin notifikasi ditolak / tidak didukung');
+      });
       document.getElementById('btnBuatTutup').addEventListener('click', () => { document.getElementById('buatCard').hidden = true; });
       document.getElementById('btnAcak').addEventListener('click', () => {
         document.getElementById('idBaru').value = acakId();
@@ -393,6 +405,6 @@
         if (simpan && simpan.id && simpan.pin) masuk(simpan.id, simpan.pin, true);
       } catch (e) {}
     </script>
-    <script src="../floating-nav.js?v=25" defer></script>
+    <script src="../floating-nav.js?v=26" defer></script>
   </body>
 </html>

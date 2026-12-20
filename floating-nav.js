@@ -168,6 +168,34 @@
     });
   };
 
+  // Notifikasi ke HP (butuh izin sekali). Dipakai semua halaman:
+  //   await kirimNotif('Judul', 'Isi pesan');
+  window.kirimNotif = async function (judul, teks) {
+    if (!('Notification' in window)) return false;
+    var izin = Notification.permission;
+    if (izin === 'default') {
+      try { izin = await Notification.requestPermission(); } catch (e) { return false; }
+    }
+    if (izin !== 'granted') return false;
+    var opsi = {
+      body: teks || '',
+      icon: new URL('assets/images/logo/icon-192x192.png', script.src).href,
+      badge: new URL('assets/images/logo/favicon.png', script.src).href,
+      tag: 'mylove',
+    };
+    try {
+      if ('serviceWorker' in navigator) {
+        var reg = await navigator.serviceWorker.ready;
+        await reg.showNotification(judul, opsi);
+        return true;
+      }
+      new Notification(judul, opsi);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  };
+
   // Nama kolom pencarian SERAGAM: semua placeholder jadi "CARI".
   // Satu tempat untuk semua halaman; jangan tulis placeholder lain di modul.
   function samakanPlaceholder() {
