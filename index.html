@@ -635,7 +635,8 @@
     </div>
     <script type="module">
       import { loadIndexPhoto, createLazyLoader } from './src/js/image-loader.js';
-      import { supabase } from './supabase.js';
+      // supabase-js dimuat belakangan (setelah menu tampil) supaya cepat.
+      let supabase = null;
       import { MENU_ITEMS } from './src/js/menus.js';
 
       // Daftar menu ada di src/js/menus.js (dipakai juga oleh halaman PROFIL).
@@ -825,14 +826,31 @@
       };
 
       renderMenu();
-      syncPins();
-      try {
-        supabase.channel('portal_pins_changes')
-          .on('postgres_changes', { event: '*', schema: 'public', table: PIN_TABLE }, () => {
-            syncPins();
-          })
-          .subscribe();
-      } catch {}
+
+      // Semua yang butuh Supabase dijalankan setelah modulnya siap,
+      // jadi grid menu langsung tampil tanpa menunggu CDN.
+      function mulaiSupabase() {
+        syncPins();
+        try {
+          supabase.channel('portal_pins_changes')
+            .on('postgres_changes', { event: '*', schema: 'public', table: PIN_TABLE }, () => {
+              syncPins();
+            })
+            .subscribe();
+        } catch {}
+        updateNotifBadge();
+        setInterval(updateNotifBadge, 60000);
+        try {
+          supabase.channel('kopi_comments_notif')
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'note_entries' }, () => { updateNotifBadge(); })
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'musnah_menus' }, () => { updateNotifBadge(); })
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'stock_opname' }, () => { updateNotifBadge(); })
+            .subscribe();
+        } catch {}
+      }
+      import('./supabase.js')
+        .then((m) => { supabase = m.supabase; mulaiSupabase(); })
+        .catch((e) => console.warn('Supabase gagal dimuat', e));
 
       const dateTimeEl = document.getElementById("dateTime");
       function updateDateTime(){
@@ -918,6 +936,7 @@
       }
 
       async function updateNotifBadge() {
+        if (!supabase) return;
         const [comments, musnahCount, soBelum] = await Promise.all([
           fetchKopiComments(),
           fetchMusnahCount(),
@@ -1028,16 +1047,6 @@
       });
 
 
-      updateNotifBadge();
-      setInterval(updateNotifBadge, 60000);
-      try {
-        supabase.channel('kopi_comments_notif')
-          .on('postgres_changes', { event: '*', schema: 'public', table: 'note_entries' }, () => { updateNotifBadge(); })
-          .on('postgres_changes', { event: '*', schema: 'public', table: 'musnah_menus' }, () => { updateNotifBadge(); })
-          // SO baru/opname baru -> daftar "Belum SO" ikut berubah
-          .on('postgres_changes', { event: '*', schema: 'public', table: 'stock_opname' }, () => { updateNotifBadge(); })
-          .subscribe();
-      } catch {}
     </script>
     <script src="floating-nav.js?v=30" defer></script>
   </body>
