@@ -20,6 +20,8 @@
     // touch-action:manipulation buang jeda 300ms sebelum klik.
     '*{-webkit-tap-highlight-color:transparent}',
     'a,button,[role="button"],input,label,select{touch-action:manipulation}',
+    // Atribut hidden harus menang dari display:flex/grid milik halaman.
+    '[hidden]{display:none !important}',
     // Animasi shimmer di tile menu berhenti setelah gambarnya termuat
     // (kalau dibiarkan terus, HP repaint tanpa henti).
     '.icon-box:has(img.loaded){animation:none !important}',
@@ -170,7 +172,7 @@
 
   // Notifikasi ke HP (butuh izin sekali). Dipakai semua halaman:
   //   await kirimNotif('Judul', 'Isi pesan');
-  window.kirimNotif = async function (judul, teks) {
+  window.kirimNotif = async function (judul, teks, url) {
     if (!('Notification' in window)) return false;
     var izin = Notification.permission;
     if (izin === 'default') {
@@ -182,6 +184,7 @@
       icon: new URL('assets/images/logo/icon-192x192.png', script.src).href,
       badge: new URL('assets/images/logo/favicon.png', script.src).href,
       tag: 'mylove',
+      data: { url: url || homeUrl },
     };
     try {
       if ('serviceWorker' in navigator) {
@@ -195,6 +198,29 @@
       return false;
     }
   };
+
+  // Pengingat menu tiap N jam (diatur di halaman PROFIL, kunci
+  // 'mylove_ingat_v1'). Jalan selama aplikasi terbuka / di background.
+  var INGAT_KEY = 'mylove_ingat_v1';
+  function cekIngat() {
+    var s = null;
+    try { s = JSON.parse(localStorage.getItem(INGAT_KEY) || 'null'); } catch (e) {}
+    if (!s || !s.aktif || !s.menu) return;
+    var jeda = (Number(s.jam) || 1) * 3600000;
+    var sekarang = Date.now();
+    if (sekarang - (Number(s.terakhir) || 0) < jeda) return;
+    s.terakhir = sekarang;
+    try { localStorage.setItem(INGAT_KEY, JSON.stringify(s)); } catch (e) {}
+    window.kirimNotif(
+      'Pengingat Menu',
+      'Udah ' + (s.jam || 1) + ' jam - buka ' + s.menu + ' sekarang.',
+      new URL(s.href || 'index.html', script.src).href
+    );
+  }
+  window.addEventListener('load', function () {
+    cekIngat();
+    setInterval(cekIngat, 60000);
+  });
 
   // Nama kolom pencarian SERAGAM: semua placeholder jadi "CARI".
   // Satu tempat untuk semua halaman; jangan tulis placeholder lain di modul.
