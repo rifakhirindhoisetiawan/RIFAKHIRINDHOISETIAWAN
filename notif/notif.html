@@ -243,7 +243,11 @@
       });
 
       document.getElementById('btnTes').addEventListener('click', async () => {
-        const ok = await kirimNotif('MyLove', 'Notifikasi siap dipakai!');
+        const ok = await kirimNotif(
+          'MyLove',
+          'Notifikasi siap dipakai! Tap atau tombol BUKA untuk membuka menu NOTIFIKASI.',
+          location.href
+        );
         if (ok) {
           toast('Notifikasi muncul');
         } else if ('Notification' in window && Notification.permission === 'denied') {
@@ -258,6 +262,6 @@
       fMenu.innerHTML = MENU_ITEMS.map((m) => '<option>' + m.label + '</option>').join('');
       render();
     </script>
-    <script src="../floating-nav.js?v=29" defer></script>
+    <script src="../floating-nav.js?v=30" defer></script>
   </body>
 </html>

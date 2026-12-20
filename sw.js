@@ -7,6 +7,7 @@ self.addEventListener('install', () => self.skipWaiting());
 // Tap notifikasi -> buka/fokus halaman yang dituju.
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
+  // Tombol "Buka" atau tap biasa -> buka halaman tujuan.
   const url = (event.notification.data && event.notification.data.url) || '/';
   event.waitUntil(
     clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {

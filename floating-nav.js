@@ -183,7 +183,15 @@
       body: teks || '',
       icon: new URL('assets/images/logo/icon-192x192.png', script.src).href,
       badge: new URL('assets/images/logo/favicon.png', script.src).href,
-      tag: 'mylove',
+      // Tag unik per notifikasi: kalau sama, notifikasi lama DIGANTI
+      // (itu sebabnya dulu cuma muncul sekali walau diklik berkali-kali).
+      tag: 'mylove-' + Date.now(),
+      renotify: true,
+      lang: 'id',
+      dir: 'ltr',
+      timestamp: Date.now(),
+      vibrate: [180, 80, 180],
+      actions: [{ action: 'buka', title: 'Buka' }],
       data: { url: url || homeUrl },
     };
     try {

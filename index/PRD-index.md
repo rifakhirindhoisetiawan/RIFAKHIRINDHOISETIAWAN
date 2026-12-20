@@ -185,7 +185,7 @@ tetap di folder landing tersebut.
   ke Supabase/API tidak di-cache. Ini yang bikin buka berikutnya cepat.
 
 - **Tiap kali ubah `floating-nav.js`, naikkan angka `?v=N` di SEMUA tag script**
-  (sekarang `?v=29`) — kalau nggak, browser pakai file dari cache & perubahan
+  (sekarang `?v=30`) — kalau nggak, browser pakai file dari cache & perubahan
   nggak kelihatan (gejala "nggak ke-refresh otomatis").
 
 ### Thumbnail kosong / belum ada foto
