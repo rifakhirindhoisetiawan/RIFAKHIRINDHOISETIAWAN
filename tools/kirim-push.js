@@ -51,7 +51,8 @@ const payload = JSON.stringify({ title: judul, body: isi || '', url: tujuan || '
   for (const s of subs) {
     const langganan = { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } };
     try {
-      await webpush.sendNotification(langganan, payload);
+      // urgency high + TTL: HP tidak menunda notifikasi (kecuali Doze/baterai).
+      await webpush.sendNotification(langganan, payload, { TTL: 86400, urgency: 'high' });
       ok++;
     } catch (e) {
       if (e.statusCode === 404 || e.statusCode === 410) {
