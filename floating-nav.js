@@ -242,11 +242,44 @@
     });
     if (berubah) { try { localStorage.setItem(NOTIF_KEY, JSON.stringify(arr)); } catch (e) {} }
   }
+  // Push: setelah izin notifikasi diberikan, HP ini otomatis didaftarkan
+  // sebagai penerima push (tanpa perlu buka menu NOTIFIKASI lagi).
+  var VAPID_PUBLIC = 'BJWqwkvkyzP5KlRHKnGd0IVHLQnhrc4r4u0EMDJFg4utsr47HAlID265e0iATN_utQmrPRT1ZlBPrnU0mu_N09k';
+  function b64Uint8(b64) {
+    var pad = '='.repeat((4 - (b64.length % 4)) % 4);
+    var raw = atob((b64 + pad).replace(/-/g, '+').replace(/_/g, '/'));
+    return Uint8Array.from(raw, function (c) { return c.charCodeAt(0); });
+  }
+  function daftarPush() {
+    if (!('serviceWorker' in navigator) || !('PushManager' in window)) return;
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    navigator.serviceWorker.ready.then(function (reg) {
+      return reg.pushManager.getSubscription().then(function (sub) {
+        if (sub) return null;
+        return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64Uint8(VAPID_PUBLIC) })
+          .then(function (s) {
+            var j = s.toJSON();
+            return fetch(SIARAN_API + '/rest/v1/push_subscriptions', {
+              method: 'POST',
+              headers: {
+                apikey: SIARAN_ANON,
+                Authorization: 'Bearer ' + SIARAN_ANON,
+                'Content-Type': 'application/json',
+                Prefer: 'resolution=merge-duplicates',
+              },
+              body: JSON.stringify({ endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth }),
+            });
+          });
+      });
+    }).catch(function () {});
+  }
+
   window.addEventListener('load', function () {
     cekNotif();
     setInterval(cekNotif, 30000);
     cekSiaran();
     setInterval(cekSiaran, 300000);
+    daftarPush();
   });
 
   // Pengingat di dalam aplikasi: dipakai kalau notifikasi HP diblokir,
