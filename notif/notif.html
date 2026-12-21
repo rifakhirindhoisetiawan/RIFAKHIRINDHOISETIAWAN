@@ -13,7 +13,7 @@
       *{margin:0;padding:0;box-sizing:border-box}
       :root{--mori-bg:#fffbf2;--mori-surface:#f7f3e9;--mori-text:#1a1917;--mori-text-2:#6e6a64;--mori-line:rgba(26,25,23,.14)}
       html,body{width:100%;background:var(--mori-bg);color:var(--mori-text);font-family:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
-      body{padding:12px 18px 40px;max-width:100%;overflow-x:auto}
+      body{padding:12px 18px 110px;max-width:100%;overflow-x:auto}
       .wrap{width:100%;max-width:800px;margin:0 auto}
       ::-webkit-scrollbar{width:0;height:0}
       *{scrollbar-width:none;-ms-overflow-style:none}
@@ -154,12 +154,8 @@
       <h2>Kirim Push <span style="color:var(--mori-text)">(admin)</span></h2>
       <input id="kJudul" class="inp" placeholder="JUDUL" autocomplete="off" />
       <input id="kIsi" class="inp" placeholder="ISI PESAN" autocomplete="off" />
-      <div class="k-baris">
-        <input id="kId" class="inp" placeholder="ID ADMIN" autocomplete="off" autocapitalize="characters" />
-        <input id="kPin" class="inp" type="password" placeholder="PIN" autocomplete="off" />
-        <button id="btnKirim" class="chip on" type="button">Kirim</button>
-      </div>
-      <p class="mode" id="kStatus" style="margin-top:8px">Butuh Edge Function <b>kirim-push</b> (lihat README).</p>
+      <button id="btnKirim" class="chip on" type="button">Kirim</button>
+      <p class="mode" id="kStatus" style="margin-top:8px">Memuat sesi…</p>
     </div>
 
     <div id="toast" role="status" aria-live="polite"></div>
@@ -336,39 +332,46 @@
         }
       });
 
-      // Kirim push dari menu (butuh Edge Function kirim-push ter-deploy).
-      const KIRIM_KEY = 'mylove_kirim_admin_v1';
-      try {
-        const s = JSON.parse(localStorage.getItem(KIRIM_KEY) || 'null');
-        if (s) {
-          document.getElementById('kId').value = s.id || '';
-          document.getElementById('kPin').value = s.pin || '';
+      // Kirim push dari menu: ID & PIN otomatis dari sesi login PROFIL
+      // (localStorage 'mylove_profil_v1'), jadi tinggal judul + isi.
+      function sesiProfil() {
+        try { return JSON.parse(localStorage.getItem('mylove_profil_v1') || 'null'); } catch (e) { return null; }
+      }
+      const statusKirim = document.getElementById('kStatus');
+      function cekSesiKirim() {
+        const s = sesiProfil();
+        if (s && s.id && s.pin) {
+          statusKirim.textContent = 'Masuk sebagai ' + s.id + ' — siap kirim.';
+          document.getElementById('btnKirim').disabled = false;
+        } else {
+          statusKirim.textContent = 'Masuk dulu di menu PROFIL untuk mengirim push.';
+          document.getElementById('btnKirim').disabled = true;
         }
-      } catch (e) {}
+      }
+      cekSesiKirim();
+      window.addEventListener('focus', cekSesiKirim);
+
       document.getElementById('btnKirim').addEventListener('click', async () => {
+        const sesi = sesiProfil();
         const judul = document.getElementById('kJudul').value.trim();
         const isi = document.getElementById('kIsi').value.trim();
-        const id = document.getElementById('kId').value.trim().toUpperCase();
-        const pin = document.getElementById('kPin').value.trim();
-        const st = document.getElementById('kStatus');
+        if (!sesi || !sesi.id || !sesi.pin) { toast('Masuk dulu di menu PROFIL'); return; }
         if (!judul) { toast('Isi judul dulu'); return; }
-        if (!id || !pin) { toast('Isi ID & PIN admin'); return; }
-        st.textContent = 'Mengirim…';
+        statusKirim.textContent = 'Mengirim…';
         try {
           const r = await fetch(SUPABASE_URL + '/functions/v1/kirim-push', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY },
-            body: JSON.stringify({ p_id: id, p_pin: pin, judul, isi }),
+            body: JSON.stringify({ p_id: sesi.id, p_pin: sesi.pin, judul, isi }),
           });
           const j = await r.json().catch(() => null);
           if (!r.ok || !j || j.success === false) throw new Error((j && j.error) || ('HTTP ' + r.status));
-          try { localStorage.setItem(KIRIM_KEY, JSON.stringify({ id, pin })); } catch (e) {}
-          st.textContent = 'Terkirim ke ' + j.data.terkirim + ' HP' + (j.data.dibersihkan ? ' (' + j.data.dibersihkan + ' dibersihkan)' : '') + '.';
+          statusKirim.textContent = 'Terkirim ke ' + j.data.terkirim + ' HP' + (j.data.dibersihkan ? ' (' + j.data.dibersihkan + ' dibersihkan)' : '') + '.';
           document.getElementById('kJudul').value = '';
           document.getElementById('kIsi').value = '';
           toast('Push terkirim');
         } catch (e) {
-          st.textContent = 'Gagal: ' + (e.message || e) + ' — pastikan fungsi kirim-push sudah di-deploy.';
+          statusKirim.textContent = 'Gagal: ' + (e.message || e) + ' — cek ID/PIN di PROFIL atau function kirim-push.';
           toast('Gagal kirim push');
         }
       });
