@@ -12,7 +12,8 @@ self.addEventListener('push', (event) => {
   const opsi = {
     body: data.body || '',
     icon: new URL('assets/images/logo/icon-192x192.png', self.registration.scope).href,
-    badge: new URL('assets/images/logo/favicon.png', self.registration.scope).href,
+    // Badge = ikon monokrom putih (yang tampil di status bar Android).
+    badge: new URL('assets/images/logo/badge.png', self.registration.scope).href,
     vibrate: [180, 80, 180],
     data: { url: data.url || './index.html' },
   };
