@@ -238,18 +238,20 @@
       var urlMenu = new URL(n.href || 'index.html', script.src).href;
       // Kalau notifikasi HP diblokir/ditolak, tampilkan pop-up di aplikasi.
       Promise.resolve(window.kirimNotif('Pengingat ' + n.menu, 'Waktunya buka ' + n.menu + '.', urlMenu))
-        .then(function (terkirim) { if (!terkirim) popupPengingat(n.menu, urlMenu); });
+        .then(function (terkirim) { if (!terkirim) popupPengingat('Waktunya buka ' + n.menu + '.', urlMenu); });
     });
     if (berubah) { try { localStorage.setItem(NOTIF_KEY, JSON.stringify(arr)); } catch (e) {} }
   }
   window.addEventListener('load', function () {
     cekNotif();
     setInterval(cekNotif, 30000);
+    cekSiaran();
+    setInterval(cekSiaran, 300000);
   });
 
   // Pengingat di dalam aplikasi: dipakai kalau notifikasi HP diblokir,
   // supaya pengingat tetap muncul tanpa harus ubah setelan browser.
-  function popupPengingat(menu, url) {
+  function popupPengingat(teks, url) {
     var bg = document.createElement('div');
     bg.className = 'fnModalBg';
     bg.innerHTML =
@@ -263,11 +265,35 @@
           '</div>' +
         '</div>' +
       '</div>';
-    bg.querySelector('.fnTeks').textContent = 'Waktunya buka ' + menu + '.';
+    bg.querySelector('.fnTeks').textContent = teks;
     bg.querySelector('.fnBatal').addEventListener('click', function () { bg.remove(); });
     bg.querySelector('.fnUtama').addEventListener('click', function () { bg.remove(); location.href = url; });
     document.body.appendChild(bg);
     bg.classList.add('open');
+  }
+
+  // SIARAN: pesan dari admin yang diterima SEMUA HP yang membuka app.
+  // Tabelnya di Supabase; yang dibaca hanya baris terbaru.
+  var SIARAN_KEY = 'mylove_siaran_v1';
+  var SIARAN_API = 'https://xsacwgxxoptdrgbbzzib.supabase.co';
+  var SIARAN_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhzYWN3Z3h4b3B0ZHJnYmJ6emliIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU2NTQ1MjksImV4cCI6MjEwMTIzMDUyOX0.aLLM-4TECEm4GDIXy82zhF8Nk8_9ROXFjlUaSgoKCT0';
+  function cekSiaran() {
+    fetch(SIARAN_API + '/rest/v1/siaran?select=id,judul,isi&order=id.desc&limit=1', {
+      headers: { apikey: SIARAN_ANON, Authorization: 'Bearer ' + SIARAN_ANON },
+    }).then(function (r) {
+      if (!r.ok) throw new Error(r.status);
+      return r.json();
+    }).then(function (rows) {
+      var s = rows && rows[0];
+      if (!s) return;
+      var terakhir = Number(baca(SIARAN_KEY) || 0);
+      if (Number(s.id) <= terakhir) return;
+      tulis(SIARAN_KEY, String(s.id));
+      var teks = s.judul + (s.isi ? ' - ' + s.isi : '');
+      Promise.resolve(window.kirimNotif('Siaran', teks, homeUrl)).then(function (ok) {
+        if (!ok) popupPengingat(teks, homeUrl);
+      });
+    }).catch(function () {});
   }
 
   // Nama kolom pencarian SERAGAM: semua placeholder jadi "CARI".

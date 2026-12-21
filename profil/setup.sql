@@ -135,3 +135,23 @@ begin
     delete from profil_menus where profil_id = p_target and menu = p_menu;
   end if;
 end $$;
+
+-- ===== SIARAN (pesan admin ke semua HP) =====
+create table if not exists public.siaran (
+  id bigint generated always as identity primary key,
+  judul text not null,
+  isi text,
+  dibuat timestamptz default now()
+);
+alter table public.siaran enable row level security;
+
+drop policy if exists siaran_baca on public.siaran;
+create policy siaran_baca on public.siaran
+  for select to anon, authenticated using (true);
+
+create or replace function public.siaran_kirim(p_id text, p_pin text, p_judul text, p_isi text default null)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if not cek_admin(p_id, p_pin) then raise exception 'Bukan admin'; end if;
+  insert into siaran (judul, isi) values (p_judul, p_isi);
+end $$;

@@ -43,3 +43,9 @@ dimuat dan tiap 30 detik selama aplikasi terbuka / di background.
 Browser tidak bisa menjadwalkan notifikasi saat aplikasi ditutup total;
 itu butuh push server (mis. Supabase Edge Function + VAPID). Selama PWA
 masih berjalan di background, pengingat tetap jalan.
+
+## Siaran
+
+- Admin bisa mengirim siaran dari halaman PROFIL (kartu KIRIM SIARAN) -> tabel `siaran`.
+- Semua HP yang membuka app mengecek baris terbaru (saat load + tiap 5 menit); yang belum pernah menerima ID itu akan dapat notifikasi + pop-up (kalau notifikasi diblokir).
+- Batasan: bukan push server, jadi hanya diterima saat aplikasi dibuka / berjalan.

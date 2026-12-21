@@ -112,6 +112,17 @@
         <div class="kosong-msg" id="sayaKosong" hidden>Belum ada menu private untuk akun ini</div>
       </div>
 
+      <!-- SIARAN (admin) -->
+      <div class="card" id="siaranCard" hidden>
+        <h2>Kirim Siaran</h2>
+        <input id="siaranJudul" class="field" placeholder="JUDUL" autocomplete="off" />
+        <input id="siaranIsi" class="field" placeholder="ISI (OPSIONAL)" autocomplete="off" />
+        <div class="btn-row">
+          <button id="btnSiaran" class="btn primary" type="button">Kirim</button>
+        </div>
+        <p class="hint">Muncul sebagai notifikasi di semua HP yang membuka aplikasi.</p>
+      </div>
+
       <!-- BUAT ID -->
       <div class="card" id="buatCard" hidden>
         <h2>Buat Akun Private</h2>
@@ -237,6 +248,7 @@
         document.getElementById('secAkun').hidden = !admin;
         document.getElementById('secMenu').hidden = !admin;
         document.getElementById('secSaya').hidden = admin;
+        document.getElementById('siaranCard').hidden = !admin;
 
         if (admin) {
           pilihan = pilihan || akun.id;
@@ -348,6 +360,24 @@
       document.getElementById('pinInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') cobaMasuk(); });
       document.getElementById('btnKeluar').addEventListener('click', keluar);
       document.getElementById('btnBuatTutup').addEventListener('click', () => { document.getElementById('buatCard').hidden = true; });
+
+      document.getElementById('btnSiaran').addEventListener('click', async () => {
+        const judul = document.getElementById('siaranJudul').value.trim();
+        if (!judul) { toast('Isi judul siaran'); return; }
+        try {
+          await rpc('siaran_kirim', {
+            p_id: akun.id,
+            p_pin: akun.pin,
+            p_judul: judul,
+            p_isi: document.getElementById('siaranIsi').value.trim() || null,
+          });
+          document.getElementById('siaranJudul').value = '';
+          document.getElementById('siaranIsi').value = '';
+          toast('Siaran terkirim');
+        } catch (e) {
+          toast('Gagal: ' + (e.message || 'cek setup.sql'));
+        }
+      });
       document.getElementById('btnAcak').addEventListener('click', () => {
         document.getElementById('idBaru').value = acakId();
       });
@@ -393,6 +423,6 @@
         if (simpan && simpan.id && simpan.pin) masuk(simpan.id, simpan.pin, true);
       } catch (e) {}
     </script>
-    <script src="../floating-nav.js?v=31" defer></script>
+    <script src="../floating-nav.js?v=32" defer></script>
   </body>
 </html>
