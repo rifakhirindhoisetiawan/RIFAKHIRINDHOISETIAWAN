@@ -294,6 +294,10 @@
           const izin = await Notification.requestPermission();
           if (izin !== 'granted') { toast('Izin notifikasi ditolak'); return; }
           const reg = await navigator.serviceWorker.ready;
+          // Langganan lama (kunci VAPID berbeda) harus dibatalkan dulu,
+          // kalau tidak browser menolak dengan "registration failed".
+          const lama = await reg.pushManager.getSubscription();
+          if (lama) await lama.unsubscribe();
           const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64ToUint8(VAPID_PUBLIC) });
           const j = sub.toJSON();
           const r = await fetch(SUPABASE_URL + '/rest/v1/push_subscriptions', {
