@@ -58,16 +58,22 @@ self.addEventListener('fetch', (event) => {
   const isHtml = req.mode === 'navigate' || (sameOrigin && /\.html?$/i.test(url.pathname));
 
   if (isHtml) {
-    // HTML: jaringan dulu, cache sebagai cadangan saat offline.
-    event.respondWith(
-      fetch(req)
+    // HTML: coba jaringan, tapi kalau lambat (>1,2 dtk) langsung tampilkan
+    // versi cache supaya buka menu terasa instan. Versi baru tetap diunduh
+    // di belakang layar untuk buka berikutnya.
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE);
+      const cached = await cache.match(req);
+      const network = fetch(req)
         .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
+          if (res && res.ok) cache.put(req, res.clone()).catch(() => {});
           return res;
         })
-        .catch(() => caches.match(req))
-    );
+        .catch(() => null);
+      if (!cached) return (await network) || Response.error();
+      const timeout = new Promise((r) => setTimeout(() => r(null), 1200));
+      return (await Promise.race([network, timeout])) || cached;
+    })());
     return;
   }
 
