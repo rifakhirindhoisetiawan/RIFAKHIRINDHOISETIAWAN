@@ -56,6 +56,13 @@
       .act{width:32px;height:32px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:1px solid rgba(185,28,28,.35);border-radius:8px;background:#fff;color:#b91c1c;font-size:16px;font-weight:700;line-height:1;cursor:pointer}
       .empty{font-size:11px;font-weight:700;color:var(--mori-text-2);letter-spacing:1px;text-transform:uppercase;text-align:center;padding:30px 10px}
 
+      .kirim-card{margin-top:14px;border:1.5px solid rgba(26,25,23,.3);border-radius:10px;background:var(--mori-surface);padding:12px}
+      .kirim-card h2{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--mori-text-2);margin-bottom:10px}
+      .kirim-card .inp{margin-bottom:8px}
+      .k-baris{display:flex;gap:8px;flex-wrap:wrap}
+      .k-baris .inp{flex:1;min-width:90px;margin:0}
+      #kStatus{margin-top:8px;line-height:1.6;min-height:12px}
+
       #toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%) translateY(12px);background:#1a1917;color:#fffbf2;font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;padding:10px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:1001;max-width:90vw;text-align:center}
       #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
     </style>
@@ -142,6 +149,18 @@
       → Notifikasi → Izinkan. Tanpa izin pun, pengingat tetap muncul sebagai
       pop-up di dalam aplikasi.
     </p>
+
+    <div class="kirim-card">
+      <h2>Kirim Push <span style="color:var(--mori-text)">(admin)</span></h2>
+      <input id="kJudul" class="inp" placeholder="JUDUL" autocomplete="off" />
+      <input id="kIsi" class="inp" placeholder="ISI PESAN" autocomplete="off" />
+      <div class="k-baris">
+        <input id="kId" class="inp" placeholder="ID ADMIN" autocomplete="off" autocapitalize="characters" />
+        <input id="kPin" class="inp" type="password" placeholder="PIN" autocomplete="off" />
+        <button id="btnKirim" class="chip on" type="button">Kirim</button>
+      </div>
+      <p class="mode" id="kStatus" style="margin-top:8px">Butuh Edge Function <b>kirim-push</b> (lihat README).</p>
+    </div>
 
     <div id="toast" role="status" aria-live="polite"></div>
 
@@ -314,6 +333,43 @@
           toast('Push aktif di HP ini');
         } catch (e) {
           toast('Gagal: ' + (e.message || e));
+        }
+      });
+
+      // Kirim push dari menu (butuh Edge Function kirim-push ter-deploy).
+      const KIRIM_KEY = 'mylove_kirim_admin_v1';
+      try {
+        const s = JSON.parse(localStorage.getItem(KIRIM_KEY) || 'null');
+        if (s) {
+          document.getElementById('kId').value = s.id || '';
+          document.getElementById('kPin').value = s.pin || '';
+        }
+      } catch (e) {}
+      document.getElementById('btnKirim').addEventListener('click', async () => {
+        const judul = document.getElementById('kJudul').value.trim();
+        const isi = document.getElementById('kIsi').value.trim();
+        const id = document.getElementById('kId').value.trim().toUpperCase();
+        const pin = document.getElementById('kPin').value.trim();
+        const st = document.getElementById('kStatus');
+        if (!judul) { toast('Isi judul dulu'); return; }
+        if (!id || !pin) { toast('Isi ID & PIN admin'); return; }
+        st.textContent = 'Mengirim…';
+        try {
+          const r = await fetch(SUPABASE_URL + '/functions/v1/kirim-push', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY },
+            body: JSON.stringify({ p_id: id, p_pin: pin, judul, isi }),
+          });
+          const j = await r.json().catch(() => null);
+          if (!r.ok || !j || j.success === false) throw new Error((j && j.error) || ('HTTP ' + r.status));
+          try { localStorage.setItem(KIRIM_KEY, JSON.stringify({ id, pin })); } catch (e) {}
+          st.textContent = 'Terkirim ke ' + j.data.terkirim + ' HP' + (j.data.dibersihkan ? ' (' + j.data.dibersihkan + ' dibersihkan)' : '') + '.';
+          document.getElementById('kJudul').value = '';
+          document.getElementById('kIsi').value = '';
+          toast('Push terkirim');
+        } catch (e) {
+          st.textContent = 'Gagal: ' + (e.message || e) + ' — pastikan fungsi kirim-push sudah di-deploy.';
+          toast('Gagal kirim push');
         }
       });
 

@@ -23,6 +23,18 @@ ditutup total, pengingat berhenti (batasan browser, butuh push server).
 3. Kirim dari laptop: `node tools/kirim-push.js "Judul" "Isi pesan"`
    (butuh `npm install` sekali; kunci VAPID ada di `.env` laptop, jangan di-commit).
 
+## Kirim push dari menu
+
+Kartu **KIRIM PUSH** di menu NOTIFIKASI memanggil Edge Function
+`kirim-push` (`supabase/functions/kirim-push/index.ts`).
+
+Deploy sekali:
+1. `supabase functions deploy kirim-push --no-verify-jwt`
+2. Dashboard → Edge Functions → **Secrets**, tambahkan:
+   `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`
+   (nilainya ada di `.env` laptop).
+3. Di menu: isi judul, isi, ID admin + PIN → **KIRIM**.
+
 ## Siaran (dari admin)
 
 Admin bisa mengirim siaran dari halaman PROFIL → kartu **KIRIM SIARAN**.
