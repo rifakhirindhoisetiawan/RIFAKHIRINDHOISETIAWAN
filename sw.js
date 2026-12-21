@@ -4,6 +4,21 @@ const CACHE = 'mylove-v1';
 
 self.addEventListener('install', () => self.skipWaiting());
 
+// Push dari server (tools/kirim-push.js): tampil walau aplikasi ditutup.
+self.addEventListener('push', (event) => {
+  let data = {};
+  try { data = event.data ? event.data.json() : {}; } catch (e) {}
+  const judul = data.title || 'MyLove';
+  const opsi = {
+    body: data.body || '',
+    icon: new URL('assets/images/logo/icon-192x192.png', self.registration.scope).href,
+    badge: new URL('assets/images/logo/favicon.png', self.registration.scope).href,
+    vibrate: [180, 80, 180],
+    data: { url: data.url || './index.html' },
+  };
+  event.waitUntil(self.registration.showNotification(judul, opsi));
+});
+
 // Tap notifikasi -> buka/fokus halaman yang dituju.
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();

@@ -16,4 +16,16 @@
 Pengingat jalan selama aplikasi terbuka / di background. Kalau aplikasi
 ditutup total, pengingat berhenti (batasan browser, butuh push server).
 
+## Push (notifikasi walau aplikasi ditutup)
+
+1. Jalankan `notif/setup-push.sql` di Supabase.
+2. Di HP: buka NOTIFIKASI → **PUSH HP** → izinkan. Ulangi di tiap HP yang mau dikirimi.
+3. Kirim dari laptop: `node tools/kirim-push.js "Judul" "Isi pesan"`
+   (butuh `npm install` sekali; kunci VAPID ada di `.env` laptop, jangan di-commit).
+
+## Siaran (dari admin)
+
+Admin bisa mengirim siaran dari halaman PROFIL → kartu **KIRIM SIARAN**.
+Diterima semua HP yang membuka aplikasi (juga lewat push kalau sudah diaktifkan).
+
 → Detail ada di `PRD-notif.md`.
