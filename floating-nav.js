@@ -58,16 +58,17 @@
     '#fnStrikeCard .fnPulih[hidden]{display:none}',
 
     // ==== POP-UP KONFIRMASI HAPUS (dipakai semua halaman) ====
-    '#fnKonfirmBg{position:fixed;inset:0;z-index:10002;background:rgba(26,25,23,.5);display:none;align-items:center;justify-content:center;padding:18px}',
-    '#fnKonfirmBg.open{display:flex}',
-    '#fnKonfirmCard{width:min(300px,100%);background:#fffbf2;border:1.5px solid rgba(26,25,23,.3);border-radius:10px;overflow:hidden;text-align:center}',
-    '#fnKonfirmCard .fnHead{background:#f7f3e9;border-bottom:1px solid rgba(26,25,23,.14);padding:10px 12px;font:700 10px/1.2 Inter,"Segoe UI",system-ui,sans-serif;letter-spacing:.6px;text-transform:uppercase;color:#1a1917}',
-    '#fnKonfirmCard .fnBody{padding:16px 14px}',
-    '#fnKonfirmCard .fnTeks{font:700 11px/1.6 Inter,"Segoe UI",system-ui,sans-serif;color:#1a1917;word-break:break-word}',
-    '#fnKonfirmCard .fnAksi{display:flex;gap:8px;margin-top:14px}',
-    '#fnKonfirmCard .fnAksi button{flex:1;height:34px;border-radius:8px;font:700 10px/1 Inter,"Segoe UI",system-ui,sans-serif;letter-spacing:.6px;text-transform:uppercase;cursor:pointer}',
-    '#fnKonfirmCard .fnBatal{border:1px solid rgba(26,25,23,.14);background:#fff;color:#1a1917}',
-    '#fnKonfirmCard .fnYa{border:1px solid #b91c1c;background:#b91c1c;color:#fff}',
+    '.fnModalBg{position:fixed;inset:0;z-index:10002;background:rgba(26,25,23,.5);display:none;align-items:center;justify-content:center;padding:18px}',
+    '.fnModalBg.open{display:flex}',
+    '.fnModalCard{width:min(300px,100%);background:#fffbf2;border:1.5px solid rgba(26,25,23,.3);border-radius:10px;overflow:hidden;text-align:center}',
+    '.fnModalCard .fnHead{background:#f7f3e9;border-bottom:1px solid rgba(26,25,23,.14);padding:10px 12px;font:700 10px/1.2 Inter,"Segoe UI",system-ui,sans-serif;letter-spacing:.6px;text-transform:uppercase;color:#1a1917}',
+    '.fnModalCard .fnBody{padding:16px 14px}',
+    '.fnModalCard .fnTeks{font:700 11px/1.6 Inter,"Segoe UI",system-ui,sans-serif;color:#1a1917;word-break:break-word}',
+    '.fnModalCard .fnAksi{display:flex;gap:8px;margin-top:14px}',
+    '.fnModalCard .fnAksi button{flex:1;height:34px;border-radius:8px;font:700 10px/1 Inter,"Segoe UI",system-ui,sans-serif;letter-spacing:.6px;text-transform:uppercase;cursor:pointer}',
+    '.fnModalCard .fnBatal{border:1px solid rgba(26,25,23,.14);background:#fff;color:#1a1917}',
+    '.fnModalCard .fnYa{border:1px solid #b91c1c;background:#b91c1c;color:#fff}',
+    '.fnModalCard .fnUtama{border:1px solid #1a1917;background:#1a1917;color:#fffbf2}',
 
     // ==== SEARCH BAR SERAGAM DI SEMUA MENU ====
     // Satu bentuk untuk semua: kotak krem, garis 1.5px, radius 10,
@@ -141,9 +142,9 @@
   window.konfirmasiHapus = function (pesan) {
     return new Promise(function (resolve) {
       var bg = document.createElement('div');
-      bg.id = 'fnKonfirmBg';
+      bg.className = 'fnModalBg';
       bg.innerHTML =
-        '<div id="fnKonfirmCard" role="dialog" aria-modal="true">' +
+        '<div class="fnModalCard" role="dialog" aria-modal="true">' +
           '<div class="fnHead">Konfirmasi Hapus</div>' +
           '<div class="fnBody">' +
             '<div class="fnTeks"></div>' +
@@ -234,11 +235,10 @@
       if (sekarang < target || (Number(n.terakhir) || 0) >= target) return;
       n.terakhir = sekarang;
       berubah = true;
-      window.kirimNotif(
-        'Pengingat ' + n.menu,
-        'Waktunya buka ' + n.menu + '.',
-        new URL(n.href || 'index.html', script.src).href
-      );
+      var urlMenu = new URL(n.href || 'index.html', script.src).href;
+      // Kalau notifikasi HP diblokir/ditolak, tampilkan pop-up di aplikasi.
+      Promise.resolve(window.kirimNotif('Pengingat ' + n.menu, 'Waktunya buka ' + n.menu + '.', urlMenu))
+        .then(function (terkirim) { if (!terkirim) popupPengingat(n.menu, urlMenu); });
     });
     if (berubah) { try { localStorage.setItem(NOTIF_KEY, JSON.stringify(arr)); } catch (e) {} }
   }
@@ -246,6 +246,29 @@
     cekNotif();
     setInterval(cekNotif, 30000);
   });
+
+  // Pengingat di dalam aplikasi: dipakai kalau notifikasi HP diblokir,
+  // supaya pengingat tetap muncul tanpa harus ubah setelan browser.
+  function popupPengingat(menu, url) {
+    var bg = document.createElement('div');
+    bg.className = 'fnModalBg';
+    bg.innerHTML =
+      '<div class="fnModalCard" role="dialog" aria-modal="true">' +
+        '<div class="fnHead">Pengingat</div>' +
+        '<div class="fnBody">' +
+          '<div class="fnTeks"></div>' +
+          '<div class="fnAksi">' +
+            '<button type="button" class="fnBatal">Nanti</button>' +
+            '<button type="button" class="fnYa fnUtama">Buka</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    bg.querySelector('.fnTeks').textContent = 'Waktunya buka ' + menu + '.';
+    bg.querySelector('.fnBatal').addEventListener('click', function () { bg.remove(); });
+    bg.querySelector('.fnUtama').addEventListener('click', function () { bg.remove(); location.href = url; });
+    document.body.appendChild(bg);
+    bg.classList.add('open');
+  }
 
   // Nama kolom pencarian SERAGAM: semua placeholder jadi "CARI".
   // Satu tempat untuk semua halaman; jangan tulis placeholder lain di modul.
