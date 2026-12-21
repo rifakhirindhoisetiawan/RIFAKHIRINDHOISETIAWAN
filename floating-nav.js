@@ -10,7 +10,10 @@
   // buka berikutnya jauh lebih cepat dan tetap jalan saat offline.
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
-      try { navigator.serviceWorker.register(new URL('sw.js', script.src)); } catch (e) {}
+      try {
+        // reg.update(): paksa cek sw.js terbaru (penampil push ada di sana).
+        navigator.serviceWorker.register(new URL('sw.js', script.src)).then(function (reg) { reg.update(); });
+      } catch (e) {}
     });
   }
 
