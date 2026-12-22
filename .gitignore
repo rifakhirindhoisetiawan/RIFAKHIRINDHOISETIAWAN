@@ -19,4 +19,5 @@ lakasir-1.x/
 **/.env.backup
 **/.env.production
 
-# Source aplikasi Telegram Drive (dipakai sebagai APK terpisah, bukan bagian PWA)Telegram-Drive-main/
+# Source aplikasi Telegram Drive (dipakai sebagai APK terpisah, bukan bagian PWA)
+Telegram-Drive-main/
