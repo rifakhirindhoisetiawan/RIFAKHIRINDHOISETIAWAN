@@ -3112,7 +3112,14 @@ var require_BigInteger = __commonJS({
 var require_crypto = __commonJS({
   "shims/crypto.js"(exports, module) {
     init_buffer_global();
-    module.exports = { randomBytes: (n) => globalThis.crypto.getRandomValues(new Uint8Array(n)) };
+    var { Buffer: Buffer3 } = require_buffer();
+    module.exports = {
+      randomBytes: (n) => {
+        const b = Buffer3.alloc(n);
+        globalThis.crypto.getRandomValues(b);
+        return b;
+      }
+    };
   }
 });
 
