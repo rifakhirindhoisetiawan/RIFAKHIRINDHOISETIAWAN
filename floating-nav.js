@@ -25,15 +25,28 @@
         location.reload();
       });
     }
-    // Kalau halaman ini dari cache dan ada versi baru: tawarkan muat ulang.
-    navigator.serviceWorker.addEventListener('message', function (e) {
-      if (!e.data || e.data.tipe !== 'versi-baru') return;
+    // Kalau halaman ini dari cache dan ada versi baru: reload OTOMATIS sekali
+    // per halaman (kalau masih beda setelah reload, baru tampilkan banner).
+    function tampilBannerVersi() {
       if (document.getElementById('fnVersiBar')) return;
       var bar = document.createElement('div');
       bar.id = 'fnVersiBar';
       bar.innerHTML = '<span class="t">Versi baru tersedia</span><button type="button">Muat ulang</button>';
       bar.querySelector('button').addEventListener('click', function () { location.reload(); });
       document.body.appendChild(bar);
+    }
+    navigator.serviceWorker.addEventListener('message', function (e) {
+      if (!e.data || e.data.tipe !== 'versi-baru') return;
+      var kunci;
+      try {
+        kunci = 'fn_reload_' + location.pathname;
+        if (sessionStorage.getItem(kunci)) { tampilBannerVersi(); return; }
+        sessionStorage.setItem(kunci, '1');
+      } catch (err) {
+        tampilBannerVersi();
+        return;
+      }
+      location.reload();
     });
   }
 
