@@ -187,6 +187,12 @@
         box.textContent += pesan + '\n';
         box.scrollTop = box.scrollHeight;
       }
+      // Tangkap error asli dari library (biasanya cuma ditulis ke console).
+      const consoleErrorAsli = console.error.bind(console);
+      console.error = function (...args) {
+        tulisLog('DETAIL: ' + args.map((a) => (a && a.stack ? a.stack : String(a))).join(' '));
+        consoleErrorAsli(...args);
+      };
 
       async function buatClient(sesi) {
         st('loginStatus', 'MEMUAT LIBRARY…');
@@ -203,6 +209,9 @@
         try {
           c._log.log = function (level, pesan) { tulisLog('[' + level + '] ' + pesan); };
           if (c.setLogLevel) c.setLogLevel('debug');
+          c._errorHandler = function (err) {
+            tulisLog('ERROR: ' + (err && (err.stack || err.message || String(err))));
+          };
         } catch (e) {}
         // Handshake MTProto pertama kali berat (generate auth key di HP),
         // jadi batas waktunya longgar tapi tetap ada pesan kalau gagal.
