@@ -154,7 +154,8 @@
       }
 
       // Tes koneksi WebSocket ke server Telegram (tanpa login).
-      function tesWs() {
+      // Sub-protokol "binary" wajib, sama seperti yang dipakai GramJS.
+      function wsSatu(host) {
         return new Promise((selesai) => {
           let beres = false;
           let ws;
@@ -164,12 +165,19 @@
             try { ws && ws.close(); } catch (e) {}
             selesai(hasil);
           };
-          try { ws = new WebSocket('wss://vesta.web.telegram.org/apiws'); }
+          try { ws = new WebSocket('wss://' + host + '.web.telegram.org/apiws', 'binary'); }
           catch (e) { selesai('TIDAK DIDUKUNG'); return; }
-          const t = setTimeout(() => tutup('TIMEOUT'), 8000);
+          const t = setTimeout(() => tutup('TIMEOUT'), 5000);
           ws.onopen = () => { clearTimeout(t); tutup('OK'); };
           ws.onerror = () => { clearTimeout(t); tutup('GAGAL'); };
         });
+      }
+      async function tesWs() {
+        for (const host of ['vesta', 'pluto']) {
+          const r = await wsSatu(host);
+          if (r === 'OK') return 'OK';
+        }
+        return 'GAGAL';
       }
 
       async function buatClient(sesi) {
