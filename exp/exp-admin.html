@@ -261,6 +261,6 @@ let rtTimer=null;
 try{ supabase.channel('exp_admin').on('postgres_changes',{event:'*',schema:'public',table:TABLE},()=>{clearTimeout(rtTimer);rtTimer=setTimeout(()=>load(),400);}).subscribe(); }catch{}
 load();
 </script>
-    <script src="../floating-nav.js?v=40" defer></script>
+    <script src="../floating-nav.js?v=41" defer></script>
 </body>
 </html>
