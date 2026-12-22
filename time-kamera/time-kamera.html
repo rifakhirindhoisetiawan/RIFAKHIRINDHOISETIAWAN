@@ -275,10 +275,14 @@
     .preview-actions .btn.primary{flex:1;background:var(--mori-text);color:#fff;border-color:var(--mori-text);padding:12px 26px;font-size:12px;text-transform:none}
     .preview-actions .btn.retake{flex:0 0 auto;width:50px;min-height:50px;padding:0;background:transparent;color:var(--mori-text);border:1.5px solid var(--mori-line);border-radius:8px;display:flex;align-items:center;justify-content:center}
     .preview-actions .btn.retake svg{width:22px;height:22px;stroke:var(--mori-text)}
-    .preview-info{width:100%;max-width:560px;padding:14px 18px 6px;font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;font-size:12px;line-height:1.5;color:var(--mori-text);word-break:break-word;flex-shrink:0}
+    .preview-info{width:100%;max-width:560px;padding:12px 16px 8px;font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;font-size:12px;line-height:1.5;color:var(--mori-text);word-break:break-word;flex-shrink:0}
     .preview-info:empty{display:none}
-    .preview-info .pi-waktu{font-weight:700;letter-spacing:.3px}
-    .preview-info .pi-sub{color:var(--mori-text-2);margin-top:3px}
+    /* Info hasil jepretan = satu tabel kecil (gaya tabel menu lain). */
+    .pi-tabel{border:1.5px solid rgba(26,25,23,.3);border-radius:10px;overflow:hidden;background:var(--mori-surface);width:100%}
+    .pi-baris{display:flex;border-bottom:1px solid var(--mori-line);min-height:30px}
+    .pi-baris:last-child{border-bottom:none}
+    .pi-l{width:66px;flex:0 0 66px;padding:7px 8px;font-size:8px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--mori-text-2);border-right:1px solid var(--mori-line);display:flex;align-items:center}
+    .pi-v{flex:1;min-width:0;padding:7px 10px;font-size:10px;font-weight:700;color:var(--mori-text);word-break:break-word}
   </style>
 </head>
 <body>
@@ -797,19 +801,31 @@
     function bukaPreview(shot) {
       pendingShot = shot;
       previewImg.src = shot.img;
-      // Tampilkan waktu yang SAMA dengan yang tercetak di foto.
+      // Info = SATU tabel kecil (waktu/koordinat/lokasi) yang sama dengan
+      // yang tercetak di foto.
       previewInfo.innerHTML = "";
-      if (shot.waktuFoto) {
-        const d = document.createElement("div");
-        d.className = "pi-waktu";
-        d.textContent = shot.waktuFoto;
-        previewInfo.appendChild(d);
-      }
-      if (shot.lokasi) {
-        const s = document.createElement("div");
-        s.className = "pi-sub";
-        s.textContent = shot.lokasi;
-        previewInfo.appendChild(s);
+      const barisInfo = [
+        ["Waktu", shot.waktuFoto],
+        ["Koordinat", shot.koordinat],
+        ["Lokasi", shot.lokasi],
+      ].filter((r) => r[1]);
+      if (barisInfo.length) {
+        const tabel = document.createElement("div");
+        tabel.className = "pi-tabel";
+        barisInfo.forEach(([label, nilai]) => {
+          const b = document.createElement("div");
+          b.className = "pi-baris";
+          const l = document.createElement("span");
+          l.className = "pi-l";
+          l.textContent = label;
+          const v = document.createElement("span");
+          v.className = "pi-v";
+          v.textContent = nilai;
+          b.appendChild(l);
+          b.appendChild(v);
+          tabel.appendChild(b);
+        });
+        previewInfo.appendChild(tabel);
       }
       preview.hidden = false;
       if (!previewHistoryPushed) {
@@ -889,6 +905,7 @@
         id: Date.now(),
         img,
         lokasi: meta.lokasi,
+        koordinat: meta.koordinat,
         waktuIso,
         waktuFoto,
         baris: inBaris.value.trim(),
@@ -937,6 +954,7 @@
             id: Date.now(),
             img: dataUrl,
             lokasi: meta.lokasi,
+            koordinat: meta.koordinat,
             waktuIso,
             waktuFoto,
             baris: inBaris.value.trim(),
