@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="preconnect" href="https://api.telegram.org" crossorigin />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>TELEGRAM</title>
+    <link rel="manifest" href="../manifest.json" />
+    <meta name="theme-color" content="#fffbf2" />
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
+    <style>
+      input,textarea,select,button{font-family:inherit}
+      *{margin:0;padding:0;box-sizing:border-box}
+      :root{--mori-bg:#fffbf2;--mori-surface:#f7f3e9;--mori-text:#1a1917;--mori-text-2:#6e6a64;--mori-line:rgba(26,25,23,.14)}
+      html,body{width:100%;background:var(--mori-bg);color:var(--mori-text);font-family:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+      body{padding:12px 18px 110px;max-width:100%;overflow-x:auto}
+      .wrap{width:100%;max-width:800px;margin:0 auto}
+      ::-webkit-scrollbar{width:0;height:0}
+      *{scrollbar-width:none;-ms-overflow-style:none}
+
+      .table-wrap{border:1.5px solid rgba(26,25,23,.3);border-radius:10px;background:var(--mori-bg);overflow-x:auto;-webkit-overflow-scrolling:touch}
+      .menu-table{width:100%;min-width:560px;table-layout:fixed;border-collapse:collapse;font-size:12px;background:var(--mori-surface)}
+      .menu-table th{background:var(--mori-surface);color:var(--mori-text);font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;text-align:left;height:34px;padding:0 8px;border-bottom:1px solid var(--mori-line)}
+      .menu-table td{height:52px;padding:6px 8px;background:var(--mori-bg);vertical-align:middle;border-bottom:1px solid var(--mori-line)}
+      .menu-table tbody tr:last-child td{border-bottom:none}
+
+      .tool-th{padding:8px 10px !important;height:auto !important;border-bottom:1px solid var(--mori-line) !important}
+      .tulis-in{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+      .btn-ico{width:32px;height:32px;flex:0 0 32px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--mori-line);border-radius:8px;background:#fff;color:var(--mori-text);font-size:15px;font-weight:700;cursor:pointer}
+      .mode{font-size:10px;font-weight:700;letter-spacing:.6px;color:var(--mori-text-2);text-transform:uppercase}
+      .chip{height:32px;padding:0 12px;border:1px solid var(--mori-line);border-radius:8px;background:#fff;color:var(--mori-text-2);font-size:9px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+      .chip.on{background:var(--mori-text);color:var(--mori-bg);border-color:var(--mori-text)}
+
+      .search-th{padding:0 12px !important;height:44px !important;border-bottom:1px solid var(--mori-line) !important}
+      .search-box{display:flex;align-items:center;min-width:0;height:44px}
+      .search-box input{flex:1;min-width:0;height:44px;padding:0;font:inherit;font-size:13px;font-weight:700;color:var(--mori-text);background:transparent;border:none;outline:none;text-transform:uppercase;-webkit-appearance:none;appearance:none}
+      .search-box input::placeholder{color:var(--mori-text-2);opacity:1;font-weight:700}
+
+      .tulis-th{padding:10px !important;height:auto !important;border-bottom:1px solid var(--mori-line) !important;background:var(--mori-surface) !important}
+      .inp{width:100%;height:36px;border:1px solid var(--mori-line);border-radius:8px;background:#fff;color:var(--mori-text);font-size:13px;font-weight:700;padding:0 10px;outline:none;margin-bottom:8px;-webkit-appearance:none;appearance:none}
+      .inp:focus{background:#fffdf7;border-color:rgba(26,25,23,.35)}
+      .hint{font-size:10px;font-weight:700;letter-spacing:.4px;color:var(--mori-text-2);line-height:1.6;margin-top:2px}
+
+      .c-no{width:32px;text-align:center;color:var(--mori-text-2);font-size:11px}
+      .c-ukuran{width:78px;text-align:center}
+      .c-tgl{width:88px;text-align:center}
+      .c-aksi{width:72px;text-align:center}
+      .nm{font-weight:700;font-size:12px;letter-spacing:.3px;text-transform:uppercase;line-height:1.3;word-break:break-word}
+      .meta{font-size:10px;color:var(--mori-text-2);font-weight:700;margin-top:3px}
+      .kind{font-size:10px;font-weight:700;color:var(--mori-text-2);text-transform:uppercase;white-space:nowrap}
+      .acts{display:grid;grid-template-columns:repeat(2,30px);gap:6px;justify-content:center}
+      .act{width:30px;height:30px;padding:0;display:flex;align-items:center;justify-content:center;border:1px solid var(--mori-line);border-radius:8px;background:#fff;color:var(--mori-text);cursor:pointer}
+      .act svg{width:14px;height:14px;display:block}
+      .act.danger{color:#b91c1c;border-color:rgba(185,28,28,.35)}
+      .empty{font-size:11px;font-weight:700;color:var(--mori-text-2);letter-spacing:1px;text-transform:uppercase;text-align:center;padding:30px 10px}
+
+      #toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%) translateY(12px);background:#1a1917;color:#fffbf2;font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;padding:10px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:1001;max-width:90vw;text-align:center}
+      #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="table-wrap">
+        <table class="menu-table">
+          <colgroup>
+            <col style="width:32px" />
+            <col />
+            <col style="width:78px" />
+            <col style="width:88px" />
+            <col style="width:72px" />
+          </colgroup>
+          <thead>
+            <tr>
+              <th colspan="5" class="tool-th">
+                <div class="tulis-in">
+                  <input id="fileInput" type="file" multiple hidden />
+                  <button class="btn-ico" id="btnKirim" type="button" title="Kirim file ke Telegram">+</button>
+                  <button class="chip" id="btnSet" type="button">Set Bot</button>
+                  <button class="chip" id="btnMuat" type="button">&#8635;</button>
+                  <span class="mode" id="modeInfo">0 file</span>
+                </div>
+              </th>
+            </tr>
+            <tr id="setRow" hidden>
+              <th colspan="5" class="tulis-th">
+                <input id="fToken" class="inp" type="password" placeholder="TOKEN BOT (123456:ABC...)" autocomplete="off" />
+                <input id="fChat" class="inp" type="text" placeholder="CHAT ID (mis. 123456789)" autocomplete="off" />
+                <div class="tulis-in">
+                  <button id="btnSimpanSet" class="chip on" type="button">Simpan</button>
+                  <button id="btnTutupSet" class="chip" type="button">Tutup</button>
+                </div>
+                <p class="hint">Buat bot di @BotFather, kirim pesan ke bot, chat ID bisa dilihat di @userinfobot. Disimpan hanya di HP ini.</p>
+              </th>
+            </tr>
+            <tr>
+              <th colspan="5" class="search-th">
+                <div class="search-box"><input id="search" type="text" placeholder="CARI" autocomplete="off" /></div>
+              </th>
+            </tr>
+            <tr>
+              <th class="c-no">No</th>
+              <th>File</th>
+              <th class="c-ukuran">Ukuran</th>
+              <th class="c-tgl">Tanggal</th>
+              <th class="c-aksi">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="list">
+            <tr><td colspan="5"><div class="empty">Belum ada file</div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="toast" role="status" aria-live="polite"></div>
+
+    <script type="module">
+      import { SUPABASE_URL, SUPABASE_KEY } from '../src/js/supabase-config.js';
+
+      const KEY_CFG = 'mylove_tg_cfg_v1';
+      const KEY_CACHE = 'mylove_tg_files_v1';
+      const TABEL = 'telegram_files';
+      const H = { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY };
+      const listEl = document.getElementById('list');
+      const searchEl = document.getElementById('search');
+      const modeInfo = document.getElementById('modeInfo');
+      let files = [];
+      let online = false;
+
+      const toastEl = document.getElementById('toast');
+      let toastTimer = null;
+      function toast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('on');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('on'), 2600);
+      }
+
+      const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      const ukuranTeks = (n) => {
+        n = Number(n) || 0;
+        if (n >= 1048576) return (n / 1048576).toFixed(1) + ' MB';
+        if (n >= 1024) return Math.round(n / 1024) + ' KB';
+        return n + ' B';
+      };
+
+      function bacaCfg() {
+        try { return JSON.parse(localStorage.getItem(KEY_CFG) || 'null') || { token: '', chat: '' }; }
+        catch (e) { return { token: '', chat: '' }; }
+      }
+      function simpanCfg(cfg) {
+        try { localStorage.setItem(KEY_CFG, JSON.stringify(cfg)); } catch (e) {}
+      }
+      function bacaCache() {
+        try { const a = JSON.parse(localStorage.getItem(KEY_CACHE) || '[]'); return Array.isArray(a) ? a : []; }
+        catch (e) { return []; }
+      }
+      function tulisCache() {
+        try { localStorage.setItem(KEY_CACHE, JSON.stringify(files)); } catch (e) {}
+      }
+
+      // ==== Bot API Telegram (CORS terbuka) ====
+      async function tg(method, isi) {
+        const cfg = bacaCfg();
+        if (!cfg.token) throw new Error('Token bot belum diisi');
+        const r = await fetch('https://api.telegram.org/bot' + cfg.token + '/' + method, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(isi || {}),
+        });
+        const j = await r.json().catch(() => null);
+        if (!j || !j.ok) throw new Error((j && j.description) || ('HTTP ' + r.status));
+        return j.result;
+      }
+
+      async function kirimFile(file) {
+        const cfg = bacaCfg();
+        if (!cfg.token || !cfg.chat) throw new Error('Set Bot dulu (token + chat ID)');
+        const fd = new FormData();
+        fd.append('chat_id', cfg.chat);
+        fd.append('caption', file.name);
+        fd.append('document', file, file.name);
+        const r = await fetch('https://api.telegram.org/bot' + cfg.token + '/sendDocument', { method: 'POST', body: fd });
+        const j = await r.json().catch(() => null);
+        if (!j || !j.ok) throw new Error((j && j.description) || ('HTTP ' + r.status));
+        const doc = j.result.document || {};
+        return {
+          id: Date.now() + Math.floor(Math.random() * 1000),
+          nama: file.name,
+          ukuran: file.size,
+          jenis: file.type || doc.mime_type || '',
+          file_id: doc.file_id || '',
+          message_id: j.result.message_id,
+          chat_id: String(cfg.chat),
+          dibuat: new Date().toISOString(),
+        };
+      }
+
+      // ==== Supabase (metadata file) ====
+      async function sbAmbil() {
+        const r = await fetch(SUPABASE_URL + '/rest/v1/' + TABEL + '?select=*&order=id.desc', { headers: H });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      }
+      async function sbSimpan(rec) {
+        const r = await fetch(SUPABASE_URL + '/rest/v1/' + TABEL, {
+          method: 'POST',
+          headers: { ...H, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates' },
+          body: JSON.stringify(rec),
+        });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+      }
+      async function sbHapus(id) {
+        const r = await fetch(SUPABASE_URL + '/rest/v1/' + TABEL + '?id=eq.' + id, { method: 'DELETE', headers: H });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+      }
+
+      async function syncAwal() {
+        files = bacaCache();
+        render();
+        try {
+          const remote = await sbAmbil();
+          online = true;
+          files = remote.map((x) => ({ ...x, dibuat: x.dibuat || x.created_at }));
+          tulisCache();
+          render();
+        } catch (e) {
+          online = false;
+          render();
+        }
+      }
+
+      // ==== Render ====
+      const ICO_DL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
+      const ICO_DEL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>';
+
+      function render() {
+        const q = searchEl.value.trim().toLowerCase();
+        const rows = files.filter((f) => !q || String(f.nama).toLowerCase().includes(q));
+        modeInfo.textContent = files.length + ' file' + (q ? ' · ' + rows.length + ' cocok' : '') + (online ? '' : ' · lokal');
+        if (!rows.length) {
+          listEl.innerHTML = '<tr><td colspan="5"><div class="empty">' + (files.length ? 'Tidak cocok' : 'Belum ada file') + '</div></td></tr>';
+          return;
+        }
+        listEl.innerHTML = rows.map((f, i) =>
+          '<tr>' +
+            '<td class="c-no">' + (i + 1) + '</td>' +
+            '<td><div class="nm">' + esc(f.nama) + '</div><div class="meta">' + esc(f.jenis || 'file') + '</div></td>' +
+            '<td class="c-ukuran"><span class="kind">' + ukuranTeks(f.ukuran) + '</span></td>' +
+            '<td class="c-tgl"><span class="kind">' + (f.dibuat ? new Date(f.dibuat).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: '2-digit' }) : '-') + '</span></td>' +
+            '<td class="c-aksi"><div class="acts">' +
+              '<button type="button" class="act" data-dl="' + f.id + '" title="Unduh" aria-label="Unduh">' + ICO_DL + '</button>' +
+              '<button type="button" class="act danger" data-del="' + f.id + '" title="Hapus" aria-label="Hapus">' + ICO_DEL + '</button>' +
+            '</div></td>' +
+          '</tr>'
+        ).join('');
+        listEl.querySelectorAll('[data-dl]').forEach((b) => b.addEventListener('click', () => unduh(parseInt(b.dataset.dl))));
+        listEl.querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', () => hapus(parseInt(b.dataset.del))));
+      }
+
+      async function unduh(id) {
+        const f = files.find((x) => Number(x.id) === id);
+        if (!f || !f.file_id) { toast('File tidak ditemukan'); return; }
+        const cfg = bacaCfg();
+        try {
+          const info = await tg('getFile', { file_id: f.file_id });
+          window.open('https://api.telegram.org/file/bot' + cfg.token + '/' + info.file_path, '_blank');
+        } catch (e) {
+          toast('Gagal unduh: ' + e.message);
+        }
+      }
+
+      async function hapus(id) {
+        if (!(await konfirmasiHapus('Hapus file ini dari Telegram?'))) return;
+        const f = files.find((x) => Number(x.id) === id);
+        if (f && f.message_id && f.chat_id) {
+          try { await tg('deleteMessage', { chat_id: f.chat_id, message_id: f.message_id }); } catch (e) {}
+        }
+        files = files.filter((x) => Number(x.id) !== id);
+        tulisCache();
+        render();
+        toast('Dihapus');
+        sbHapus(id).catch(() => {});
+      }
+
+      // ==== Tombol ====
+      const fileInput = document.getElementById('fileInput');
+      document.getElementById('btnKirim').addEventListener('click', () => {
+        const cfg = bacaCfg();
+        if (!cfg.token || !cfg.chat) { toast('Set Bot dulu'); document.getElementById('setRow').hidden = false; return; }
+        fileInput.click();
+      });
+      fileInput.addEventListener('change', async () => {
+        const daftar = Array.from(fileInput.files || []);
+        fileInput.value = '';
+        if (!daftar.length) return;
+        modeInfo.textContent = 'MENGIRIM…';
+        let ok = 0;
+        for (const f of daftar) {
+          try {
+            const rec = await kirimFile(f);
+            files.unshift(rec);
+            tulisCache();
+            render();
+            sbSimpan(rec).catch(() => {});
+            ok++;
+          } catch (e) {
+            toast('Gagal ' + f.name + ': ' + e.message);
+            break;
+          }
+        }
+        if (ok) toast(ok + ' file terkirim');
+        render();
+      });
+
+      const setRow = document.getElementById('setRow');
+      document.getElementById('btnSet').addEventListener('click', () => {
+        setRow.hidden = !setRow.hidden;
+        if (!setRow.hidden) {
+          const cfg = bacaCfg();
+          document.getElementById('fToken').value = cfg.token || '';
+          document.getElementById('fChat').value = cfg.chat || '';
+        }
+      });
+      document.getElementById('btnTutupSet').addEventListener('click', () => { setRow.hidden = true; });
+      document.getElementById('btnSimpanSet').addEventListener('click', () => {
+        const token = document.getElementById('fToken').value.trim();
+        const chat = document.getElementById('fChat').value.trim();
+        if (!token || !chat) { toast('Token & chat ID wajib'); return; }
+        simpanCfg({ token, chat });
+        setRow.hidden = true;
+        toast('Bot tersimpan');
+      });
+      document.getElementById('btnMuat').addEventListener('click', () => { syncAwal(); toast('Dimuat ulang'); });
+      searchEl.addEventListener('input', render);
+
+      syncAwal();
+    </script>
+    <script src="../floating-nav.js?v=36" defer></script>
+  </body>
+</html>
