@@ -184,10 +184,11 @@
           const j = await res.json().catch(() => null);
           if (!j || !j.ok) throw new Error((j && j.description) || ('HTTP ' + res.status));
           statusEl.textContent = 'TERKIRIM KE ' + ruang.nama;
-          toast('Terkirim ke Telegram');
+          toast('Terkirim ke ' + ruang.nama);
         } catch (e) {
           statusEl.textContent = 'GAGAL: ' + (e.message || e);
-          toast('Gagal kirim');
+          toast('Gagal: ' + (e.message || e), 'err');
+
         }
         btnKirim.disabled = false;
       });
