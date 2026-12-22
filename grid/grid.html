@@ -2198,6 +2198,16 @@
         ),
       );
 
+      // Ikon Telegram di nav bawah: kalau ada foto, buat hasil grid terbaru
+      // dulu (tersimpan untuk halaman singkron), baru pindah halaman.
+      document.addEventListener("fn-telegram", (ev) => {
+        if (Object.keys(state.images).length === 0) return;
+        ev.preventDefault();
+        tampilkanExport()
+          .then(() => { location.href = "telegram.html"; })
+          .catch((err) => showToast("Gagal membuat gambar: " + err.message, "err"));
+      });
+
       /* ---------- Init ---------- */
 
       syncCountButtons();
@@ -2208,5 +2218,5 @@
       checkReady();
     </script>
  
-    <script src="../floating-nav.js?v=38" defer></script> </body>
+    <script src="../floating-nav.js?v=39" defer></script> </body>
 </html>

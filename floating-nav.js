@@ -517,6 +517,13 @@
     else if (a === 'telegram') {
       // Di menu GRID tombol ini membuka halaman khusus GRID -> Telegram.
       var diGrid = /\/grid\//.test(location.pathname);
+      if (diGrid) {
+        // Biarkan halaman GRID menyiapkan hasil terbaru dulu; kalau ia
+        // membatalkan event, pindah halaman diurus grid.html sendiri.
+        var ev = new CustomEvent('fn-telegram', { cancelable: true });
+        document.dispatchEvent(ev);
+        if (ev.defaultPrevented) return;
+      }
       location.href = new URL(diGrid ? 'grid/telegram.html' : 'telegram/telegram.html', script.src).href;
     }
   });
