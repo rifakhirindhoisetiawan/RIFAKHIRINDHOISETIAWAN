@@ -166,6 +166,15 @@
 <div class="wrap">
   <div class="table-wrap" id="listWrap" style="overflow-x:auto;-webkit-overflow-scrolling:touch;border:1.5px solid rgba(26,25,23,.3);border-radius:10px;background:var(--mori-bg)">
       <table class="menu-table" style="width:100%;min-width:680px;border-collapse:collapse;font-size:12px;table-layout:fixed;background:var(--mori-surface)">
+        <!-- Lebar kolom eksplisit (table-layout:fixed pakai baris pertama). -->
+        <colgroup>
+          <col style="width:32px" />
+          <col />
+          <col style="width:58px" />
+          <col style="width:104px" />
+          <col style="width:76px" />
+          <col style="width:104px" />
+        </colgroup>
         <thead>
           <tr>
             <th colspan="6" style="padding:8px 6px 8px 10px;background:var(--mori-surface);border-bottom:1px solid var(--mori-line)">
