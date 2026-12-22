@@ -105,6 +105,10 @@
       const PREFIX = 'task/';
 
       const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      // Thumbnail kecil dari Supabase Storage: jangan unduh foto bukti penuh.
+      const thumbUrl = (u, w, h) => !u || u.indexOf('/storage/v1/object/public/') < 0
+        ? u
+        : u + (u.indexOf('?') >= 0 ? '&' : '?') + 'width=' + w + '&height=' + h + '&quality=70&format=webp';
 
       function render() {
         const q = (searchEl.value || '').trim().toLowerCase();
@@ -118,7 +122,7 @@
             '<td class="c-nama"><div class="nama" contenteditable="true" data-edit="nama">' + esc(m.nama) + '</div></td>' +
             '<td class="c-frek"><span class="frek">' + esc(m.frekuensi) + '</span></td>' +
             '<td class="c-bukti"><button class="bukti' + (m.foto_url ? '' : ' bukti-kosong') + '" type="button" data-foto="' + esc(m.id) + '" title="' + (m.foto_url ? 'Ganti bukti' : 'Upload bukti') + '">' +
-              (m.foto_url ? '<img src="' + esc(m.foto_url) + '" alt="bukti" />' : '&#128193;') + '</button></td>' +
+              (m.foto_url ? '<img src="' + esc(thumbUrl(m.foto_url, 80, 80)) + '" alt="bukti" loading="lazy" decoding="async" />' : '&#128193;') + '</button></td>' +
             '<td class="c-st"><input type="checkbox" class="mori-check" data-selesai="' + esc(m.id) + '"' + (m.selesai ? ' checked' : '') + ' title="Tandai selesai" /></td>' +
             '<td class="c-aksi"><div class="acts">' +
               '<button class="act" type="button" data-ulang="' + esc(m.id) + '" title="Ulangi task (reset)">&#8635;</button>' +

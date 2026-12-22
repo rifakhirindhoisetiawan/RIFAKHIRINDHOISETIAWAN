@@ -147,6 +147,10 @@
       const publicUrl = (name) =>
         SUPABASE_URL + '/storage/v1/object/public/' + BUCKET + '/' + PREFIX + encodeURIComponent(name).replace(/%2F/g, '/');
       const esc = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      // Thumbnail kecil dari Supabase Storage: jangan unduh file foto penuh.
+      const thumbUrl = (u, w, h) => !u || u.indexOf('/storage/v1/object/public/') < 0
+        ? u
+        : u + (u.indexOf('?') >= 0 ? '&' : '?') + 'width=' + w + '&height=' + h + '&quality=70&format=webp';
 
       function kindOf(name) {
         const e = (name.split('.').pop() || '').toLowerCase();
@@ -180,7 +184,7 @@
             ? 'https://docs.google.com/gview?embedded=true&url=' + encodeURIComponent(url)
             : url;
           const icon = kind === 'foto'
-            ? '<div class="thumb-mini"><img src="' + esc(url) + '" alt="" loading="lazy" /></div>'
+            ? '<div class="thumb-mini"><img src="' + esc(thumbUrl(url, 64, 72)) + '" alt="" loading="lazy" decoding="async" /></div>'
             : '<div class="ico-mini ' + kind + '">' + (kind === 'pdf' ? 'PDF' : kind === 'excel' ? 'XLS' : 'FILE') + '</div>';
           return '<tr class="row-' + kind + '" data-nama="' + esc(name) + '">' +
             '<td class="c-no">' + (i + 1) + '</td>' +
