@@ -171,6 +171,9 @@
       z-index:3
     }
     .zoom-pill[hidden]{display:none}
+    /* Tulisan 1x / 2x dihapus dari tampilan (zoom tetap jalan lewat pinch
+       atau dobel tap). */
+    .zoom-pill, .zoom-row { display: none !important; }
 
     /* Tombol zoom cepat (0.5x, 1x, 2x) ala kamera HP */
     .zoom-row{
