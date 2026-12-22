@@ -66,7 +66,18 @@ self.addEventListener('fetch', (event) => {
       const cached = await cache.match(req);
       const network = fetch(req)
         .then((res) => {
-          if (res && res.ok) cache.put(req, res.clone()).catch(() => {});
+          if (res && res.ok) {
+            // Kalau versi tersimpan beda dengan yang baru: beri tahu halaman
+            // supaya muncul tombol "muat ulang" (bukan diam-diam versi lama).
+            const etagBaru = res.headers.get('etag');
+            const etagLama = cached && cached.headers.get('etag');
+            cache.put(req, res.clone()).catch(() => {});
+            if (cached && etagBaru && etagLama && etagBaru !== etagLama) {
+              self.clients.matchAll({ type: 'window' }).then((list) =>
+                list.forEach((c) => c.postMessage({ tipe: 'versi-baru' }))
+              );
+            }
+          }
           return res;
         })
         .catch(() => null);

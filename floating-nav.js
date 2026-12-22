@@ -15,6 +15,16 @@
         navigator.serviceWorker.register(new URL('sw.js', script.src)).then(function (reg) { reg.update(); });
       } catch (e) {}
     });
+    // Kalau halaman ini dari cache dan ada versi baru: tawarkan muat ulang.
+    navigator.serviceWorker.addEventListener('message', function (e) {
+      if (!e.data || e.data.tipe !== 'versi-baru') return;
+      if (document.getElementById('fnVersiBar')) return;
+      var bar = document.createElement('div');
+      bar.id = 'fnVersiBar';
+      bar.innerHTML = '<span class="t">Versi baru tersedia</span><button type="button">Muat ulang</button>';
+      bar.querySelector('button').addEventListener('click', function () { location.reload(); });
+      document.body.appendChild(bar);
+    });
   }
 
   var css = document.createElement('style');
@@ -92,6 +102,11 @@
     '#fnIzinBar .t{flex:1;min-width:0;font-size:10px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;line-height:1.4;color:#1a1917}',
     '#fnIzinBar button{height:28px;padding:0 10px;border:1px solid #1a1917;border-radius:8px;background:#1a1917;color:#fffbf2;font:700 9px Inter,"Segoe UI",sans-serif;letter-spacing:.6px;text-transform:uppercase;cursor:pointer;flex-shrink:0}',
     '#fnIzinBar .x{background:#fff;color:#1a1917;border-color:rgba(26,25,23,.14);width:28px;padding:0}',
+
+    // Banner "versi baru" (dikirim service worker kalau halaman dari cache).
+    '#fnVersiBar{position:fixed;left:50%;transform:translateX(-50%);top:calc(8px + env(safe-area-inset-top));z-index:10005;width:min(340px,calc(100% - 28px));background:#1a1917;color:#fffbf2;border-radius:10px;padding:9px 12px;display:flex;align-items:center;gap:8px;font-family:Inter,"Segoe UI",system-ui,sans-serif;box-shadow:0 6px 20px rgba(26,25,23,.25)}',
+    '#fnVersiBar .t{flex:1;min-width:0;font-size:10px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;line-height:1.4}',
+    '#fnVersiBar button{height:26px;padding:0 10px;border:1px solid rgba(255,251,242,.35);border-radius:8px;background:transparent;color:#fffbf2;font:700 9px Inter,"Segoe UI",sans-serif;letter-spacing:.6px;text-transform:uppercase;cursor:pointer;flex-shrink:0}',
 
     // ==== SEARCH BAR SERAGAM DI SEMUA MENU ====
     // Satu bentuk untuk semua: kotak krem, garis 1.5px, radius 10,
