@@ -9,6 +9,8 @@
   lalu push lagi.
 - Jangan pernah commit rahasia (`.env`, API key, PIN/ID admin, token).
   Nilai rahasia hanya diberikan lewat chat, bukan ke file di repo.
+- Naikkan `VERSI_APP` di `index.html` setiap ada perubahan, supaya versi
+  yang termuat di HP gampang dicek (tampil di bawah grid menu).
 
 ## Struktur
 
