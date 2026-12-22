@@ -44,6 +44,7 @@
     '#floatingNav .fn-strike{position:relative;font-size:16px}',
     '#floatingNav .fn-strike svg{width:18px;height:18px;display:block}',
     '#floatingNav .fn-profil svg{width:18px;height:18px;display:block}',
+    '#floatingNav .fn-telegram svg{width:18px;height:18px;display:block}',
     '#floatingNav .fn-strike .fn-count{display:none;position:absolute;right:-5px;top:-5px;min-width:15px;height:15px;padding:0 3px;',
     'border-radius:999px;background:#b91c1c;color:#fff;font-size:9px;font-weight:800;line-height:1;',
     'display:flex;align-items:center;justify-content:center;border:1.5px solid rgba(247,243,233,.95)}',
@@ -110,6 +111,9 @@
     '</button>' +
     '<button type="button" class="fn-profil" data-fn="profil" title="Profil" aria-label="Profil">' +
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>' +
+    '</button>' +
+    '<button type="button" class="fn-telegram" data-fn="telegram" title="Telegram" aria-label="Telegram">' +
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg>' +
     '</button>';
   document.body.appendChild(nav);
 
@@ -510,5 +514,6 @@
     else if (a === 'home') { location.href = homeUrl; }
     else if (a === 'strike') { bukaStrike(); }
     else if (a === 'profil') { location.href = new URL('profil/profil.html', script.src).href; }
+    else if (a === 'telegram') { location.href = new URL('telegram/telegram.html', script.src).href; }
   });
 })();
