@@ -637,7 +637,8 @@
       import { loadIndexPhoto, createLazyLoader } from './src/js/image-loader.js';
       // supabase-js dimuat belakangan (setelah menu tampil) supaya cepat.
       let supabase = null;
-      import { MENU_ITEMS } from './src/js/menus.js';
+      // ?v=N: naikkan tiap isi menus.js berubah (service worker cache aset).
+      import { MENU_ITEMS } from './src/js/menus.js?v=2';
 
       // Daftar menu ada di src/js/menus.js (dipakai juga oleh halaman PROFIL).
       const menuItems = MENU_ITEMS;
