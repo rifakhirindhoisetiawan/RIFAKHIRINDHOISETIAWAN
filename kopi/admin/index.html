@@ -925,16 +925,16 @@
       padding:4px 10px;border-bottom:1px solid var(--mori-line);
       vertical-align:middle;height:auto;min-height:44px;
     }
-    /* Nama menu panjang TIDAK dipotong titik-titik: bisa digeser
-       (scroll horizontal) per baris untuk baca nama lengkapnya. */
+    /* Nama menu panjang TIDAK dipotong: dibungkus ke baris berikutnya,
+       jadi nama lengkap selalu terbaca tanpa perlu digeser. */
     .menu-tabel .item-name{
       font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;font-size:10px;font-weight:700;
       text-transform:uppercase;color:#6e6a64;
-      white-space:nowrap;overflow-x:auto;overflow-y:hidden;text-overflow:clip;
-      -webkit-overflow-scrolling:touch;scrollbar-width:none;
-      text-align:left;min-height:0;line-height:1.15;
+      display:block;white-space:normal;overflow:visible;text-overflow:clip;
+      -webkit-line-clamp:none;-webkit-box-orient:initial;
+      word-break:break-word;overflow-wrap:anywhere;
+      text-align:left;min-height:0;line-height:1.25;
     }
-    .menu-tabel .item-name::-webkit-scrollbar{display:none;width:0;height:0}
     .menu-tabel .col-plu{
       font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;font-size:8px;font-weight:700;
       color:#6e6a64;
