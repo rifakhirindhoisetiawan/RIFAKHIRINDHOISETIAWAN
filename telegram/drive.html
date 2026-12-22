@@ -1,7 +1,6 @@
 <!doctype html>
 <html lang="id">
   <head>
-    <link rel="preconnect" href="https://esm.sh" crossorigin />
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>DRIVE</title>
@@ -107,7 +106,8 @@
     <div id="toast" role="status" aria-live="polite"></div>
 
     <script type="module">
-      const LIB = 'https://esm.sh/telegram@2.26.22';
+      // GramJS di-bundle lokal (esm.sh punya bug import melingkar di MTProto).
+      const LIB = './vendor/gramjs.js?v=1';
       const K_SESI = 'mylove_mt_sesi_v1';
       const K_API = 'mylove_mt_api_v1';
 
