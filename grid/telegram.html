@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="preconnect" href="https://api.telegram.org" crossorigin />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>GRID TELEGRAM</title>
+    <link rel="manifest" href="../manifest.json" />
+    <meta name="theme-color" content="#fffbf2" />
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
+    <style>
+      input,textarea,select,button{font-family:inherit}
+      *{margin:0;padding:0;box-sizing:border-box}
+      :root{--mori-bg:#fffbf2;--mori-surface:#f7f3e9;--mori-text:#1a1917;--mori-text-2:#6e6a64;--mori-line:rgba(26,25,23,.14)}
+      html,body{width:100%;background:var(--mori-bg);color:var(--mori-text);font-family:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+      body{padding:12px 18px 110px;max-width:100%}
+      .wrap{width:100%;max-width:520px;margin:0 auto}
+      .card{border:1.5px solid rgba(26,25,23,.3);border-radius:10px;background:var(--mori-bg);padding:14px;margin-bottom:14px}
+      .card h2{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--mori-text-2);margin-bottom:10px}
+      .preview{width:100%;display:flex;align-items:center;justify-content:center;border:1px dashed var(--mori-text-2);border-radius:8px;background:var(--mori-surface);min-height:120px;overflow:hidden;margin-bottom:10px}
+      .preview img{max-width:100%;max-height:260px;display:block}
+      .preview .kosong{font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--mori-text-2);padding:20px;text-align:center;line-height:1.6}
+      .field{display:block;width:100%;height:40px;border:1px solid var(--mori-line);border-radius:8px;background:#fff;color:var(--mori-text);font-size:13px;font-weight:700;padding:0 12px;outline:none;margin-bottom:8px;-webkit-appearance:none;appearance:none}
+      .btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+      .btn{height:34px;padding:0 14px;border:1px solid var(--mori-line);border-radius:8px;background:#fff;color:var(--mori-text);font-size:10px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+      .btn.primary{background:var(--mori-text);color:var(--mori-bg);border-color:var(--mori-text)}
+      .btn[disabled]{opacity:.45;cursor:not-allowed}
+      .hint{font-size:10px;font-weight:700;letter-spacing:.4px;color:var(--mori-text-2);line-height:1.6;margin-top:6px}
+      .status{font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--mori-text-2);margin-top:8px;min-height:12px;line-height:1.6}
+      #toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%) translateY(12px);background:#1a1917;color:#fffbf2;font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;padding:10px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:1001;max-width:90vw;text-align:center}
+      #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="card">
+        <h2>Kirim Grid ke Telegram</h2>
+        <div class="preview" id="preview"><span class="kosong">Belum ada hasil grid</span></div>
+        <select id="fRuang" class="field"></select>
+        <div class="btn-row">
+          <button id="btnKirim" class="btn primary" type="button">Kirim</button>
+          <a class="btn" href="grid.html">Buka GRID</a>
+        </div>
+        <div class="status" id="status"></div>
+        <p class="hint">
+          Hasil grid terakhir (tombol unduh di menu GRID) yang dikirim.
+          Ruang bot diatur di menu TELEGRAM → SET BOT.
+        </p>
+      </div>
+    </div>
+
+    <div id="toast" role="status" aria-live="polite"></div>
+
+    <script type="module">
+      const K_RUANG = 'mylove_tg_ruang_v1';
+      const previewEl = document.getElementById('preview');
+      const statusEl = document.getElementById('status');
+      const btnKirim = document.getElementById('btnKirim');
+      let terakhir = null;
+
+      const toastEl = document.getElementById('toast');
+      let toastTimer = null;
+      function toast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('on');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('on'), 2600);
+      }
+
+      function bacaRuang() {
+        try {
+          const r = JSON.parse(localStorage.getItem(K_RUANG) || 'null');
+          return r && Array.isArray(r.list) ? r : { aktif: 0, list: [] };
+        } catch (e) {
+          return { aktif: 0, list: [] };
+        }
+      }
+
+      function isiRuang() {
+        const r = bacaRuang();
+        const sel = document.getElementById('fRuang');
+        if (!r.list.length) {
+          sel.innerHTML = '<option value="">Belum ada ruang - atur di menu TELEGRAM</option>';
+          sel.disabled = true;
+          return;
+        }
+        sel.disabled = false;
+        sel.innerHTML = r.list.map((x) =>
+          '<option value="' + x.id + '"' + (x.id === r.aktif ? ' selected' : '') + '>' + x.nama + '</option>'
+        ).join('');
+      }
+
+      function ambilTerakhir() {
+        return new Promise((resolve) => {
+          if (!('indexedDB' in window)) { resolve(null); return; }
+          const req = indexedDB.open('mylove_grid_db', 1);
+          req.onupgradeneeded = () => req.result.createObjectStore('berkas');
+          req.onsuccess = () => {
+            const db = req.result;
+            try {
+              const g = db.transaction('berkas', 'readonly').objectStore('berkas').get('terakhir');
+              g.onsuccess = () => resolve(g.result || null);
+              g.onerror = () => resolve(null);
+            } catch (e) { resolve(null); }
+          };
+          req.onerror = () => resolve(null);
+        });
+      }
+
+      async function tampil() {
+        terakhir = await ambilTerakhir();
+        if (!terakhir || !terakhir.blob) {
+          previewEl.innerHTML = '<span class="kosong">Belum ada hasil grid — buat dulu di menu GRID, lalu tap tombol unduh</span>';
+          btnKirim.disabled = true;
+          return;
+        }
+        const url = URL.createObjectURL(terakhir.blob);
+        previewEl.innerHTML = '<img alt="Hasil grid" src="' + url + '" />';
+        btnKirim.disabled = false;
+        statusEl.textContent = terakhir.nama + ' · ' + Math.round(terakhir.blob.size / 1024) + ' KB';
+      }
+
+      btnKirim.addEventListener('click', async () => {
+        const r = bacaRuang();
+        const id = Number(document.getElementById('fRuang').value);
+        const ruang = r.list.find((x) => x.id === id) || null;
+        if (!ruang) { toast('Set bot dulu di menu TELEGRAM'); return; }
+        if (!terakhir || !terakhir.blob) { toast('Belum ada hasil grid'); return; }
+        btnKirim.disabled = true;
+        statusEl.textContent = 'MENGIRIM…';
+        try {
+          const fd = new FormData();
+          fd.append('chat_id', ruang.chat);
+          fd.append('caption', terakhir.nama || 'grid.png');
+          fd.append('document', new File([terakhir.blob], terakhir.nama || 'grid.png', { type: 'image/png' }));
+          const res = await fetch('https://api.telegram.org/bot' + ruang.token + '/sendDocument', { method: 'POST', body: fd });
+          const j = await res.json().catch(() => null);
+          if (!j || !j.ok) throw new Error((j && j.description) || ('HTTP ' + res.status));
+          statusEl.textContent = 'TERKIRIM KE ' + ruang.nama;
+          toast('Terkirim ke Telegram');
+        } catch (e) {
+          statusEl.textContent = 'GAGAL: ' + (e.message || e);
+          toast('Gagal kirim');
+        }
+        btnKirim.disabled = false;
+      });
+
+      isiRuang();
+      tampil();
+    </script>
+    <script src="../floating-nav.js?v=38" defer></script>
+  </body>
+</html>

@@ -514,6 +514,10 @@
     else if (a === 'home') { location.href = homeUrl; }
     else if (a === 'strike') { bukaStrike(); }
     else if (a === 'profil') { location.href = new URL('profil/profil.html', script.src).href; }
-    else if (a === 'telegram') { location.href = new URL('telegram/telegram.html', script.src).href; }
+    else if (a === 'telegram') {
+      // Di menu GRID tombol ini membuka halaman khusus GRID -> Telegram.
+      var diGrid = /\/grid\//.test(location.pathname);
+      location.href = new URL(diGrid ? 'grid/telegram.html' : 'telegram/telegram.html', script.src).href;
+    }
   });
 })();

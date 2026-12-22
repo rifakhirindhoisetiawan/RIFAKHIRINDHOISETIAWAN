@@ -2148,12 +2148,28 @@
         return { dataUrl, blob, gagalMuat };
       }
 
+      /** Simpan hasil export terakhir di IndexedDB supaya halaman
+          GRID -> Telegram bisa mengirimnya. */
+      function simpanTerakhir(blob, nama) {
+        if (!blob || !('indexedDB' in window)) return;
+        const req = indexedDB.open('mylove_grid_db', 1);
+        req.onupgradeneeded = () => req.result.createObjectStore('berkas');
+        req.onsuccess = () => {
+          const db = req.result;
+          try {
+            const tx = db.transaction('berkas', 'readwrite');
+            tx.objectStore('berkas').put({ blob, nama, at: Date.now() }, 'terakhir');
+          } catch (e) {}
+        };
+      }
+
       /** Tampilkan hasil export di panel unduhan. */
       async function tampilkanExport({ namaBaru = true } = {}) {
         const { dataUrl, blob, gagalMuat } = await buildExport();
         dl.dataUrl = dataUrl;
         dl.blob = blob;
         if (namaBaru) dl.fileName = getNextFileName();
+        simpanTerakhir(blob, dl.fileName);
         el.previewImg.src = dl.dataUrl;
 
         const sizeKB = Math.round((dl.dataUrl.length * 3) / 4 / 1024);
@@ -2192,5 +2208,5 @@
       checkReady();
     </script>
  
-    <script src="../floating-nav.js?v=37" defer></script> </body>
+    <script src="../floating-nav.js?v=38" defer></script> </body>
 </html>
