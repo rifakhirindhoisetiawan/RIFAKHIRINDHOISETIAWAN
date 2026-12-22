@@ -153,8 +153,29 @@
         return lib;
       }
 
+      // Tes koneksi WebSocket ke server Telegram (tanpa login).
+      function tesWs() {
+        return new Promise((selesai) => {
+          let beres = false;
+          let ws;
+          const tutup = (hasil) => {
+            if (beres) return;
+            beres = true;
+            try { ws && ws.close(); } catch (e) {}
+            selesai(hasil);
+          };
+          try { ws = new WebSocket('wss://vesta.web.telegram.org/apiws'); }
+          catch (e) { selesai('TIDAK DIDUKUNG'); return; }
+          const t = setTimeout(() => tutup('TIMEOUT'), 8000);
+          ws.onopen = () => { clearTimeout(t); tutup('OK'); };
+          ws.onerror = () => { clearTimeout(t); tutup('GAGAL'); };
+        });
+      }
+
       async function buatClient(sesi) {
+        st('loginStatus', 'MEMUAT LIBRARY…');
         const m = await muatLib();
+        st('loginStatus', 'MENYIAPKAN CLIENT…');
         const api = bacaApi();
         const apiId = Number(api.apiId);
         if (!apiId || !api.apiHash) throw new Error('API ID/HASH belum diisi');
@@ -179,6 +200,12 @@
         if (nomorHp && !nomorHp.startsWith('+')) nomorHp = '+' + nomorHp;
         if (!api.apiId || !api.apiHash) { toast('Isi API ID & HASH'); return; }
         if (!nomorHp) { toast('Isi nomor HP'); return; }
+        st('loginStatus', 'TES JARINGAN KE TELEGRAM…');
+        const ws = await tesWs();
+        if (ws !== 'OK') {
+          st('loginStatus', 'JARINGAN KE TELEGRAM ' + ws + ' — coba VPN / Wi-Fi lain');
+          return;
+        }
         st('loginStatus', 'MENGHUBUNGKAN…');
         try {
           client = await buatClient('');
