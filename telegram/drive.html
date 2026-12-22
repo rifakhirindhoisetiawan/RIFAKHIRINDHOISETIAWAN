@@ -72,6 +72,7 @@
           Kode OTP dikirim ke aplikasi Telegram-mu. Data login hanya disimpan di HP ini.
         </p>
         <div class="status" id="loginStatus"></div>
+        <pre id="logBox" hidden style="margin-top:8px;max-height:220px;overflow:auto;background:#1a1917;color:#fffbf2;border-radius:8px;padding:8px;font:700 9px/1.5 Consolas,monospace;white-space:pre-wrap;word-break:break-word"></pre>
       </div>
 
       <!-- DRIVE -->
@@ -180,6 +181,13 @@
         return 'GAGAL';
       }
 
+      function tulisLog(pesan) {
+        const box = document.getElementById('logBox');
+        box.hidden = false;
+        box.textContent += pesan + '\n';
+        box.scrollTop = box.scrollHeight;
+      }
+
       async function buatClient(sesi) {
         st('loginStatus', 'MEMUAT LIBRARY…');
         const m = await muatLib();
@@ -191,6 +199,11 @@
           connectionRetries: 3,
           useWSS: true,
         });
+        // Tampilkan log MTProto di halaman supaya jelas macet di mana.
+        try {
+          c._log.log = function (level, pesan) { tulisLog('[' + level + '] ' + pesan); };
+          if (c.setLogLevel) c.setLogLevel('debug');
+        } catch (e) {}
         // Handshake MTProto pertama kali berat (generate auth key di HP),
         // jadi batas waktunya longgar tapi tetap ada pesan kalau gagal.
         st('loginStatus', 'MENGHUBUNGKAN… (pertama kali bisa 10-60 dtk)');
