@@ -23,6 +23,9 @@
       .preview .kosong{font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--mori-text-2);padding:20px;text-align:center;line-height:1.6}
       .field{display:block;width:100%;height:40px;border:1.5px solid rgba(26,25,23,.3);border-radius:8px;background:#fff;color:var(--mori-text);font-size:13px;font-weight:700;padding:0 12px;outline:none;margin-bottom:8px;-webkit-appearance:none;appearance:none}
       .btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+      .kirim-baris{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+      .kirim-baris .field{flex:1;min-width:0;margin:0}
+      .kirim-baris .btn{flex-shrink:0;height:40px;width:44px;padding:0}
       .btn{height:34px;padding:0 14px;border:1.5px solid rgba(26,25,23,.3);border-radius:8px;background:#fff;color:var(--mori-text);font-size:10px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
       .btn.primary{background:var(--mori-text);color:var(--mori-bg);border-color:var(--mori-text)}
       .btn[disabled]{opacity:.45;cursor:not-allowed}
@@ -75,8 +78,8 @@
     <div class="wrap">
       <div class="card">
         <div class="preview" id="preview"><span class="kosong">Belum ada hasil grid</span></div>
-        <select id="fRuang" class="field"></select>
-        <div class="btn-row">
+        <div class="kirim-baris">
+          <select id="fRuang" class="field"></select>
           <button id="btnKirim" class="btn primary" type="button" title="Kirim ke Telegram" aria-label="Kirim ke Telegram">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg>
           </button>
