@@ -191,11 +191,12 @@
           connectionRetries: 3,
           useWSS: true,
         });
-        // Jangan menggantung "menghubungkan…" selamanya kalau jaringan
-        // lambat / Telegram diblokir: beri batas waktu yang jelas.
+        // Handshake MTProto pertama kali berat (generate auth key di HP),
+        // jadi batas waktunya longgar tapi tetap ada pesan kalau gagal.
+        st('loginStatus', 'MENGHUBUNGKAN… (pertama kali bisa 10-60 dtk)');
         await Promise.race([
           c.connect(),
-          new Promise((_, tolak) => setTimeout(() => tolak(new Error('Timeout 25 dtk menyambung - cek internet atau coba VPN')), 25000)),
+          new Promise((_, tolak) => setTimeout(() => tolak(new Error('Timeout 90 dtk menyambung - coba lagi atau pakai VPN')), 90000)),
         ]);
         return c;
       }
