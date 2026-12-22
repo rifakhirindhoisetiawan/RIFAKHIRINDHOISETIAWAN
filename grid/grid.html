@@ -1534,26 +1534,26 @@
       }
 
       /** Sudut slot yang menempel pinggiran bingkai dibulatkan lebih besar
-          supaya menyatu dengan bingkai (warisan tema sebelum Mori). */
-      function applySlotRadius() {
-        const frameR = el.gridFrame.getBoundingClientRect();
-        const tolerance = 2;
-        el.gridFrame.querySelectorAll(".slot").forEach((slot) => {
-          const r = slot.getBoundingClientRect();
-          const onTop = Math.abs(r.top - frameR.top) < tolerance;
-          const onBottom = Math.abs(r.bottom - frameR.bottom) < tolerance;
-          const onLeft = Math.abs(r.left - frameR.left) < tolerance;
-          const onRight = Math.abs(r.right - frameR.right) < tolerance;
-
+          supaya menyatu dengan bingkai. Dihitung dari posisi grid (bukan
+          getBoundingClientRect) supaya tidak memaksa layout ulang tiap render. */
+      function applySlotRadius(def) {
+        if (!def) return;
+        slotCache.forEach((o, idx) => {
+          const area = def.areas[idx];
+          if (!area) return;
+          const [r1, c1, r2, c2] = area.split("/").map((v) => parseInt(v.trim(), 10));
+          const onTop = r1 === 1;
+          const onBottom = r2 === def.rows + 1;
+          const onLeft = c1 === 1;
+          const onRight = c2 === def.cols + 1;
           if (!onTop && !onBottom && !onLeft && !onRight) return;
 
-          const isCorner = (onTop || onBottom) && (onLeft || onRight);
-          const radius = isCorner ? "12px" : "6px";
-
-          if (onTop && onLeft) slot.style.borderTopLeftRadius = radius;
-          if (onTop && onRight) slot.style.borderTopRightRadius = radius;
-          if (onBottom && onLeft) slot.style.borderBottomLeftRadius = radius;
-          if (onBottom && onRight) slot.style.borderBottomRightRadius = radius;
+          const radius = (onTop || onBottom) && (onLeft || onRight) ? "12px" : "6px";
+          const s = o.slot.style;
+          if (onTop && onLeft) s.borderTopLeftRadius = radius;
+          if (onTop && onRight) s.borderTopRightRadius = radius;
+          if (onBottom && onLeft) s.borderBottomLeftRadius = radius;
+          if (onBottom && onRight) s.borderBottomRightRadius = radius;
         });
       }
 
@@ -1567,6 +1567,10 @@
           : "Potong foto (penuh sel) — ketuk untuk tampil utuh";
       }
 
+      // Slot disimpan dan dipakai ulang (bukan dihapus-buat ulang tiap render):
+      // klik cepat / banyak foto tidak lagi membuat semua <img> di-decode ulang.
+      const slotCache = [];
+
       function renderGrid() {
         const def = getLayoutDef();
         const aspect = ASPECTS[state.aspectIndex];
@@ -1574,44 +1578,56 @@
         el.gridFrame.style.aspectRatio = aspect.ratio;
         el.gridFrame.style.gridTemplateColumns = "repeat(" + def.cols + ", 1fr)";
         el.gridFrame.style.gridTemplateRows = "repeat(" + def.rows + ", 1fr)";
-        el.gridFrame.innerHTML = "";
 
         // tombol tata letak hanya relevan untuk 3/4/5 foto
         const showLayout = !!LAYOUTS[state.count];
         el.layoutCycleBtn.style.display = showLayout ? "" : "none";
         el.layoutShuffleBtn.style.display = showLayout ? "" : "none";
 
-        for (let idx = 0; idx < state.count; idx++) {
+        // Sesuaikan jumlah slot (buang yang lebih / tambah yang kurang).
+        while (slotCache.length > state.count) {
+          slotCache.pop().slot.remove();
+        }
+        while (slotCache.length < state.count) {
           const slot = document.createElement("div");
           slot.className = "slot";
-          slot.dataset.slot = idx;
-          slot.style.gridArea = def.areas[idx];
-
-          if (state.images[idx]) {
-            const img = document.createElement("img");
-            img.className = "slot-img";
-            img.src = state.images[idx];
-            img.draggable = false;
-            slot.appendChild(img);
-          } else {
-            const ph = document.createElement("div");
-            ph.className = "placeholder";
-            ph.innerHTML = PLACEHOLDER_SVG;
-            slot.appendChild(ph);
-          }
-
+          slot.dataset.slot = slotCache.length;
           el.gridFrame.appendChild(slot);
+          slotCache.push({ slot, img: null, ph: null, src: "" });
         }
 
-        // zoom per slot dipasang ulang setelah DOM dibangun
-        el.gridFrame.querySelectorAll(".slot").forEach((slot) => {
-          const img = slot.querySelector(".slot-img");
-          if (img) applyTx(img, parseInt(slot.dataset.slot, 10));
-        });
+        for (let idx = 0; idx < state.count; idx++) {
+          const o = slotCache[idx];
+          if (o.slot.style.gridArea !== def.areas[idx]) o.slot.style.gridArea = def.areas[idx];
+
+          const src = state.images[idx] || "";
+          if (src !== o.src) {
+            o.src = src;
+            if (!src) {
+              if (o.img) { o.img.remove(); o.img = null; }
+              if (!o.ph) {
+                o.ph = document.createElement("div");
+                o.ph.className = "placeholder";
+                o.ph.innerHTML = PLACEHOLDER_SVG;
+                o.slot.appendChild(o.ph);
+              }
+            } else {
+              if (o.ph) { o.ph.remove(); o.ph = null; }
+              if (!o.img) {
+                o.img = document.createElement("img");
+                o.img.className = "slot-img";
+                o.img.draggable = false;
+                o.slot.appendChild(o.img);
+              }
+              o.img.src = src;
+            }
+          }
+          if (o.img) applyTx(o.img, idx);
+        }
 
         el.countValue.textContent = state.count;
         applyFitMode();
-        applySlotRadius();
+        applySlotRadius(def);
       }
 
       /** Tombol unduh aktif kalau ada minimal satu foto terisi. */
