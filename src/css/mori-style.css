@@ -77,6 +77,7 @@ body {
 }
 
 .back {
+  border-radius: 10px;
   flex-shrink: 0;
   display: flex;
   align-items: center;
@@ -115,6 +116,7 @@ body {
 
 /* ===== CARD ===== */
 .card {
+  border-radius: 10px;
   border: 1px solid var(--mori-line);
   background: var(--mori-surface);
   padding: 16px;
@@ -137,8 +139,8 @@ body {
 .field {
   display: block;
   width: 100%;
-  border: 1px solid var(--mori-line);
-  border-radius: 0;
+  border: 1.5px solid rgba(26, 25, 23, 0.3);
+  border-radius: 10px;
   background: var(--mori-bg);
   color: var(--mori-text);
   font-family: inherit;
@@ -170,8 +172,8 @@ textarea.field {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  border: 1px solid var(--mori-line);
-  border-radius: 0;
+  border: 1.5px solid rgba(26, 25, 23, 0.3);
+  border-radius: 10px;
   background: var(--mori-bg);
   color: var(--mori-accent);
   font-family: inherit;
@@ -382,6 +384,7 @@ textarea.field {
 
 /* ===== TOAST ===== */
 .toast {
+  border-radius: 10px;
   position: fixed;
   left: 50%;
   bottom: 26px;
