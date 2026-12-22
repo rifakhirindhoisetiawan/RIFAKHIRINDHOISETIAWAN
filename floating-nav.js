@@ -15,6 +15,16 @@
         navigator.serviceWorker.register(new URL('sw.js', script.src)).then(function (reg) { reg.update(); });
       } catch (e) {}
     });
+    // Kalau service worker baru mengambil alih, muat ulang SEKALI supaya
+    // halaman tidak terus menampilkan versi lama dari cache.
+    if (navigator.serviceWorker.controller) {
+      var sudahReload = false;
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        if (sudahReload) return;
+        sudahReload = true;
+        location.reload();
+      });
+    }
     // Kalau halaman ini dari cache dan ada versi baru: tawarkan muat ulang.
     navigator.serviceWorker.addEventListener('message', function (e) {
       if (!e.data || e.data.tipe !== 'versi-baru') return;
