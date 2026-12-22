@@ -424,6 +424,9 @@
       return lines;
     }
 
+    // Font stamp = font overlay kamera (satu definisi).
+    const FONT_STAMP = 'Inter, "Segoe UI", system-ui, -apple-system, sans-serif';
+
     // Tulis jam/koordinat/alamat langsung ke foto (ala time camera)
     function drawStamp(ctx, cw, ch, info) {
       const padX = Math.max(10, Math.round(cw * 0.03));
@@ -433,7 +436,7 @@
       ctx.save();
       ctx.textBaseline = "bottom";
       ctx.lineJoin = "round";
-      ctx.font = "400 " + sub + "px Inter, Segoe UI, system-ui, -apple-system, sans-serif";
+      ctx.font = "400 " + sub + "px " + FONT_STAMP;
       const rows = [];
       if (info.waktu) rows.push({ t: info.waktu, f: fs, bold: true });
       if (info.koordinat) rows.push({ t: info.koordinat, f: sub, bold: false });
@@ -445,7 +448,7 @@
       let y = ch - padBottom;
       for (let i = rows.length - 1; i >= 0; i--) {
         const r = rows[i];
-        ctx.font = (r.bold ? "700 " : "400 ") + r.f + "px Inter, Segoe UI, system-ui, -apple-system, sans-serif";
+        ctx.font = (r.bold ? "700 " : "400 ") + r.f + "px " + FONT_STAMP;
         ctx.strokeStyle = "rgba(0,0,0,.85)";
         ctx.lineWidth = Math.max(2, Math.round(r.f * 0.3));
         ctx.strokeText(r.t, padX, y);
@@ -798,7 +801,20 @@
     function bukaPreview(shot) {
       pendingShot = shot;
       previewImg.src = shot.img;
+      // Tampilkan waktu yang SAMA dengan yang tercetak di foto.
       previewInfo.innerHTML = "";
+      if (shot.waktuFoto) {
+        const d = document.createElement("div");
+        d.className = "pi-waktu";
+        d.textContent = shot.waktuFoto;
+        previewInfo.appendChild(d);
+      }
+      if (shot.lokasi) {
+        const s = document.createElement("div");
+        s.className = "pi-sub";
+        s.textContent = shot.lokasi;
+        previewInfo.appendChild(s);
+      }
       preview.hidden = false;
       if (!previewHistoryPushed) {
         try {
@@ -853,9 +869,17 @@
       }
       snapping = true;
 
-      const waktuFoto = fmtWaktuLengkap(new Date().toISOString());
+      // Satu waktu dipakai untuk stamp foto, preview, dan nama file
+      // (sebelumnya bisa beda karena dihitung ulang saat simpan).
+      const waktuIso = new Date().toISOString();
+      const waktuFoto = fmtWaktuLengkap(waktuIso);
       const meta = await snapLokasi(waktuFoto);
       setTimeout(() => { snapping = false; }, 600);
+
+      // Tunggu font siap supaya stamp di foto sama dengan tampilan overlay.
+      if (document.fonts && document.fonts.ready) {
+        try { await document.fonts.ready; } catch (e) {}
+      }
 
       // Efek kamera: kilat + getar
       camFlash.classList.remove("on");
@@ -869,18 +893,21 @@
         id: Date.now(),
         img,
         lokasi: meta.lokasi,
+        waktuIso,
+        waktuFoto,
         baris: inBaris.value.trim(),
         catatan: inCatatan.value.trim(),
-        at: new Date().toISOString(),
+        at: waktuIso,
       });
     });
 
     btnRetake.addEventListener("click", tutupPreview);
     // Unduh foto langsung ke device (cuma download, bukan simpan ke galeri)
     function downloadShot(shot) {
+      // Nama file pakai waktu yang SAMA dengan stamp di foto.
       const name =
         "timekamera_" +
-        new Date(shot.at).toISOString().replace(/[:.]/g, "-") +
+        new Date(shot.waktuIso || shot.at).toISOString().replace(/[:.]/g, "-") +
         ".jpg";
       const a = document.createElement("a");
       a.href = shot.img;
@@ -901,8 +928,12 @@
       const reader = new FileReader();
       reader.onload = (ev) => {
         const img = new Image();
-        img.onload = () => {
-          const waktuFoto = fmtWaktuLengkap(new Date().toISOString());
+        img.onload = async () => {
+          const waktuIso = new Date().toISOString();
+          const waktuFoto = fmtWaktuLengkap(waktuIso);
+          if (document.fonts && document.fonts.ready) {
+            try { await document.fonts.ready; } catch (e) {}
+          }
           const meta = { waktu: waktuFoto, koordinat: lokasiKoordinat, lokasi: inLokasi.value.trim() };
           const dataUrl = shrink(img, 720, meta);
           if (!dataUrl) return;
@@ -910,9 +941,11 @@
             id: Date.now(),
             img: dataUrl,
             lokasi: meta.lokasi,
+            waktuIso,
+            waktuFoto,
             baris: inBaris.value.trim(),
             catatan: inCatatan.value.trim(),
-            at: new Date().toISOString(),
+            at: waktuIso,
           });
         };
         img.src = ev.target.result;
