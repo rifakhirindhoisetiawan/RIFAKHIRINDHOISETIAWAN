@@ -7,9 +7,12 @@
   <title>TIME KAMERA</title>
   <link rel="manifest" href="../manifest.json" />
   <meta content="#fffbf2" name="theme-color" />
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
   <link rel="stylesheet" href="../public/mori-style.css" />
   <style>
-      input,textarea,select,button{font-family:inherit}
+      /* Satu font untuk semua teks (Inter), termasuk tombol & info preview. */
+      html,body{font-family:Inter,"Segoe UI",system-ui,-apple-system,sans-serif}
+      button,input,select,textarea{font-family:inherit}
     /* Frame card ala menu kopi/index: bingkai 1.5px + radius 10px. */
     .menu-frame{
       width:100%;
