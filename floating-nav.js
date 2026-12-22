@@ -79,6 +79,14 @@
     '.fnModalCard .fnYa{border:1px solid #b91c1c;background:#b91c1c;color:#fff}',
     '.fnModalCard .fnUtama{border:1px solid #1a1917;background:#1a1917;color:#fffbf2}',
 
+    // Menu aksi titik tiga bersama (dipakai semua admin).
+    '.btn-dots{width:32px;height:32px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:1px solid rgba(26,25,23,.14);border-radius:8px;background:#f7f3e9;color:#1a1917;font-size:17px;font-weight:700;line-height:1;cursor:pointer}',
+    '.aksi-pop{position:fixed;z-index:10003;display:flex;flex-direction:row-reverse;align-items:center;gap:4px}',
+    '.aksi-pop[hidden]{display:none !important}',
+    '.aksi-pop button{width:32px;height:32px;padding:0;display:flex;align-items:center;justify-content:center;border:1px solid rgba(26,25,23,.14);border-radius:8px;background:#f7f3e9;color:#1a1917;font-size:15px;font-weight:700;line-height:1;cursor:pointer}',
+    '.aksi-pop button.danger{background:#b91c1c;color:#fff;border-color:#b91c1c}',
+    '.aksi-pop button svg{width:15px;height:15px;display:block}',
+
     // Banner minta izin notifikasi (muncul sekali saat aplikasi dibuka).
     '#fnIzinBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(18px,env(safe-area-inset-bottom)) + 52px);z-index:9998;width:min(340px,calc(100% - 28px));background:#f7f3e9;border:1.5px solid rgba(26,25,23,.3);border-radius:10px;padding:10px 12px;display:flex;align-items:center;gap:8px;box-shadow:0 6px 20px rgba(26,25,23,.16);font-family:Inter,"Segoe UI",system-ui,sans-serif}',
     '#fnIzinBar .t{flex:1;min-width:0;font-size:10px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;line-height:1.4;color:#1a1917}',
@@ -325,6 +333,45 @@
     daftarPush();
     tawarkanIzin();
   });
+
+  // Menu aksi titik tiga bersama:
+  //   menuAksi(tombolEl, [{ t: 'Edit', i: '✎', f: fn }, { t: 'Hapus', i: '×', d: true, f: fn }])
+  var popAksi = null;
+  window.menuAksi = function (el, aksi) {
+    if (!popAksi) {
+      popAksi = document.createElement('div');
+      popAksi.className = 'aksi-pop';
+      popAksi.hidden = true;
+      document.body.appendChild(popAksi);
+      var tutup = function () { popAksi.hidden = true; };
+      document.addEventListener('click', function (e) {
+        if (popAksi.hidden) return;
+        if (!popAksi.contains(e.target) && !e.target.closest('[data-menu]')) tutup();
+      });
+      window.addEventListener('scroll', tutup, true);
+      window.addEventListener('resize', tutup);
+    }
+    popAksi.innerHTML = '';
+    aksi.forEach(function (a) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      if (a.d) b.className = 'danger';
+      b.title = a.t || '';
+      b.setAttribute('aria-label', a.t || '');
+      b.innerHTML = a.i || '';
+      b.addEventListener('click', function () {
+        popAksi.hidden = true;
+        if (a.f) a.f();
+      });
+      popAksi.appendChild(b);
+    });
+    var r = el.getBoundingClientRect();
+    popAksi.hidden = false;
+    var w = popAksi.offsetWidth;
+    var h = popAksi.offsetHeight;
+    popAksi.style.top = Math.max(8, Math.min(window.innerHeight - h - 8, r.top + r.height / 2 - h / 2)) + 'px';
+    popAksi.style.left = Math.max(8, r.left - w - 6) + 'px';
+  };
 
   // Pengingat di dalam aplikasi: dipakai kalau notifikasi HP diblokir,
   // supaya pengingat tetap muncul tanpa harus ubah setelan browser.

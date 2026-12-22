@@ -364,13 +364,7 @@
   let all = [];
   const AKUN_TILE = 'admin';
 
-  // Wadah menu titik tiga (satu untuk semua baris, pola Admin KOPI).
-  const popAksi = document.createElement('div');
-  popAksi.className = 'note-pop';
-  popAksi.hidden = true;
-  document.body.appendChild(popAksi);
-  const tutupAksi = () => { popAksi.hidden = true; };
-
+  // Menu titik tiga per baris (pola Admin KOPI): buka catatan, foto, edit, hapus.
   function bukaMenuAksi(el, id) {
     const isAdminRow = id === AKUN_TILE;
     const aksi = [];
@@ -386,32 +380,9 @@
       aksi.push({ t: 'Edit', i: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>', f: () => isiForm(parseInt(id, 10)) });
       aksi.push({ t: 'Hapus', i: '&times;', d: true, f: () => hapusMenu(parseInt(id, 10)) });
     }
-    popAksi.innerHTML = '';
-    aksi.forEach((a) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'menu-act' + (a.d ? ' danger' : '');
-      b.title = a.t;
-      b.setAttribute('aria-label', a.t);
-      b.innerHTML = a.i;
-      b.addEventListener('click', () => { tutupAksi(); a.f(); });
-      popAksi.appendChild(b);
-    });
-    // Muncul di kiri tombol titik tiga, tidak keluar layar.
-    const r = el.getBoundingClientRect();
-    popAksi.hidden = false;
-    const w = popAksi.offsetWidth;
-    const h = popAksi.offsetHeight;
-    popAksi.style.top = Math.max(8, Math.min(window.innerHeight - h - 8, r.top + r.height / 2 - h / 2)) + 'px';
-    popAksi.style.left = Math.max(8, r.left - w - 6) + 'px';
+    window.menuAksi(el, aksi);
   }
 
-  document.addEventListener('click', (e) => {
-    if (popAksi.hidden) return;
-    if (!popAksi.contains(e.target) && !e.target.closest('[data-menu]')) tutupAksi();
-  });
-  window.addEventListener('scroll', tutupAksi, true);
-  window.addEventListener('resize', tutupAksi);
   const fotoAdminUrl = () => SUPABASE_URL + '/storage/v1/object/public/' + BUCKET + '/note/' + AKUN_TILE + '.jpg';
   const barisAdmin = { id: AKUN_TILE, title: 'ADMIN', slug: AKUN_TILE, isAdmin: true, foto_url: '' };
   const adaFoto = async (url) => { try { const r = await fetch(url, { method: 'HEAD' }); return r.ok; } catch { return false; } };
@@ -645,6 +616,6 @@
     </div>
   </div>
 </div>
-    <script src="../floating-nav.js?v=41" defer></script>
+    <script src="../floating-nav.js?v=42" defer></script>
 </body>
 </html>

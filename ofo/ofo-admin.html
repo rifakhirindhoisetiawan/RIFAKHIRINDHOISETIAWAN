@@ -565,8 +565,7 @@
           + '<td class="c-sat">' + esc(r.satuan) + "</td>"
           + '<td class="c-harga">' + esc(harga) + "</td>"
           + '<td class="c-aksi"><div class="acts">'
-            + '<button class="ico" type="button" data-edit="' + r.id + '" title="Edit" aria-label="Edit ' + esc(r.nama) + '">&#9998;</button>'
-            + '<button class="ico ico-danger" type="button" data-del="' + r.id + '" title="Hapus" aria-label="Hapus ' + esc(r.nama) + '">&times;</button>'
+            + '<button class="btn-dots" type="button" data-menu="' + r.id + '" title="Aksi" aria-label="Aksi">&#8942;</button>'
           + "</div></td>"
           + "</tr>"
         );
@@ -592,11 +591,15 @@
         }
         listEl.innerHTML = list.map(rowHtml).join("");
 
-        listEl.querySelectorAll("[data-edit]").forEach((b) => {
-          b.onclick = () => editRow(Number(b.dataset.edit));
-        });
-        listEl.querySelectorAll("[data-del]").forEach((b) => {
-          b.onclick = () => hapus(Number(b.dataset.del));
+        listEl.querySelectorAll("[data-menu]").forEach((b) => {
+          b.onclick = (e) => {
+            e.stopPropagation();
+            const id = Number(b.dataset.menu);
+            window.menuAksi(b, [
+              { t: 'Edit', i: '&#9998;', f: () => editRow(id) },
+              { t: 'Hapus', i: '&times;', d: true, f: () => hapus(id) },
+            ]);
+          };
         });
       }
 
@@ -719,5 +722,5 @@
       }
     </script>
  
-    <script src="../floating-nav.js?v=41" defer></script> </body>
+    <script src="../floating-nav.js?v=42" defer></script> </body>
 </html>

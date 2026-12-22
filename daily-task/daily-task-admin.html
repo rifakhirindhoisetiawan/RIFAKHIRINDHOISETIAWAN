@@ -184,6 +184,21 @@
 
     /* .acts: nilai sama persis dengan Admin Stok Opname (line 450) */
     .acts{display:flex;gap:6px;justify-content:flex-end}
+    /* Satu tombol titik tiga per baris (pola Admin KOPI / NOTE). */
+    .btn-dots{
+      width:32px;height:32px;padding:0;display:inline-flex;align-items:center;justify-content:center;
+      border:1px solid var(--mori-line);border-radius:8px;background:var(--mori-surface);
+      color:var(--mori-text);font-size:17px;font-weight:700;line-height:1;cursor:pointer;
+    }
+    .note-pop{position:fixed;z-index:150;display:flex;flex-direction:row-reverse;align-items:center;gap:4px}
+    .note-pop[hidden]{display:none !important}
+    .note-pop .menu-act{
+      width:32px;height:32px;padding:0;display:flex;align-items:center;justify-content:center;
+      border:1px solid var(--mori-line);border-radius:8px;background:var(--mori-surface);
+      color:var(--mori-text);font-size:15px;font-weight:700;line-height:1;cursor:pointer;
+    }
+    .note-pop .menu-act.danger{background:var(--mori-danger);color:#fff;border-color:var(--mori-danger)}
+    .note-pop .menu-act svg{width:15px;height:15px;display:block}
 
     /* Catatan hasil upload foto / sync. Default disembunyikan; pesan error
        muncul sebentar lalu hilang sendiri, jadi tidak nempel di bawah tabel. */
@@ -453,6 +468,20 @@
   import { supabase } from './supabase.js';
 
   const listEl = document.getElementById('list');
+
+  // Menu titik tiga per baris: buka, foto, edit, hapus.
+  function bukaMenuAksi(el, id) {
+    const isAdminRow = id === AKUN_TILE;
+    const aksi = [];
+    if (!isAdminRow) aksi.push({ t: 'Buka', i: '&#8594;', f: () => pilihMenu(parseInt(id, 10)) });
+    aksi.push({ t: 'Upload foto', i: '&#8593;', f: () => pilihFoto(isAdminRow ? AKUN_TILE : parseInt(id, 10)) });
+    if (!isAdminRow) {
+      aksi.push({ t: 'Edit', i: '&#9998;', f: () => editRow(parseInt(id, 10)) });
+      aksi.push({ t: 'Hapus', i: '&times;', d: true, f: () => delRow(parseInt(id, 10)) });
+    }
+    window.menuAksi(el, aksi);
+  }
+
   const f_title = document.getElementById('f_title');
   const btnAdd = document.getElementById('btnAdd');
   const fotoInput = document.getElementById('fotoInput');
@@ -735,9 +764,7 @@ function itemHtml(m, no) {
         <td class="c-foto">${fotoHtml}</td>
         <td class="c-aksi">
           <div class="acts">
-            <button type="button" class="ico" data-foto="${m.id}" title="${m.foto_url ? 'Ganti foto' : 'Upload foto'} ${title}" aria-label="${m.foto_url ? 'Ganti foto' : 'Upload foto'} ${title}">↑</button>
-            ${m.isAdmin ? '' : `<button type="button" class="ico" data-edit="${m.id}" title="Edit ${title}" aria-label="Edit ${title}">✎</button>
-            <button type="button" class="ico ico-danger" data-del="${m.id}" title="Hapus ${title}" aria-label="Hapus ${title}">✕</button>`}
+            <button type="button" class="btn-dots" data-menu="${m.id}" title="Aksi" aria-label="Aksi" aria-haspopup="true">&#8942;</button>
           </div>
         </td>
       </tr>`;
@@ -779,15 +806,12 @@ function itemHtml(m, no) {
       return;
     }
     listEl.innerHTML = rows.map((m, i) => itemHtml(m, i + 1)).join('');
-    listEl.querySelectorAll('[data-foto]').forEach(btn => {
-      btn.addEventListener('click', () => pilihFoto(btn.dataset.foto));
-    });
     const idDari = (v) => (v === AKUN_TILE ? AKUN_TILE : parseInt(v, 10));
-    listEl.querySelectorAll('[data-edit]').forEach(btn => {
-      btn.addEventListener('click', () => editRow(idDari(btn.dataset.edit)));
-    });
-    listEl.querySelectorAll('[data-del]').forEach(btn => {
-      btn.addEventListener('click', () => delRow(idDari(btn.dataset.del)));
+    listEl.querySelectorAll('[data-menu]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        bukaMenuAksi(btn, btn.dataset.menu);
+      });
     });
     // Klik baris menu = buka tabel kegiatan (pemilih menu, seperti di
     // Admin Stok Opname). Baris ADMIN bukan record menu, jadi tidak bisa diklik.
@@ -1060,6 +1084,6 @@ function itemHtml(m, no) {
 
   load();
 </script>
-    <script src="../floating-nav.js?v=41" defer></script>
+    <script src="../floating-nav.js?v=42" defer></script>
 </body>
 </html>

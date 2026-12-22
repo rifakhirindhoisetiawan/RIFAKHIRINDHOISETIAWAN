@@ -162,7 +162,7 @@ function statusOf(r){const n=daysLeft(r.exp_date);if(n===null) return {key:'none
 function fmtDate(v){if(!v) return '—';const d=new Date(v);if(isNaN(d.getTime())) return v;return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();}
 function rowHtml(r,i){
 const st=statusOf(r);
- return '<tr data-id="'+r.id+'"><td class="c-no">'+(i+1)+'</td><td class="c-nama"><div class="nama">'+esc(r.name||'—')+'</div></td><td class="c-plu">'+esc(r.plu||'—')+'</td><td class="c-rh">'+esc(r.rh!=null?r.rh+'h':'—')+'</td><td class="c-exp">'+fmtDate(r.exp_date)+'</td><td class="c-sisa"><span class="badge '+st.key+'">'+esc(st.label)+'</span></td><td class="c-aksi"><div class="acts"><button class="ico" data-edit="'+r.id+'" title="Edit">✎</button><button class="ico ico-danger" data-del="'+r.id+'" title="Hapus">✕</button></div></td></tr>';
+ return '<tr data-id="'+r.id+'"><td class="c-no">'+(i+1)+'</td><td class="c-nama"><div class="nama">'+esc(r.name||'—')+'</div></td><td class="c-plu">'+esc(r.plu||'—')+'</td><td class="c-rh">'+esc(r.rh!=null?r.rh+'h':'—')+'</td><td class="c-exp">'+fmtDate(r.exp_date)+'</td><td class="c-sisa"><span class="badge '+st.key+'">'+esc(st.label)+'</span></td><td class="c-aksi"><div class="acts"><button class="btn-dots" data-menu="'+r.id+'" title="Aksi" aria-label="Aksi">&#8942;</button></div></td></tr>';
 }
 function render(){
  const q=searchEl.value.trim().toLowerCase();
@@ -181,10 +181,8 @@ const retur=filtered.filter(r=>{const k=statusOf(r).key; return k==='expired'||k
 document.getElementById('returCount').textContent=retur.length+' PRODUK';
 if(!retur.length){ returList.innerHTML='<tr><td colspan="7"><div class="empty">Tidak ada barang retur</div></td></tr>'; }
 else { returList.innerHTML=retur.map((r,i)=>rowHtml(r,i)).join(''); }
-listEl.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editRow(parseInt(b.dataset.edit,10)));
-listEl.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>delRow(parseInt(b.dataset.del,10)));
-returList.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editRow(parseInt(b.dataset.edit,10)));
-returList.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>delRow(parseInt(b.dataset.del,10)));
+listEl.querySelectorAll('[data-menu]').forEach(b=>b.onclick=(e)=>{ e.stopPropagation(); const id=parseInt(b.dataset.menu,10); window.menuAksi(b,[{t:'Edit',i:'&#9998;',f:()=>editRow(id)},{t:'Hapus',i:'&times;',d:true,f:()=>delRow(id)}]); });
+returList.querySelectorAll('[data-menu]').forEach(b=>b.onclick=(e)=>{ e.stopPropagation(); const id=parseInt(b.dataset.menu,10); window.menuAksi(b,[{t:'Edit',i:'&#9998;',f:()=>editRow(id)},{t:'Hapus',i:'&times;',d:true,f:()=>delRow(id)}]); });
 }
 async function load(){
 const{data,error}=await supabase.from(TABLE).select('*').order('exp_date',{ascending:true,nullsFirst:false});
@@ -261,6 +259,6 @@ let rtTimer=null;
 try{ supabase.channel('exp_admin').on('postgres_changes',{event:'*',schema:'public',table:TABLE},()=>{clearTimeout(rtTimer);rtTimer=setTimeout(()=>load(),400);}).subscribe(); }catch{}
 load();
 </script>
-    <script src="../floating-nav.js?v=41" defer></script>
+    <script src="../floating-nav.js?v=42" defer></script>
 </body>
 </html>
