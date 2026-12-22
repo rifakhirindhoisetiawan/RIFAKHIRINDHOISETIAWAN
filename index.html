@@ -277,15 +277,15 @@
       .menu-frame .menu-list {
         padding: 14px;
       }
-      /* Penanda versi kecil di bawah daftar menu. */
+      /* Penanda versi kecil di bawah kotak tanggal. */
       .app-versi {
-        padding: 0 14px 10px;
+        padding: 0 2px 8px;
         font-size: 8px;
         font-weight: 700;
         letter-spacing: 1px;
         text-transform: uppercase;
         color: var(--mori-text-2);
-        text-align: center;
+        text-align: left;
         font-family: Inter, Segoe UI, system-ui, -apple-system, sans-serif;
       }
 
@@ -640,10 +640,11 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.8V4h6v6.8l2 3.2H7l2-3.2z"/></svg>
         </button>
       </div>
+      <!-- Penanda versi kecil di bawah tanggal: naikkan tiap ada perubahan
+           (lihat AGENTS.md). -->
+      <div class="app-versi" id="appVersi"></div>
       <div class="menu-frame">
         <div class="menu-list" id="menuList"></div>
-        <!-- Penanda versi: naikkan tiap ada perubahan (lihat AGENTS.md). -->
-        <div class="app-versi" id="appVersi"></div>
       </div>
     </div>
     <script type="module">
@@ -658,7 +659,7 @@
 
       // Penanda versi di bawah grid: naikkan tiap ada perubahan
       // (aturan di AGENTS.md) supaya gampang cek versi di HP.
-      const VERSI_APP = "v43 · 22 Des 2026";
+      const VERSI_APP = "v44 · 22 Des 2026";
       const versiEl = document.getElementById("appVersi");
       if (versiEl) versiEl.textContent = "MyLove " + VERSI_APP;
 
