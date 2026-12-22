@@ -25,6 +25,10 @@
     'a,button,[role="button"],input,label,select{touch-action:manipulation}',
     // Atribut hidden harus menang dari display:flex/grid milik halaman.
     '[hidden]{display:none !important}',
+    // Toast SERAGAM di semua menu: bentuk & warna sama, posisi tetap
+    // milik halaman masing-masing.
+    '.toast, .custom-toast, #toast{background:#1a1917 !important;color:#fffbf2 !important;border:1px solid rgba(255,251,242,.22) !important;border-radius:999px !important;box-shadow:0 6px 20px rgba(26,25,23,.22) !important;font-family:Inter,"Segoe UI",system-ui,sans-serif !important;font-size:10px !important;font-weight:700 !important;letter-spacing:.6px !important;text-transform:uppercase !important;padding:10px 16px !important;line-height:1.4 !important;text-align:center !important;max-width:88vw !important}',
+    '.custom-toast.err{background:#fdf1f1 !important;color:#b91c1c !important;border-color:#b91c1c !important}',
     // Animasi shimmer di tile menu berhenti setelah gambarnya termuat
     // (kalau dibiarkan terus, HP repaint tanpa henti).
     '.icon-box:has(img.loaded){animation:none !important}',
