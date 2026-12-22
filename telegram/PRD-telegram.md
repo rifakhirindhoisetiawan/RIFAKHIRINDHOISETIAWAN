@@ -9,8 +9,11 @@ aslinya Tauri/Rust, tidak bisa jalan di PWA).
 1. Buat bot di @BotFather → dapat TOKEN.
 2. Kirim pesan apa saja ke bot, chat ID bisa dilihat lewat @userinfobot
    (atau `getUpdates`).
-3. Di menu: **SET BOT** → isi token + chat ID → SIMPAN.
-   Disimpan di `localStorage` HP itu (`mylove_tg_cfg_v1`) — tidak di repo.
+3. Di menu: **SET BOT** → isi NAMA RUANG + token + chat ID → SIMPAN.
+   Boleh banyak ruang (beda bot / beda chat room); tap nama ruang untuk
+   memilih yang aktif, **×** untuk menghapus. Disimpan di `localStorage`
+   HP itu (`mylove_tg_ruang_v1`) — tidak di repo. Setelan lama
+   (`mylove_tg_cfg_v1`) otomatis dipindah jadi ruang "UTAMA".
 
 ## Fitur
 
