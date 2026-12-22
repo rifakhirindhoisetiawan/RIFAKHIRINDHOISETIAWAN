@@ -123,7 +123,7 @@
     .c-foto{width:60px;text-align:center}
     .menu-table td.c-foto{padding:3px 6px !important}
     .c-aksi{
-      width:124px;text-align:right;padding-right:10px !important;
+      width:52px;text-align:right;padding-right:10px !important;
       position:sticky;right:0;background:var(--mori-bg);
     }
     .menu-table thead th.c-aksi{background:var(--mori-surface);z-index:2}
@@ -183,6 +183,21 @@
        latar krem, teks gelap, garis tipis. Tombol hapus tetap merah.
        ============================================================ */
     .acts{display:flex;gap:6px;justify-content:flex-end}
+    /* Satu tombol titik tiga per baris (pola Admin KOPI). */
+    .btn-dots{
+      width:32px;height:32px;padding:0;display:inline-flex;align-items:center;justify-content:center;
+      border:1px solid var(--mori-line);border-radius:8px;background:var(--mori-surface);
+      color:var(--mori-text);font-size:17px;font-weight:700;line-height:1;cursor:pointer;
+    }
+    .note-pop{position:fixed;z-index:150;display:flex;flex-direction:row-reverse;align-items:center;gap:4px}
+    .note-pop[hidden]{display:none !important}
+    .note-pop .menu-act{
+      width:32px;height:32px;padding:0;display:flex;align-items:center;justify-content:center;
+      border:1px solid var(--mori-line);border-radius:8px;background:var(--mori-surface);
+      color:var(--mori-text);font-size:15px;font-weight:700;line-height:1;cursor:pointer;
+    }
+    .note-pop .menu-act.danger{background:var(--mori-danger);color:#fff;border-color:var(--mori-danger)}
+    .note-pop .menu-act svg{width:15px;height:15px;display:block}
     .ico{
       width:32px !important;height:32px !important;flex:0 0 32px !important;
       min-height:32px !important;max-height:32px !important;
@@ -348,6 +363,55 @@
 
   let all = [];
   const AKUN_TILE = 'admin';
+
+  // Wadah menu titik tiga (satu untuk semua baris, pola Admin KOPI).
+  const popAksi = document.createElement('div');
+  popAksi.className = 'note-pop';
+  popAksi.hidden = true;
+  document.body.appendChild(popAksi);
+  const tutupAksi = () => { popAksi.hidden = true; };
+
+  function bukaMenuAksi(el, id) {
+    const isAdminRow = id === AKUN_TILE;
+    const aksi = [];
+    if (!isAdminRow) {
+      aksi.push({
+        t: 'Buka catatan',
+        i: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+        f: () => { location.href = 'note-view.html?id=' + encodeURIComponent(id); },
+      });
+    }
+    aksi.push({ t: 'Upload foto', i: '&#8593;', f: () => pilihFoto(isAdminRow ? AKUN_TILE : parseInt(id, 10)) });
+    if (!isAdminRow) {
+      aksi.push({ t: 'Edit', i: '&#9998;', f: () => isiForm(parseInt(id, 10)) });
+      aksi.push({ t: 'Hapus', i: '&times;', d: true, f: () => hapusMenu(parseInt(id, 10)) });
+    }
+    popAksi.innerHTML = '';
+    aksi.forEach((a) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'menu-act' + (a.d ? ' danger' : '');
+      b.title = a.t;
+      b.setAttribute('aria-label', a.t);
+      b.innerHTML = a.i;
+      b.addEventListener('click', () => { tutupAksi(); a.f(); });
+      popAksi.appendChild(b);
+    });
+    // Muncul di kiri tombol titik tiga, tidak keluar layar.
+    const r = el.getBoundingClientRect();
+    popAksi.hidden = false;
+    const w = popAksi.offsetWidth;
+    const h = popAksi.offsetHeight;
+    popAksi.style.top = Math.max(8, Math.min(window.innerHeight - h - 8, r.top + r.height / 2 - h / 2)) + 'px';
+    popAksi.style.left = Math.max(8, r.left - w - 6) + 'px';
+  }
+
+  document.addEventListener('click', (e) => {
+    if (popAksi.hidden) return;
+    if (!popAksi.contains(e.target) && !e.target.closest('[data-menu]')) tutupAksi();
+  });
+  window.addEventListener('scroll', tutupAksi, true);
+  window.addEventListener('resize', tutupAksi);
   const fotoAdminUrl = () => SUPABASE_URL + '/storage/v1/object/public/' + BUCKET + '/note/' + AKUN_TILE + '.jpg';
   const barisAdmin = { id: AKUN_TILE, title: 'ADMIN', slug: AKUN_TILE, isAdmin: true, foto_url: '' };
   const adaFoto = async (url) => { try { const r = await fetch(url, { method: 'HEAD' }); return r.ok; } catch { return false; } };
@@ -423,30 +487,18 @@
              '<td class="c-kat"><div class="kat">'+catLabel+'</div></td>' +
              '<td class="c-foto">'+thumb+'</td>' +
              '<td class="c-aksi"><div class="acts">' +
-                '<button type="button" class="ico" data-foto="'+idAtas+'" title="'+ (m.foto_url ? 'Ganti foto' : 'Upload foto') +'" aria-label="Upload foto">&#8593;</button>' +
-                (isAdmin ? '' : '<button type="button" class="ico" data-edit="'+idAtas+'" title="Edit" aria-label="Edit">&#9998;</button>') +
-                (isAdmin ? '' : '<button type="button" class="ico ico-danger" data-del="'+idAtas+'" title="Hapus" aria-label="Hapus">&times;</button>') +
+                '<button type="button" class="btn-dots" data-menu="'+idAtas+'" title="Aksi" aria-label="Aksi" aria-haspopup="true">&#8942;</button>' +
               '</div></td>' +
              '</tr>';
     }).join('');
 
-    // Aksi per baris langsung: upload foto & edit — tanpa menu titik 3.
-    listEl.querySelectorAll('[data-foto]').forEach(b=>{
-      b.addEventListener('click', () => {
-        const id = b.dataset.foto;
-        pilihFoto(id === AKUN_TILE ? AKUN_TILE : parseInt(id, 10));
+    // Menu titik tiga per baris (pola Admin KOPI): buka catatan, foto,
+    // edit, hapus.
+    listEl.querySelectorAll('[data-menu]').forEach(b=>{
+      b.addEventListener('click', (e) => {
+        e.stopPropagation();
+        bukaMenuAksi(b, b.dataset.menu);
       });
-    });
-    listEl.querySelectorAll('[data-edit]').forEach(b=>{
-      b.addEventListener('click', () => {
-        const id = parseInt(b.dataset.edit, 10);
-        if (!isNaN(id)) isiForm(id);
-      });
-    });
-
-    // Tombol hapus langsung per baris — cukup konfirmasi lewat modal.
-    listEl.querySelectorAll('[data-del]').forEach(b=>{
-      b.addEventListener('click', () => hapusMenu(parseInt(b.dataset.del, 10)));
     });
 
     // Klik 2x pada baris menu (kecuali baris ADMIN) -> buka halaman catatannya.
