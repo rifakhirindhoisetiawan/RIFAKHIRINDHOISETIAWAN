@@ -3,6 +3,7 @@
 | File | Isi |
 |---|---|
 | `telegram.html` | Kirim/unduh/hapus file lewat Telegram Bot API. |
+| `drive.html` | Drive akun Telegram (MTProto): login akun, jelajah chat, kirim/unduh file besar. |
 | `setup.sql` | Tabel `telegram_files` (metadata) — jalankan di Supabase. |
 | `PRD-telegram.md` | Spesifikasi final. |
 | `README-telegram.md` | File ini. |

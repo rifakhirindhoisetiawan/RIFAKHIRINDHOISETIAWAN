@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <link rel="preconnect" href="https://esm.sh" crossorigin />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>DRIVE</title>
+    <link rel="manifest" href="../manifest.json" />
+    <meta name="theme-color" content="#fffbf2" />
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
+    <style>
+      input,textarea,select,button{font-family:inherit}
+      *{margin:0;padding:0;box-sizing:border-box}
+      :root{--mori-bg:#fffbf2;--mori-surface:#f7f3e9;--mori-text:#1a1917;--mori-text-2:#6e6a64;--mori-line:rgba(26,25,23,.14)}
+      html,body{width:100%;background:var(--mori-bg);color:var(--mori-text);font-family:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+      body{padding:12px 18px 110px;max-width:100%;overflow-x:auto}
+      .wrap{width:100%;max-width:800px;margin:0 auto}
+      ::-webkit-scrollbar{width:0;height:0}
+      *{scrollbar-width:none;-ms-overflow-style:none}
+
+      .card{border:1.5px solid rgba(26,25,23,.3);border-radius:10px;background:var(--mori-bg);padding:14px;margin-bottom:14px}
+      .card h2{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--mori-text-2);margin-bottom:10px}
+      .inp{width:100%;height:40px;border:1px solid var(--mori-line);border-radius:8px;background:#fff;color:var(--mori-text);font-size:13px;font-weight:700;padding:0 12px;outline:none;margin-bottom:8px;-webkit-appearance:none;appearance:none}
+      .inp:focus{background:#fffdf7;border-color:rgba(26,25,23,.35)}
+      .btn{height:34px;padding:0 14px;border:1px solid var(--mori-line);border-radius:8px;background:#fff;color:var(--mori-text);font-size:10px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+      .btn.primary{background:var(--mori-text);color:var(--mori-bg);border-color:var(--mori-text)}
+      .btn[disabled]{opacity:.45;cursor:not-allowed}
+      .btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+      .hint{font-size:10px;font-weight:700;letter-spacing:.4px;color:var(--mori-text-2);line-height:1.6;margin-top:4px}
+      .status{font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--mori-text-2);margin-top:8px;min-height:12px;line-height:1.6}
+
+      .baris{display:flex;gap:8px;flex-wrap:wrap}
+      .baris .inp{flex:1;min-width:100px;margin:0}
+
+      .table-wrap{border:1.5px solid rgba(26,25,23,.3);border-radius:10px;background:var(--mori-bg);overflow-x:auto}
+      .menu-table{width:100%;min-width:520px;table-layout:fixed;border-collapse:collapse;font-size:12px;background:var(--mori-surface)}
+      .menu-table th{background:var(--mori-surface);color:var(--mori-text);font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;text-align:left;height:34px;padding:0 8px;border-bottom:1px solid var(--mori-line)}
+      .menu-table td{height:46px;padding:6px 8px;background:var(--mori-bg);vertical-align:middle;border-bottom:1px solid var(--mori-line)}
+      .menu-table tbody tr:last-child td{border-bottom:none}
+      .c-no{width:32px;text-align:center;color:var(--mori-text-2);font-size:11px}
+      .c-ukuran{width:74px;text-align:center}
+      .c-aksi{width:56px;text-align:center}
+      .nm{font-weight:700;font-size:11px;text-transform:uppercase;line-height:1.3;word-break:break-word}
+      .meta{font-size:9px;color:var(--mori-text-2);font-weight:700;margin-top:2px}
+      .act{width:30px;height:30px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--mori-line);border-radius:8px;background:#fff;color:var(--mori-text);cursor:pointer}
+      .act svg{width:14px;height:14px;display:block}
+      .empty{font-size:11px;font-weight:700;color:var(--mori-text-2);letter-spacing:1px;text-transform:uppercase;text-align:center;padding:30px 10px}
+
+      #toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%) translateY(12px);background:#1a1917;color:#fffbf2;font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;padding:10px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:1001;max-width:90vw;text-align:center}
+      #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <!-- LOGIN -->
+      <div class="card" id="loginCard">
+        <h2>Masuk Akun Telegram (MTProto)</h2>
+        <input id="fApiId" class="inp" type="number" inputmode="numeric" placeholder="API ID" autocomplete="off" />
+        <input id="fApiHash" class="inp" type="text" placeholder="API HASH" autocomplete="off" spellcheck="false" />
+        <input id="fNomor" class="inp" type="tel" placeholder="NOMOR HP (+62...)" autocomplete="off" />
+        <div class="btn-row">
+          <button id="btnKode" class="btn primary" type="button">Kirim Kode</button>
+        </div>
+        <div id="kodeBox" hidden style="margin-top:10px">
+          <input id="fKode" class="inp" type="text" inputmode="numeric" placeholder="KODE OTP" autocomplete="one-time-code" />
+          <input id="fSandi" class="inp" type="password" placeholder="SANDI 2FA (kalau ada)" autocomplete="off" hidden />
+          <div class="btn-row">
+            <button id="btnMasuk" class="btn primary" type="button">Masuk</button>
+          </div>
+        </div>
+        <p class="hint">
+          Buat API ID/HASH di <b>my.telegram.org</b> → API development tools.
+          Kode OTP dikirim ke aplikasi Telegram-mu. Data login hanya disimpan di HP ini.
+        </p>
+        <div class="status" id="loginStatus"></div>
+      </div>
+
+      <!-- DRIVE -->
+      <div id="driveArea" hidden>
+        <div class="card">
+          <h2>Drive</h2>
+          <div class="baris">
+            <select id="fChat" class="inp"></select>
+            <button id="btnChat" class="btn" type="button">Buka</button>
+          </div>
+          <div class="btn-row" style="margin-top:10px">
+            <input id="fileInput" type="file" multiple hidden />
+            <button id="btnUpload" class="btn primary" type="button">+ Kirim File</button>
+            <button id="btnMuat" class="btn" type="button">↻</button>
+            <button id="btnKeluar" class="btn" type="button" style="margin-left:auto">Keluar</button>
+          </div>
+          <div class="status" id="driveStatus"></div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="menu-table">
+            <colgroup><col style="width:32px" /><col /><col style="width:74px" /><col style="width:56px" /></colgroup>
+            <thead>
+              <tr><th class="c-no">No</th><th>File</th><th class="c-ukuran">Ukuran</th><th class="c-aksi">Aksi</th></tr>
+            </thead>
+            <tbody id="list"><tr><td colspan="4"><div class="empty">Pilih chat dulu</div></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" role="status" aria-live="polite"></div>
+
+    <script type="module">
+      const LIB = 'https://esm.sh/telegram@2.26.22';
+      const K_SESI = 'mylove_mt_sesi_v1';
+      const K_API = 'mylove_mt_api_v1';
+
+      const toastEl = document.getElementById('toast');
+      let toastTimer = null;
+      function toast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('on');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('on'), 2600);
+      }
+      const st = (id, msg) => { document.getElementById(id).textContent = msg || ''; };
+      const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      const ukuran = (n) => {
+        n = Number(n) || 0;
+        if (n >= 1048576) return (n / 1048576).toFixed(1) + ' MB';
+        if (n >= 1024) return Math.round(n / 1024) + ' KB';
+        return n + ' B';
+      };
+
+      let lib = null;
+      let client = null;
+      let phoneCodeHash = '';
+      let nomorHp = '';
+      let dialogList = [];
+      let chatAktif = null;
+      let pesanList = [];
+
+      function simpanApi() {
+        try {
+          localStorage.setItem(K_API, JSON.stringify({
+            apiId: document.getElementById('fApiId').value.trim(),
+            apiHash: document.getElementById('fApiHash').value.trim(),
+          }));
+        } catch (e) {}
+      }
+      function bacaApi() {
+        try { return JSON.parse(localStorage.getItem(K_API) || 'null') || {}; } catch (e) { return {}; }
+      }
+
+      async function muatLib() {
+        if (!lib) lib = await import(LIB);
+        return lib;
+      }
+
+      async function buatClient(sesi) {
+        const m = await muatLib();
+        const api = bacaApi();
+        const apiId = Number(api.apiId);
+        if (!apiId || !api.apiHash) throw new Error('API ID/HASH belum diisi');
+        const c = new m.TelegramClient(new m.sessions.StringSession(sesi || ''), apiId, api.apiHash, {
+          connectionRetries: 5,
+          useWSS: true,
+        });
+        await c.connect();
+        return c;
+      }
+
+      async function kirimKode() {
+        const api = bacaApi();
+        nomorHp = document.getElementById('fNomor').value.trim();
+        if (!api.apiId || !api.apiHash) { toast('Isi API ID & HASH'); return; }
+        if (!nomorHp) { toast('Isi nomor HP'); return; }
+        st('loginStatus', 'MENGHUBUNGKAN…');
+        try {
+          client = await buatClient('');
+          const hasil = await client.sendCode({ apiId: Number(api.apiId), apiHash: api.apiHash }, nomorHp);
+          phoneCodeHash = hasil.phoneCodeHash;
+          document.getElementById('kodeBox').hidden = false;
+          document.getElementById('fKode').focus();
+          st('loginStatus', 'KODE DIKIRIM — CEK TELEGRAM');
+        } catch (e) {
+          st('loginStatus', 'GAGAL: ' + (e.message || e));
+        }
+      }
+
+      async function masuk() {
+        const kode = document.getElementById('fKode').value.trim();
+        if (!kode) { toast('Isi kode OTP'); return; }
+        const m = await muatLib();
+        st('loginStatus', 'MASUK…');
+        try {
+          await client.invoke(new m.Api.auth.SignIn({
+            phoneNumber: nomorHp,
+            phoneCodeHash: phoneCodeHash,
+            phoneCode: kode,
+          }));
+          await selesaiMasuk();
+        } catch (e) {
+          const pesan = String((e && (e.errorMessage || e.message)) || e);
+          if (pesan.indexOf('SESSION_PASSWORD_NEEDED') >= 0) {
+            const sandiEl = document.getElementById('fSandi');
+            sandiEl.hidden = false;
+            sandiEl.focus();
+            if (!sandiEl.value) { st('loginStatus', 'MASUKKAN SANDI 2FA'); return; }
+            try {
+              const pwd = await client.invoke(new m.Api.account.GetPassword());
+              await client.invoke(new m.Api.auth.CheckPassword({ password: await m.password.computeCheck(pwd, sandiEl.value) }));
+              await selesaiMasuk();
+            } catch (e2) {
+              st('loginStatus', 'SANDI SALAH: ' + (e2.message || e2));
+            }
+          } else {
+            st('loginStatus', 'GAGAL: ' + pesan);
+          }
+        }
+      }
+
+      async function selesaiMasuk() {
+        try { localStorage.setItem(K_SESI, client.session.save()); } catch (e) {}
+        document.getElementById('loginCard').hidden = true;
+        document.getElementById('driveArea').hidden = false;
+        const me = await client.getMe();
+        st('driveStatus', 'MASUK SEBAGAI ' + (me.firstName || me.username || me.id));
+        await muatDialog();
+      }
+
+      async function muatDialog() {
+        try {
+          dialogList = await client.getDialogs({ limit: 100 });
+          const sel = document.getElementById('fChat');
+          sel.innerHTML = dialogList.map((d, i) =>
+            '<option value="' + i + '">' + esc(d.title || d.name || ('Chat ' + d.id)) + '</option>'
+          ).join('');
+          if (dialogList.length) bukaChat(0);
+        } catch (e) {
+          st('driveStatus', 'GAGAL DIALOG: ' + (e.message || e));
+        }
+      }
+
+      function bukaChat(i) {
+        const d = dialogList[i];
+        if (!d) return;
+        chatAktif = d;
+        muatPesan();
+      }
+
+      function infoMedia(msg) {
+        if (!msg) return null;
+        if (msg.document) {
+          const f = msg.file || {};
+          return { nama: f.name || ('file-' + msg.id), ukuran: f.size || 0, jenis: f.mimeType || 'file' };
+        }
+        if (msg.photo) {
+          const f = msg.file || {};
+          return { nama: 'foto-' + msg.id + '.jpg', ukuran: f.size || 0, jenis: 'image/jpeg' };
+        }
+        return null;
+      }
+
+      async function muatPesan() {
+        if (!chatAktif) return;
+        st('driveStatus', 'MEMUAT FILE…');
+        try {
+          pesanList = await client.getMessages(chatAktif.entity, { limit: 100 });
+          render();
+          st('driveStatus', chatAktif.title + ' · ' + pesanList.filter((m) => infoMedia(m)).length + ' file');
+        } catch (e) {
+          st('driveStatus', 'GAGAL: ' + (e.message || e));
+        }
+      }
+
+      const ICO_DL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
+
+      function render() {
+        const files = pesanList.filter((m) => infoMedia(m));
+        const body = document.getElementById('list');
+        if (!files.length) {
+          body.innerHTML = '<tr><td colspan="4"><div class="empty">Belum ada file</div></td></tr>';
+          return;
+        }
+        body.innerHTML = files.map((m, i) => {
+          const f = infoMedia(m);
+          return '<tr>' +
+            '<td class="c-no">' + (i + 1) + '</td>' +
+            '<td><div class="nm">' + esc(f.nama) + '</div><div class="meta">' + new Date(m.date * 1000).toLocaleDateString('id-ID') + '</div></td>' +
+            '<td class="c-ukuran"><span class="meta">' + ukuran(f.ukuran) + '</span></td>' +
+            '<td class="c-aksi"><button class="act" type="button" data-dl="' + m.id + '" title="Unduh" aria-label="Unduh">' + ICO_DL + '</button></td>' +
+          '</tr>';
+        }).join('');
+        body.querySelectorAll('[data-dl]').forEach((b) => {
+          b.addEventListener('click', () => unduh(Number(b.dataset.dl)));
+        });
+      }
+
+      async function unduh(id) {
+        const msg = pesanList.find((m) => m.id === id);
+        if (!msg) return;
+        const f = infoMedia(msg);
+        st('driveStatus', 'MENGUNDUH ' + f.nama + '…');
+        try {
+          const data = await client.downloadMedia(msg);
+          const blob = new Blob([data], { type: f.jenis });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = f.nama;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+          st('driveStatus', 'TERUNDUH: ' + f.nama);
+        } catch (e) {
+          st('driveStatus', 'GAGAL UNDUH: ' + (e.message || e));
+        }
+      }
+
+      document.getElementById('fileInput').addEventListener('change', async () => {
+        const input = document.getElementById('fileInput');
+        const daftar = Array.from(input.files || []);
+        input.value = '';
+        if (!daftar.length || !chatAktif) return;
+        for (const f of daftar) {
+          st('driveStatus', 'MENGIRIM ' + f.name + '…');
+          try {
+            await client.sendFile(chatAktif.entity, { file: f, caption: f.name, forceDocument: true });
+            toast('Terkirim: ' + f.name);
+          } catch (e) {
+            st('driveStatus', 'GAGAL KIRIM: ' + (e.message || e));
+            return;
+          }
+        }
+        muatPesan();
+      });
+
+      document.getElementById('btnKode').addEventListener('click', () => { simpanApi(); kirimKode(); });
+      document.getElementById('btnMasuk').addEventListener('click', masuk);
+      document.getElementById('btnChat').addEventListener('click', () => bukaChat(Number(document.getElementById('fChat').value) || 0));
+      document.getElementById('btnUpload').addEventListener('click', () => document.getElementById('fileInput').click());
+      document.getElementById('btnMuat').addEventListener('click', muatPesan);
+      document.getElementById('btnKeluar').addEventListener('click', async () => {
+        if (!(await konfirmasiHapus('Keluar dari akun Telegram ini?'))) return;
+        try { await client.logOut(); } catch (e) {}
+        try { localStorage.removeItem(K_SESI); } catch (e) {}
+        location.reload();
+      });
+
+      // Isi API yang tersimpan.
+      const api = bacaApi();
+      if (api.apiId) document.getElementById('fApiId').value = api.apiId;
+      if (api.apiHash) document.getElementById('fApiHash').value = api.apiHash;
+
+      // Sambung otomatis kalau sesi tersimpan.
+      (async () => {
+        let sesi = '';
+        try { sesi = localStorage.getItem(K_SESI) || ''; } catch (e) {}
+        if (!sesi) return;
+        st('loginStatus', 'MENYAMBUNGKAN SESI…');
+        try {
+          client = await buatClient(sesi);
+          await selesaiMasuk();
+        } catch (e) {
+          st('loginStatus', 'SESI GAGAL: ' + (e.message || e));
+        }
+      })();
+    </script>
+    <script src="../floating-nav.js?v=36" defer></script>
+  </body>
+</html>
