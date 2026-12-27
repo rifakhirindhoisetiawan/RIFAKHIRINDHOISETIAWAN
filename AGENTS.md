@@ -25,7 +25,8 @@
 
 ## Gaya
 
-- Tema Mori: krem `#fffbf2` / `#f7f3e9`, teks `#1a1917`.
+- Tema: putih `#ffffff` untuk bg/surface (semua menu & tabel admin),
+  teks `#1a1917`.
 - Garis: 1px `rgba(26,25,23,.14)`; bingkai tabel 1.5px `rgba(26,25,23,.3)`;
   radius 10px. Font Inter.
 - Halaman admin/tabel mengikuti pola STORAGE (`storage/storage.html`).

@@ -124,7 +124,7 @@ body {
   border-bottom: 0;
 }
 .tabel tbody tr:hover td {
-  background: #faf6ea;
+  background: #ffffff;
 }
 .c-plu {
   width: 96px;
@@ -169,7 +169,7 @@ body {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.badge-kopi { background: #efe6d6; }
+.badge-kopi { background: #ffffff; }
 .badge-nonkopi { background: #e9e2ef; }
 .badge-juice { background: #e3eadd; }
 .badge-ice { background: #dfe8ec; }
@@ -188,7 +188,7 @@ body {
 .c-foto .thumb img { filter: saturate(0.4) brightness(1.04); }
 /* Belum ada foto -> motif garis putus-putus krem */
 .c-foto .thumb.kosong {
-  background: repeating-linear-gradient(45deg, #ffffff 0 5px, #ece6d6 5px 10px);
+  background: repeating-linear-gradient(45deg, #ffffff 0 5px, #ffffff 5px 10px);
   border-color: var(--mori-line);
 }
 

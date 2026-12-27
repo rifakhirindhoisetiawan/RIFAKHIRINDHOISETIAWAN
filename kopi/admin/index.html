@@ -362,7 +362,7 @@
     .bahan-add-head svg,.btn-save-icon.btn-save-head svg{width:14px;height:14px}
     .btn-save-icon.btn-save-head,.btn-save-icon.btn-save-head:active{transform:none;opacity:1}
     .btn-save-icon.btn-save-head:active{transform:scale(.94)}
-    .btn-save-icon:disabled{background:#e5e0d2 !important;border-color:var(--mori-line) !important;
+    .btn-save-icon:disabled{background:#ffffff !important;border-color:var(--mori-line) !important;
       color:var(--mori-text-2) !important;box-shadow:none !important;opacity:1}
 
     /* ===== TAB BAR ===== */
@@ -474,7 +474,7 @@
       background:var(--mori-surface) !important;
     }
     .top-wrap .foto-box{border-radius:0 !important}
-    .foto-box:active{background:#efe9da !important}
+    .foto-box:active{background:#ffffff !important}
     .foto-empty{color:var(--mori-text-2) !important}
     .foto-empty span{color:var(--mori-text) !important;font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;
       font-size:11px;letter-spacing:1px;text-transform:uppercase}
@@ -809,25 +809,25 @@
        Admin Stok Opname. Menggantikan kotak foto + tabel PLU bertumpuk.
        Tombol + di ujung = tambah/simpan (berubah ✓ saat sedang edit).
        Tanpa garis: satu bidang warna polos. */
-    /* WARNA BARIS ATAS BEDA DARI BAR HOT: baris NAMA MENU/PLU pakai tan,
-       jelas beda dari bar HOT (krem tua) dan isi bahan (terang). */
+    /* Baris atas NAMA MENU/PLU putih polos (sama seperti isi bahan);
+       beda dari bar HOT di bawahnya yang hitam. */
     .form-head-row{
       display:flex;align-items:stretch;gap:2px;
       padding:0 8px;height:36px;
-      background:#e3dac5!important;
+      background:#ffffff!important;
     }
     .form-head-row input{
       flex:1 1 0;min-width:0;margin:0;
       border:0!important;border-bottom:0!important;border-radius:0!important;
-      background:#e3dac5!important;
+      background:#ffffff!important;
       font-family:inherit;font-size:13px;font-weight:700;
       letter-spacing:.2px;text-transform:uppercase;color:var(--mori-text);
       padding:0 6px;outline:none;height:100%;line-height:36px;
     }
     .form-head-row #f_name{flex:1.5 1 0}
-    /* ISI MENU JANGAN GANTI WARNA: input baris atas tetap tan saat
-       disentuh/diisi — tidak berubah jadi terang saat fokus. */
-    .form-head-row input:focus{background:#e3dac5!important}
+    /* Input baris atas tetap putih saat disentuh/diisi (tidak berubah
+       warna saat fokus). */
+    .form-head-row input:focus{background:#ffffff!important}
     .form-head-row input::placeholder{
       color:var(--mori-text-2);font-size:10px;font-weight:700;letter-spacing:.6px;
     }
