@@ -373,7 +373,7 @@
     }
     .tab-btn.active{background:var(--mori-accent) !important;color:var(--mori-bg) !important;
       border-color:var(--mori-line) !important}
-    /* Satu tombol bergilir kecil: ketuk = pindah bagian (HOT → P12 → P16 → 12OZ → 16OZ).
+    /* Satu tombol bergilir kecil: ketuk = pindah bagian (HOT → PERCEPATAN 12OZ → PERCEPATAN 16OZ → 12OZ → 16OZ).
        Cuma nama bagian yang tampil, ukuran persis tombol + (32x32). */
     #tabCycleBtn{flex:0 0 auto;padding:0;width:32px;min-width:32px;max-width:32px;height:32px;min-height:32px;font-size:10px;letter-spacing:0;line-height:1}
 
@@ -1159,7 +1159,7 @@
         <input type="hidden" id="f_link" />
         <div class="tab-panel active" id="secHot">
           <div class="form-table">
-            <div class="table-title-row"><div class="table-title">HOT</div><button type="button" class="tab-btn" id="tabCycleBtn" data-tab="secHot" title="Ketuk untuk ganti bagian: HOT → P12 → P16 → 12OZ → 16OZ" aria-label="Ganti bagian bahan"><span id="tabCycleLabel">HOT</span></button><button id="btnSave" type="submit" class="btn-save-icon btn-save-head" title="Simpan" aria-label="Simpan"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg></button><button type="button" class="catatan-btn" id="btnCatatan" title="Catatan" aria-label="Catatan"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"></rect><line x1="9" y1="8" x2="15" y2="8"></line><line x1="9" y1="12" x2="15" y2="12"></line><line x1="9" y1="16" x2="13" y2="16"></line></svg></button><button type="button" class="bahan-add bahan-add-head" title="Tambah baris" aria-label="Tambah baris"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></button><button type="button" class="btn-dots" id="btnPanelMenu" title="Menu bagian" aria-label="Menu bagian" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button></div>
+            <div class="table-title-row"><div class="table-title">HOT</div><button type="button" class="tab-btn" id="tabCycleBtn" data-tab="secHot" title="Ketuk untuk ganti bagian: HOT → PERCEPATAN 12OZ → PERCEPATAN 16OZ → 12OZ → 16OZ" aria-label="Ganti bagian bahan"><span id="tabCycleLabel">HOT</span></button><button id="btnSave" type="submit" class="btn-save-icon btn-save-head" title="Simpan" aria-label="Simpan"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg></button><button type="button" class="catatan-btn" id="btnCatatan" title="Catatan" aria-label="Catatan"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"></rect><line x1="9" y1="8" x2="15" y2="8"></line><line x1="9" y1="12" x2="15" y2="12"></line><line x1="9" y1="16" x2="13" y2="16"></line></svg></button><button type="button" class="bahan-add bahan-add-head" title="Tambah baris" aria-label="Tambah baris"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></button><button type="button" class="btn-dots" id="btnPanelMenu" title="Menu bagian" aria-label="Menu bagian" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button></div>
             <div class="catatan-field" id="catatanField" style="min-height:40px;border:none;border-radius:0;display:flex;align-items:center;padding:0 4px;min-width:0;border-bottom:1px solid #c7d2fe;background:#fff;position:relative;z-index:1"><input id="f_catatan" placeholder="CATATAN" style="width:100%;font-size:15px;font-weight: 700;padding:6px 0;border:none;background:transparent;outline:none;font-family:inherit;text-transform:uppercase;text-align:left" onblur="this.value=this.value.toUpperCase()" /></div>
             <div class="tr"><div class="th">HOT</div><div class="td"><input id="f_bahanHot_1" /></div></div>
             <div class="tr hidden"><div class="th">HOT</div><div class="td"><input id="f_bahanHot_2" /></div></div>
@@ -1175,32 +1175,32 @@
         </div>
         <div class="tab-panel" id="secP12">
           <div class="form-table">
-            <div class="table-title-row"><div class="table-title">P12</div><button type="button" class="bahan-add bahan-add-head" title="Tambah baris" aria-label="Tambah baris"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></button></div>
-            <div class="tr"><div class="th">P12</div><div class="td"><input id="f_percepatan12_1" /></div></div>
-            <div class="tr hidden"><div class="th">P12</div><div class="td"><input id="f_percepatan12_2" /></div></div>
-            <div class="tr hidden"><div class="th">P12</div><div class="td"><input id="f_percepatan12_3" /></div></div>
-            <div class="tr hidden"><div class="th">P12</div><div class="td"><input id="f_percepatan12_4" /></div></div>
-            <div class="tr hidden"><div class="th">P12</div><div class="td"><input id="f_percepatan12_5" /></div></div>
-            <div class="tr hidden"><div class="th">P12</div><div class="td"><input id="f_percepatan12_6" /></div></div>
-            <div class="tr hidden"><div class="th">P12</div><div class="td"><input id="f_percepatan12_7" /></div></div>
-            <div class="tr hidden"><div class="th">P12</div><div class="td"><input id="f_percepatan12_8" /></div></div>
-            <div class="tr hidden"><div class="th">P12</div><div class="td"><input id="f_percepatan12_9" /></div></div>
-            <div class="tr hidden"><div class="th">P12</div><div class="td"><input id="f_percepatan12_10" /></div></div>
+            <div class="table-title-row"><div class="table-title">PERCEPATAN 12OZ</div><button type="button" class="bahan-add bahan-add-head" title="Tambah baris" aria-label="Tambah baris"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></button></div>
+            <div class="tr"><div class="th">PERCEPATAN 12OZ</div><div class="td"><input id="f_percepatan12_1" /></div></div>
+            <div class="tr hidden"><div class="th">PERCEPATAN 12OZ</div><div class="td"><input id="f_percepatan12_2" /></div></div>
+            <div class="tr hidden"><div class="th">PERCEPATAN 12OZ</div><div class="td"><input id="f_percepatan12_3" /></div></div>
+            <div class="tr hidden"><div class="th">PERCEPATAN 12OZ</div><div class="td"><input id="f_percepatan12_4" /></div></div>
+            <div class="tr hidden"><div class="th">PERCEPATAN 12OZ</div><div class="td"><input id="f_percepatan12_5" /></div></div>
+            <div class="tr hidden"><div class="th">PERCEPATAN 12OZ</div><div class="td"><input id="f_percepatan12_6" /></div></div>
+            <div class="tr hidden"><div class="th">PERCEPATAN 12OZ</div><div class="td"><input id="f_percepatan12_7" /></div></div>
+            <div class="tr hidden"><div class="th">PERCEPATAN 12OZ</div><div class="td"><input id="f_percepatan12_8" /></div></div>
+            <div class="tr hidden"><div class="th">PERCEPATAN 12OZ</div><div class="td"><input id="f_percepatan12_9" /></div></div>
+            <div class="tr hidden"><div class="th">PERCEPATAN 12OZ</div><div class="td"><input id="f_percepatan12_10" /></div></div>
           </div>
         </div>
         <div class="tab-panel" id="secP16">
           <div class="form-table">
-            <div class="table-title-row"><div class="table-title">P16</div><button type="button" class="bahan-add bahan-add-head" title="Tambah baris" aria-label="Tambah baris"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></button></div>
-            <div class="tr"><div class="th">P16</div><div class="td"><input id="f_percepatan16_1" /></div></div>
-            <div class="tr hidden"><div class="th">P16</div><div class="td"><input id="f_percepatan16_2" /></div></div>
-            <div class="tr hidden"><div class="th">P16</div><div class="td"><input id="f_percepatan16_3" /></div></div>
-            <div class="tr hidden"><div class="th">P16</div><div class="td"><input id="f_percepatan16_4" /></div></div>
-            <div class="tr hidden"><div class="th">P16</div><div class="td"><input id="f_percepatan16_5" /></div></div>
-            <div class="tr hidden"><div class="th">P16</div><div class="td"><input id="f_percepatan16_6" /></div></div>
-            <div class="tr hidden"><div class="th">P16</div><div class="td"><input id="f_percepatan16_7" /></div></div>
-            <div class="tr hidden"><div class="th">P16</div><div class="td"><input id="f_percepatan16_8" /></div></div>
-            <div class="tr hidden"><div class="th">P16</div><div class="td"><input id="f_percepatan16_9" /></div></div>
-            <div class="tr hidden"><div class="th">P16</div><div class="td"><input id="f_percepatan16_10" /></div></div>
+            <div class="table-title-row"><div class="table-title">PERCEPATAN 16OZ</div><button type="button" class="bahan-add bahan-add-head" title="Tambah baris" aria-label="Tambah baris"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></button></div>
+            <div class="tr"><div class="th">PERCEPATAN 16OZ</div><div class="td"><input id="f_percepatan16_1" /></div></div>
+            <div class="tr hidden"><div class="th">PERCEPATAN 16OZ</div><div class="td"><input id="f_percepatan16_2" /></div></div>
+            <div class="tr hidden"><div class="th">PERCEPATAN 16OZ</div><div class="td"><input id="f_percepatan16_3" /></div></div>
+            <div class="tr hidden"><div class="th">PERCEPATAN 16OZ</div><div class="td"><input id="f_percepatan16_4" /></div></div>
+            <div class="tr hidden"><div class="th">PERCEPATAN 16OZ</div><div class="td"><input id="f_percepatan16_5" /></div></div>
+            <div class="tr hidden"><div class="th">PERCEPATAN 16OZ</div><div class="td"><input id="f_percepatan16_6" /></div></div>
+            <div class="tr hidden"><div class="th">PERCEPATAN 16OZ</div><div class="td"><input id="f_percepatan16_7" /></div></div>
+            <div class="tr hidden"><div class="th">PERCEPATAN 16OZ</div><div class="td"><input id="f_percepatan16_8" /></div></div>
+            <div class="tr hidden"><div class="th">PERCEPATAN 16OZ</div><div class="td"><input id="f_percepatan16_9" /></div></div>
+            <div class="tr hidden"><div class="th">PERCEPATAN 16OZ</div><div class="td"><input id="f_percepatan16_10" /></div></div>
           </div>
         </div>
         <div class="tab-panel" id="sec12oz">
@@ -2016,7 +2016,7 @@
   const tabCycleBtn = document.getElementById('tabCycleBtn');
   const tabCycleLabel = document.getElementById('tabCycleLabel');
   const TAB_ORDER = ['secHot', 'secP12', 'secP16', 'sec12oz', 'sec16oz'];
-  const TAB_LABEL = { secHot: 'HOT', secP12: 'P12', secP16: 'P16', sec12oz: '12OZ', sec16oz: '16OZ' };
+  const TAB_LABEL = { secHot: 'HOT', secP12: 'PERCEPATAN 12OZ', secP16: 'PERCEPATAN 16OZ', sec12oz: '12OZ', sec16oz: '16OZ' };
   let activeTab = 'secHot';
 
   function switchTab(tabId) {
@@ -2143,8 +2143,8 @@
     
     // Build bahan sections - only show non-empty
     const sections = [];
-    if (p12.length) sections.push({ title: 'P12', items: p12 });
-    if (p16.length) sections.push({ title: 'P16', items: p16 });
+    if (p12.length) sections.push({ title: 'PERCEPATAN 12OZ', items: p12 });
+    if (p16.length) sections.push({ title: 'PERCEPATAN 16OZ', items: p16 });
     if (b12.length) sections.push({ title: '12OZ', items: b12 });
     if (b16.length) sections.push({ title: '16OZ', items: b16 });
     if (bHot.length) sections.push({ title: 'HOT', items: bHot });
