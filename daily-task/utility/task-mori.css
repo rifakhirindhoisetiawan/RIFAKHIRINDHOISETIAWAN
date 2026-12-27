@@ -87,7 +87,7 @@ body {
   transition: box-shadow 0.2s ease, background 0.2s ease;
 }
 .form-tambah input:focus {
-  background: #fffdf7;
+  background: #ffffff;
   box-shadow: none;
 }
 .form-tambah input::placeholder {
@@ -169,7 +169,7 @@ body {
   border-bottom: 0;
 }
 .tabel tbody tr.selesai td {
-  background: #f2eee2;
+  background: #ffffff;
 }
 /* Sudah dikerjakan: cuma berubah warna, teks tetap terbaca jelas */
 .tabel tbody tr.selesai .c-teks .isi {

@@ -61,7 +61,7 @@ body {
   transition: box-shadow 0.2s ease;
 }
 .search-box:focus-within {
-  background: #fffdf7;
+  background: #ffffff;
   box-shadow: none;
 }
 .search-box svg {
@@ -188,7 +188,7 @@ body {
 .c-foto .thumb img { filter: saturate(0.4) brightness(1.04); }
 /* Belum ada foto -> motif garis putus-putus krem */
 .c-foto .thumb.kosong {
-  background: repeating-linear-gradient(45deg, #f2eee2 0 5px, #ece6d6 5px 10px);
+  background: repeating-linear-gradient(45deg, #ffffff 0 5px, #ece6d6 5px 10px);
   border-color: var(--mori-line);
 }
 
