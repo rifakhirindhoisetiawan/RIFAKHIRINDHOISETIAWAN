@@ -60,6 +60,11 @@ Spesifikasi final UI & fitur modul **KOPI**. Detail teknik ada di
 - Tap tombol ditangkap capture phase (`touchstart`/`mousedown`/`click`)
   supaya tidak membuka detail dan tidak memicu semat long-press.
   Tap foto tetap membuka halaman item seperti biasa.
+- Tombol pensil yang sama juga ada **di dalam halaman item**
+  (`kopi/pages/item-*.html`, header di samping tombol komentar):
+  membuka modal edit yang sama (`#emModal`), simpan `PATCH` REST ke
+  `ja_di_menus` by `MENU_ID`, lalu halaman di-render ulang dari data
+  tersimpan + cache halaman & cache grid ikut diperbarui.
 
 ## Halaman Item & Catatan
 
