@@ -1,6 +1,6 @@
 /* Service worker: cache aset statis supaya buka berikutnya cepat & bisa offline.
    HTML pakai jaringan dulu (biar update langsung kelihatan), aset lain cache dulu. */
-const CACHE = 'mylove-v2';
+const CACHE = 'mylove-v3';
 
 self.addEventListener('install', () => self.skipWaiting());
 
