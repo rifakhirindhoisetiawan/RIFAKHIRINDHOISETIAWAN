@@ -86,7 +86,7 @@
     '#floatingNav .fn-telegram svg{width:18px;height:18px;display:block}',
     '#floatingNav .fn-strike .fn-count{display:none;position:absolute;right:-5px;top:-5px;min-width:15px;height:15px;padding:0 3px;',
     'border-radius:999px;background:#b91c1c;color:#fff;font-size:9px;font-weight:800;line-height:1;',
-    'display:flex;align-items:center;justify-content:center;border:1.5px solid rgba(247,243,233,.95)}',
+    'display:flex;align-items:center;justify-content:center;border:1.5px solid rgba(255,255,255,1)}',
     '#fnStrikeBg{position:fixed;inset:0;z-index:10001;background:rgba(26,25,23,.5);display:none;align-items:center;justify-content:center;padding:18px}',
     '#fnStrikeBg.open{display:flex}',
     '#fnStrikeCard{width:min(320px,100%);background:#ffffff;border:1.5px solid rgba(26,25,23,.3);border-radius:10px;overflow:hidden;text-align:center}',
