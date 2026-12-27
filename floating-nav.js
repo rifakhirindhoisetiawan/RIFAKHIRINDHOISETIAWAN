@@ -120,12 +120,6 @@
     '.aksi-pop button.danger{background:#b91c1c;color:#fff;border-color:#b91c1c}',
     '.aksi-pop button svg{width:15px;height:15px;display:block}',
 
-    // Banner minta izin notifikasi (muncul sekali saat aplikasi dibuka).
-    '#fnIzinBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(18px,env(safe-area-inset-bottom)) + 52px);z-index:9998;width:min(340px,calc(100% - 28px));background:#f7f3e9;border:1.5px solid rgba(26,25,23,.3);border-radius:10px;padding:10px 12px;display:flex;align-items:center;gap:8px;box-shadow:0 6px 20px rgba(26,25,23,.16);font-family:Inter,"Segoe UI",system-ui,sans-serif}',
-    '#fnIzinBar .t{flex:1;min-width:0;font-size:10px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;line-height:1.4;color:#1a1917}',
-    '#fnIzinBar button{height:28px;padding:0 10px;border:1px solid #1a1917;border-radius:8px;background:#1a1917;color:#fffbf2;font:700 9px Inter,"Segoe UI",sans-serif;letter-spacing:.6px;text-transform:uppercase;cursor:pointer;flex-shrink:0}',
-    '#fnIzinBar .x{background:#fff;color:#1a1917;border-color:rgba(26,25,23,.14);width:28px;padding:0}',
-
     // Banner "versi baru" (dikirim service worker kalau halaman dari cache).
     '#fnVersiBar{position:fixed;left:50%;transform:translateX(-50%);top:calc(8px + env(safe-area-inset-top));z-index:10005;width:min(340px,calc(100% - 28px));background:#1a1917;color:#fffbf2;border-radius:10px;padding:9px 12px;display:flex;align-items:center;gap:8px;font-family:Inter,"Segoe UI",system-ui,sans-serif;box-shadow:0 6px 20px rgba(26,25,23,.25)}',
     '#fnVersiBar .t{flex:1;min-width:0;font-size:10px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;line-height:1.4}',
@@ -338,38 +332,12 @@
     }).catch(function () {});
   }
 
-  // Tawarkan izin notifikasi sekali saat aplikasi dibuka; satu tap lalu
-  // push langsung didaftarkan (tanpa perlu buka menu NOTIFIKASI).
-  function tawarkanIzin() {
-    if (!('Notification' in window) || Notification.permission !== 'default') return;
-    if (!('serviceWorker' in navigator) || !('PushManager' in window)) return;
-    try { if (sessionStorage.getItem('fn_izin_tawaran')) return; } catch (e) {}
-    var bar = document.createElement('div');
-    bar.id = 'fnIzinBar';
-    bar.innerHTML =
-      '<span class="t">Aktifkan notifikasi?</span>' +
-      '<button type="button" class="ya">Aktifkan</button>' +
-      '<button type="button" class="x" aria-label="Tutup">&times;</button>';
-    bar.querySelector('.ya').addEventListener('click', function () {
-      Notification.requestPermission().then(function (izin) {
-        bar.remove();
-        if (izin === 'granted') daftarPush();
-      });
-    });
-    bar.querySelector('.x').addEventListener('click', function () {
-      bar.remove();
-      try { sessionStorage.setItem('fn_izin_tawaran', '1'); } catch (e) {}
-    });
-    document.body.appendChild(bar);
-  }
-
   window.addEventListener('load', function () {
     cekNotif();
     setInterval(cekNotif, 30000);
     cekSiaran();
     setInterval(cekSiaran, 300000);
     daftarPush();
-    tawarkanIzin();
   });
 
   // Menu aksi titik tiga bersama:
