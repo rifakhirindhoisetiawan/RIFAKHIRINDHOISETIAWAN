@@ -68,7 +68,8 @@
     '.icon-box:has(img.loaded){animation:none !important}',
     // Latar solid (tanpa backdrop-filter blur) - blur di elemen fixed bikin
     // scroll berat di HP.
-    '#floatingNav{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;',
+    // Fallback bottom:18px untuk browser yang tidak mendukung env().
+    '#floatingNav{position:fixed;left:50%;bottom:18px;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;',
     'display:flex;align-items:center;gap:4px;padding:5px;background:#f7f3e9;',
     'border:1.5px solid rgba(26,25,23,.3);border-radius:16px;box-shadow:0 6px 20px rgba(26,25,23,.16)}',
     '#floatingNav button{width:32px;height:32px;padding:0;border:1px solid transparent;border-radius:8px;background:transparent;',
