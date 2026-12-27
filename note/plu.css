@@ -3,8 +3,8 @@
    Bingkai 9:16, radius 0, border hitam, shadow offset — sama seperti
    menu Daily Task. */
 :root {
-  --mori-bg: #fffbf2;
-  --mori-surface: #f7f3e9;
+  --mori-bg: #ffffff;
+  --mori-surface: #ffffff;
   --mori-text: #1a1917;
   --mori-text-2: #6e6a64;
   --mori-line: rgba(26, 25, 23, 0.14);

@@ -1,15 +1,15 @@
 /* ============================================================
    mori-style.css — tema bersama untuk modul MYLOVE
    Palet disalin dari Mori asli (mori/css/variables.css):
-     --bg-color #fffbf2 · --surface #f7f3e9 · --primary #1a1917
+     --bg-color #ffffff · --surface #ffffff · --primary #1a1917
      --text-secondary #6e6a64
    Gaya: sharp (radius 0), border hitam solid, shadow offset 4px,
    tipografi uppercase + letter-spacing lebar.
    ============================================================ */
 
 :root {
-  --mori-bg: #fffbf2;
-  --mori-surface: #f7f3e9;
+  --mori-bg: #ffffff;
+  --mori-surface: #ffffff;
   --mori-text: #1a1917;
   --mori-text-2: #6e6a64;
   --mori-line: rgba(26, 25, 23, 0.14);

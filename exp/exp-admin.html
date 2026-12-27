@@ -11,7 +11,7 @@
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 *{scrollbar-width:none;-ms-overflow-style:none}::-webkit-scrollbar{width:0;height:0}
-:root{--mori-bg:#fffbf2;--mori-surface:#f7f3e9;--mori-text:#1a1917;--mori-text-2:#6e6a64;--mori-line:rgba(26,25,23,.14);--mori-accent:#1a1917;--mori-danger:#b91c1c;--mori-mono: Inter, Segoe UI, system-ui, -apple-system, sans-serif}
+:root{--mori-bg:#ffffff;--mori-surface:#ffffff;--mori-text:#1a1917;--mori-text-2:#6e6a64;--mori-line:rgba(26,25,23,.14);--mori-accent:#1a1917;--mori-danger:#b91c1c;--mori-mono: Inter, Segoe UI, system-ui, -apple-system, sans-serif}
 html,body{width:100%;background:var(--mori-bg)}
 body{font-family:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;color:var(--mori-text);min-height:100vh;-webkit-font-smoothing:antialiased}
 .wrap{width:100%;max-width:1000px;margin:0 auto;background:var(--mori-bg);padding:12px 18px 24px;min-width:0}
@@ -259,6 +259,6 @@ let rtTimer=null;
 try{ supabase.channel('exp_admin').on('postgres_changes',{event:'*',schema:'public',table:TABLE},()=>{clearTimeout(rtTimer);rtTimer=setTimeout(()=>load(),400);}).subscribe(); }catch{}
 load();
 </script>
-    <script src="../floating-nav.js?v=47" defer></script>
+    <script src="../floating-nav.js?v=48" defer></script>
 </body>
 </html>

@@ -61,7 +61,7 @@
     // Toast SERAGAM di semua menu: bentuk & warna sama, posisi tetap
     // milik halaman masing-masing.
     // .custom-toast sengaja TIDAK diikutkan: itu gaya toast menu GRID (krem).
-    '.toast, #toast{background:#1a1917 !important;color:#fffbf2 !important;border:1px solid rgba(255,251,242,.22) !important;border-radius:999px !important;box-shadow:0 6px 20px rgba(26,25,23,.22) !important;font-family:Inter,"Segoe UI",system-ui,sans-serif !important;font-size:10px !important;font-weight:700 !important;letter-spacing:.6px !important;text-transform:uppercase !important;padding:10px 16px !important;line-height:1.4 !important;text-align:center !important;max-width:88vw !important}',
+    '.toast, #toast{background:#1a1917 !important;color:#ffffff !important;border:1px solid rgba(255,255,255,.22) !important;border-radius:999px !important;box-shadow:0 6px 20px rgba(26,25,23,.22) !important;font-family:Inter,"Segoe UI",system-ui,sans-serif !important;font-size:10px !important;font-weight:700 !important;letter-spacing:.6px !important;text-transform:uppercase !important;padding:10px 16px !important;line-height:1.4 !important;text-align:center !important;max-width:88vw !important}',
     '.custom-toast.err{background:#fdf1f1 !important;color:#b91c1c !important;border-color:#b91c1c !important}',
     // Animasi shimmer di tile menu berhenti setelah gambarnya termuat
     // (kalau dibiarkan terus, HP repaint tanpa henti).
@@ -70,7 +70,7 @@
     // scroll berat di HP.
     // Fallback bottom:18px untuk browser yang tidak mendukung env().
     '#floatingNav{position:fixed;left:50%;bottom:18px;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;',
-    'display:flex;align-items:center;gap:4px;padding:5px;background:#f7f3e9;',
+    'display:flex;align-items:center;gap:4px;padding:5px;background:#ffffff;',
     'border:1.5px solid rgba(26,25,23,.3);border-radius:16px;box-shadow:0 6px 20px rgba(26,25,23,.16)}',
     '#floatingNav button{width:32px;height:32px;padding:0;border:1px solid transparent;border-radius:8px;background:transparent;',
     'color:#1a1917;font-family:Inter, "Segoe UI", system-ui, -apple-system, sans-serif;font-size:16px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer}',
@@ -89,8 +89,8 @@
     'display:flex;align-items:center;justify-content:center;border:1.5px solid rgba(247,243,233,.95)}',
     '#fnStrikeBg{position:fixed;inset:0;z-index:10001;background:rgba(26,25,23,.5);display:none;align-items:center;justify-content:center;padding:18px}',
     '#fnStrikeBg.open{display:flex}',
-    '#fnStrikeCard{width:min(320px,100%);background:#fffbf2;border:1.5px solid rgba(26,25,23,.3);border-radius:10px;overflow:hidden;text-align:center}',
-    '#fnStrikeCard .fnHead{background:#f7f3e9;border-bottom:1px solid rgba(26,25,23,.14);padding:10px 12px;font:700 10px/1.2 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.6px;text-transform:uppercase;color:#1a1917}',
+    '#fnStrikeCard{width:min(320px,100%);background:#ffffff;border:1.5px solid rgba(26,25,23,.3);border-radius:10px;overflow:hidden;text-align:center}',
+    '#fnStrikeCard .fnHead{background:#ffffff;border-bottom:1px solid rgba(26,25,23,.14);padding:10px 12px;font:700 10px/1.2 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.6px;text-transform:uppercase;color:#1a1917}',
     '#fnStrikeCard .fnBody{padding:16px 14px}',
     '#fnStrikeCard .fnApi{width:40px;height:40px;margin:0 auto 8px}',
     '#fnStrikeCard .fnAngka{font:700 22px/1 "JetBrains Mono",ui-monospace,monospace;color:#ea580c}',
@@ -103,36 +103,36 @@
     // ==== POP-UP KONFIRMASI HAPUS (dipakai semua halaman) ====
     '.fnModalBg{position:fixed;inset:0;z-index:10002;background:rgba(26,25,23,.5);display:none;align-items:center;justify-content:center;padding:18px}',
     '.fnModalBg.open{display:flex}',
-    '.fnModalCard{width:min(300px,100%);background:#fffbf2;border:1.5px solid rgba(26,25,23,.3);border-radius:10px;overflow:hidden;text-align:center}',
-    '.fnModalCard .fnHead{background:#f7f3e9;border-bottom:1px solid rgba(26,25,23,.14);padding:10px 12px;font:700 10px/1.2 Inter,"Segoe UI",system-ui,sans-serif;letter-spacing:.6px;text-transform:uppercase;color:#1a1917}',
+    '.fnModalCard{width:min(300px,100%);background:#ffffff;border:1.5px solid rgba(26,25,23,.3);border-radius:10px;overflow:hidden;text-align:center}',
+    '.fnModalCard .fnHead{background:#ffffff;border-bottom:1px solid rgba(26,25,23,.14);padding:10px 12px;font:700 10px/1.2 Inter,"Segoe UI",system-ui,sans-serif;letter-spacing:.6px;text-transform:uppercase;color:#1a1917}',
     '.fnModalCard .fnBody{padding:16px 14px}',
     '.fnModalCard .fnTeks{font:700 11px/1.6 Inter,"Segoe UI",system-ui,sans-serif;color:#1a1917;word-break:break-word}',
     '.fnModalCard .fnAksi{display:flex;gap:8px;margin-top:14px}',
     '.fnModalCard .fnAksi button{flex:1;height:34px;border-radius:8px;font:700 10px/1 Inter,"Segoe UI",system-ui,sans-serif;letter-spacing:.6px;text-transform:uppercase;cursor:pointer}',
     '.fnModalCard .fnBatal{border:1px solid rgba(26,25,23,.14);background:#fff;color:#1a1917}',
     '.fnModalCard .fnYa{border:1px solid #b91c1c;background:#b91c1c;color:#fff}',
-    '.fnModalCard .fnUtama{border:1px solid #1a1917;background:#1a1917;color:#fffbf2}',
+    '.fnModalCard .fnUtama{border:1px solid #1a1917;background:#1a1917;color:#ffffff}',
 
     // Menu aksi titik tiga bersama (dipakai semua admin).
-    '.btn-dots{width:32px;height:32px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:1px solid rgba(26,25,23,.14);border-radius:8px;background:#f7f3e9;color:#1a1917;font-size:17px;font-weight:700;line-height:1;cursor:pointer}',
+    '.btn-dots{width:32px;height:32px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:1px solid rgba(26,25,23,.14);border-radius:8px;background:#ffffff;color:#1a1917;font-size:17px;font-weight:700;line-height:1;cursor:pointer}',
     '.aksi-pop{position:fixed;z-index:10003;display:flex;flex-direction:row-reverse;align-items:center;gap:4px}',
     '.aksi-pop[hidden]{display:none !important}',
-    '.aksi-pop button{width:32px;height:32px;padding:0;display:flex;align-items:center;justify-content:center;border:1px solid rgba(26,25,23,.14);border-radius:8px;background:#f7f3e9;color:#1a1917;font-size:15px;font-weight:700;line-height:1;cursor:pointer}',
+    '.aksi-pop button{width:32px;height:32px;padding:0;display:flex;align-items:center;justify-content:center;border:1px solid rgba(26,25,23,.14);border-radius:8px;background:#ffffff;color:#1a1917;font-size:15px;font-weight:700;line-height:1;cursor:pointer}',
     '.aksi-pop button.danger{background:#b91c1c;color:#fff;border-color:#b91c1c}',
     '.aksi-pop button svg{width:15px;height:15px;display:block}',
 
     // Banner "versi baru" (dikirim service worker kalau halaman dari cache).
-    '#fnVersiBar{position:fixed;left:50%;transform:translateX(-50%);top:calc(8px + env(safe-area-inset-top));z-index:10005;width:min(340px,calc(100% - 28px));background:#1a1917;color:#fffbf2;border-radius:10px;padding:9px 12px;display:flex;align-items:center;gap:8px;font-family:Inter,"Segoe UI",system-ui,sans-serif;box-shadow:0 6px 20px rgba(26,25,23,.25)}',
+    '#fnVersiBar{position:fixed;left:50%;transform:translateX(-50%);top:calc(8px + env(safe-area-inset-top));z-index:10005;width:min(340px,calc(100% - 28px));background:#1a1917;color:#ffffff;border-radius:10px;padding:9px 12px;display:flex;align-items:center;gap:8px;font-family:Inter,"Segoe UI",system-ui,sans-serif;box-shadow:0 6px 20px rgba(26,25,23,.25)}',
     '#fnVersiBar .t{flex:1;min-width:0;font-size:10px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;line-height:1.4}',
-    '#fnVersiBar button{height:26px;padding:0 10px;border:1px solid rgba(255,251,242,.35);border-radius:8px;background:transparent;color:#fffbf2;font:700 9px Inter,"Segoe UI",sans-serif;letter-spacing:.6px;text-transform:uppercase;cursor:pointer;flex-shrink:0}',
+    '#fnVersiBar button{height:26px;padding:0 10px;border:1px solid rgba(255,255,255,.35);border-radius:8px;background:transparent;color:#ffffff;font:700 9px Inter,"Segoe UI",sans-serif;letter-spacing:.6px;text-transform:uppercase;cursor:pointer;flex-shrink:0}',
 
     // ==== SEARCH BAR SERAGAM DI SEMUA MENU ====
     // Satu bentuk untuk semua: kotak krem, garis 1.5px, radius 10,
     // tinggi 46, font Inter tebal. Selector "body ..." supaya menang
     // dari CSS bawaan tiap halaman (tanpa mengganggu search band di
     // dalam tabel admin yang selector-nya lebih spesifik).
-    'body .search-row .search-box,body .search{flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:46px;box-sizing:border-box;border:1.5px solid rgba(26,25,23,.3);border-radius:10px;padding:0 14px;color:#1a1917;font-family:Inter,"Segoe UI",system-ui,-apple-system,sans-serif;font-size:12px;font-weight:700;background:#f7f3e9;transition:background .2s ease}',
-    'body .search-row .search-box:focus-within,body .search:focus-within{background:#fffdf7;border-color:rgba(26,25,23,.4)}',
+    'body .search-row .search-box,body .search{flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:46px;box-sizing:border-box;border:1.5px solid rgba(26,25,23,.3);border-radius:10px;padding:0 14px;color:#1a1917;font-family:Inter,"Segoe UI",system-ui,-apple-system,sans-serif;font-size:12px;font-weight:700;background:#ffffff;transition:background .2s ease}',
+    'body .search-row .search-box:focus-within,body .search:focus-within{background:#ffffff;border-color:rgba(26,25,23,.4)}',
     'body .search-row .search-box svg,body .search svg{flex-shrink:0;width:18px;height:18px;color:#6e6a64}',
     // Tulisan search SERAGAM: huruf besar, Inter tebal, abu sama.
     'body .search-row .search-box input,body .search input{flex:1;min-width:0;width:100%;border:none;background:transparent;outline:none;padding:0;font-family:inherit;font-size:14px;font-weight:700;line-height:1.2;color:#1a1917;text-transform:uppercase;letter-spacing:.4px;-webkit-appearance:none;appearance:none;border-radius:0}',

@@ -10,7 +10,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&family=JetBrains+Mono:wght@700&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
   <style>
     *{box-sizing:border-box;margin:0;padding:0}
-    :root{--mori-bg:#fffbf2;--mori-surface:#f7f3e9;--mori-text:#1a1917;--mori-text-2:#6e6a64;--mori-line:rgba(26,25,23,.14);--mori-accent:#1a1917;--mori-mono: Inter, Segoe UI, system-ui, -apple-system, sans-serif}
+    :root{--mori-bg:#ffffff;--mori-surface:#ffffff;--mori-text:#1a1917;--mori-text-2:#6e6a64;--mori-line:rgba(26,25,23,.14);--mori-accent:#1a1917;--mori-mono: Inter, Segoe UI, system-ui, -apple-system, sans-serif}
     html,body{width:100%;height:100%;background:var(--mori-bg);overflow:hidden;scrollbar-width:none;-ms-overflow-style:none}
     ::-webkit-scrollbar{width:0;height:0;display:none}
     *{scrollbar-width:none;-ms-overflow-style:none}
@@ -139,6 +139,6 @@
   load();
   try{ supabase.channel('plano_menu').on('postgres_changes',{event:'*',schema:'public',table:TABLE},()=>load()).subscribe(); }catch{}
   </script>
-    <script src="../floating-nav.js?v=47" defer></script>
+    <script src="../floating-nav.js?v=48" defer></script>
 </body>
 </html>

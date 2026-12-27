@@ -254,13 +254,13 @@
   /* ============================================================
        TEMA MORI — override di atas, logika JS tidak disentuh.
        Palet dari mori/css/variables.css:
-       bg #fffbf2 · surface #f7f3e9 · primary #1a1917 · text-secondary #6e6a64
+       bg #ffffff · surface #ffffff · primary #1a1917 · text-secondary #6e6a64
        Gaya: sharp (radius 0), border hitam solid, tanpa shadow.
        CATATAN: banyak elemen pakai style inline (indigo #6366f1/#eef2ff/#c7d2fe),
        jadi override di bawah wajib !important.
        ============================================================ */
     :root{
-      --mori-bg:#fffbf2;--mori-surface:#f7f3e9;--mori-text:#1a1917;--mori-text-2:#6e6a64;
+      --mori-bg:#ffffff;--mori-surface:#ffffff;--mori-text:#1a1917;--mori-text-2:#6e6a64;
       --mori-line:rgba(26,25,23,.14);--mori-accent:#1a1917;--mori-danger:#b91c1c;
       --mori-mono: Inter, Segoe UI, system-ui, -apple-system, sans-serif;
     }
@@ -910,7 +910,7 @@
     }
     .menu-tabel table{width:100%;border-collapse:collapse;table-layout:fixed}
     .menu-tabel thead th{
-      background:#f7f3e9;color:#6e6a64;
+      background:#ffffff;color:#6e6a64;
       font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;font-size:clamp(10px,2.6vw,12px);font-weight: 700;
       letter-spacing:.5px;text-transform:uppercase;text-align:left;
       height:34px;padding:0 12px;border-bottom:1px solid var(--mori-line);
@@ -945,7 +945,7 @@
     .menu-tabel .mt-foto{width:52px;text-align:center}
     .menu-tabel .mt-foto .thumb{
       width:28px;height:auto;aspect-ratio:9/16!important;margin:0 auto;
-      border:1px solid var(--mori-line);background:#f7f3e9;overflow:hidden;border-radius:0;
+      border:1px solid var(--mori-line);background:#ffffff;overflow:hidden;border-radius:0;
     }
     .menu-tabel #list > tr:last-child > td{border-bottom:0}
     .menu-tabel .item{display:table-row!important}
@@ -1107,7 +1107,7 @@
       width:32px;height:32px;min-height:32px;padding:0;margin:0!important;
       /* TOMBOL TITIK-TIGA BEDA WARNA DARI BAR HOT: chip terang, kontras
          dengan bar HOT yang krem tua. */
-      background:#fffbf2;color:var(--mori-text);
+      background:#ffffff;color:var(--mori-text);
       border:1px solid var(--mori-line);border-radius:var(--mori-radius);
       font-size:17px;font-weight:700;line-height:1;cursor:pointer;
       -webkit-tap-highlight-color:transparent;
@@ -2204,7 +2204,7 @@
   load();
   syncPins();
 </script>
-    <script src="../../floating-nav.js?v=47" defer></script>
+    <script src="../../floating-nav.js?v=48" defer></script>
 </body>
 </html>
 

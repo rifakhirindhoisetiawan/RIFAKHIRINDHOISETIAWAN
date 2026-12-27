@@ -1,13 +1,13 @@
 /* Variables, Themes & Presets */
 
 :root {
-  --bg-color: #fffbf2;
+  --bg-color: #ffffff;
   --bg-rgb: 255, 251, 242;
-  --surface: #f7f3e9;
+  --surface: #ffffff;
   --surface-rgb: 247, 243, 233;
   --primary: #1a1917;
   --primary-rgb: 26, 25, 23;
-  --on-primary: #fffbf2;
+  --on-primary: #ffffff;
   --text-main: #1a1917;
   --text-secondary: #6e6a64;
   --radius-l: 4px;
