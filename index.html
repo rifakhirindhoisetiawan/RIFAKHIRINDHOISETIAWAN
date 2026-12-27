@@ -9,7 +9,7 @@
       name="viewport"
     />
     <title>My Love</title>
-    <meta content="#fffbf2" name="theme-color" />
+    <meta content="#ffffff" name="theme-color" />
     <meta content="yes" name="mobile-web-app-capable" />
     <meta content="yes" name="apple-mobile-web-app-capable" />
     <meta
@@ -57,8 +57,8 @@
         scope: "./",
         display: "standalone",
         orientation: "portrait",
-        background_color: "#fffbf2",
-        theme_color: "#fffbf2",
+        background_color: "#ffffff",
+        theme_color: "#ffffff",
         icons: [
           { src: ICON192, sizes: "192x192", type: "image/png", purpose: "any" },
           { src: ICON512, sizes: "512x512", type: "image/png", purpose: "any" },
@@ -104,13 +104,10 @@
         background: rgba(26, 25, 23, 0.4);
       }
 
-      /* ===== TEMA KREM MORI =====
-         Palet diambil dari mori/css/variables.css:
-         --bg-color #fffbf2 · --surface #f7f3e9 · --primary #1a1917 · --text-secondary #6e6a64
-         Radius kecil ala Mori (sharp), bukan pill. */
+      /* ===== TEMA PUTIH ===== */
       :root {
-        --mori-bg: #fffbf2;
-        --mori-surface: #f7f3e9;
+        --mori-bg: #ffffff;
+        --mori-surface: #ffffff;
         --mori-text: #1a1917;
         --mori-text-2: #6e6a64;
         --mori-line: rgba(26, 25, 23, 0.12);
@@ -660,7 +657,7 @@
       // Penanda versi di bawah grid: naikkan tiap ada perubahan
       // (aturan di AGENTS.md) supaya gampang cek versi di HP.
       // Format versi seperti APK (semver), bukan "v1/v2".
-      const VERSI_APP = "1.0.50";
+      const VERSI_APP = "1.0.51";
       const versiEl = document.getElementById("appVersi");
       if (versiEl) versiEl.textContent = "MyLove " + VERSI_APP;
 
