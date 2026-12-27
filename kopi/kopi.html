@@ -991,6 +991,76 @@
        Feedback masih ada lewat denyut scale 1 -> 1.07 -> 1 pada kartu
        yang di-long-press, getaran singkat 12ms (kalau HP mendukung),
        dan tanda pushpin di pojok foto. */
+
+      /* ===== TOMBOL EDIT DI TIAP MENU =====
+         Pensil di pojok kanan atas foto: ketuk = form edit langsung di
+         sheet KOPI (data menu sudah ada di halaman), jadi tidak perlu
+         buka admin yang berat. Tap disentuh lewat capture di JS supaya
+         tidak ikut membuka detail / memicu semat long-press. */
+      .item .tile-edit-btn {
+        position: absolute;
+        top: 6px;
+        right: 6px;
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        background: #ffffff;
+        border: 1.5px solid rgba(26, 25, 23, 0.3);
+        color: #1a1917;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 2;
+        box-shadow: 0 2px 8px rgba(26, 25, 23, 0.18);
+        cursor: pointer;
+      }
+      .item .tile-edit-btn svg { width: 15px; height: 15px; display: block; }
+      .item .tile-edit-btn:active { transform: translate(1px, 1px); }
+
+      /* ===== FORM EDIT MENU (sheet) ===== */
+      .edit-title {
+        font-size: 13px; font-weight: 700; letter-spacing: 0.8px;
+        text-transform: uppercase; color: var(--mori-text);
+        margin: 2px 0 4px;
+      }
+      .edit-lab {
+        font-size: 9px; font-weight: 700; letter-spacing: 0.8px;
+        text-transform: uppercase; color: var(--mori-text-2);
+        margin: 12px 0 6px;
+      }
+      .edit-inp, .edit-text {
+        width: 100%; box-sizing: border-box;
+        border: 1.5px solid rgba(26, 25, 23, 0.3); border-radius: 10px;
+        background: #ffffff; color: var(--mori-text);
+        font-family: Inter, Segoe UI, system-ui, sans-serif;
+        font-size: 13px; font-weight: 700; padding: 10px 12px; outline: none;
+      }
+      .edit-inp { height: 42px; text-transform: uppercase; }
+      .edit-text { min-height: 64px; resize: vertical; line-height: 1.5; }
+      .edit-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+      .edit-actions { display: flex; gap: 8px; margin-top: 18px; }
+      .edit-btn {
+        flex: 1; min-width: 0; height: 44px; border-radius: 10px;
+        font-family: Inter, Segoe UI, system-ui, sans-serif;
+        font-size: 11px; font-weight: 700; letter-spacing: 0.8px;
+        text-transform: uppercase; cursor: pointer;
+      }
+      .edit-btn.batal {
+        background: #ffffff; border: 1.5px solid rgba(26, 25, 23, 0.3);
+        color: var(--mori-text);
+      }
+      .edit-btn.simpan {
+        background: var(--mori-text); border: 1.5px solid var(--mori-text);
+        color: #ffffff;
+      }
+      .edit-btn:disabled { opacity: 0.6; cursor: wait; }
+      .sheet-edit {
+        width: 100%; height: 44px; margin-top: 8px; border-radius: 10px;
+        background: #ffffff; border: 1.5px solid rgba(26, 25, 23, 0.3);
+        color: var(--mori-text); font-family: Inter, Segoe UI, system-ui, sans-serif;
+        font-size: 11px; font-weight: 700; letter-spacing: 0.8px;
+        text-transform: uppercase; cursor: pointer;
+      }
     </style>
   </head>
   <body>
@@ -1260,8 +1330,15 @@
           iconHtml = '';
         }
         // Tidak ada lencana pushpin di pojok kartu (permintaan).
+        // Tombol edit (pensil) di pojok foto tiap menu — kecuali ADMIN:
+        // ketuk = form edit langsung di sheet KOPI, tanpa buka admin.
+        // Diambil di capture phase (lihat delegation di bawah tileHtml),
+        // jadi tap-nya tidak membuka detail dan tidak memicu semat.
+        const editBtn = isAdmin ? '' :
+          '<span class="tile-edit-btn" data-edit-idx="' + i + '" title="Edit menu" aria-label="Edit menu">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></span>';
         return '<' + tag + ' class="item js-detail' + (hasLink ? ' active-modul' : '') + '"' + href + ' data-idx="' + i + '" data-slug="' + slug + '">' +
-                 '<div class="icon-tile ' + (m.cls || 'g-a') + ' icon-photo" data-slug="' + slug + '"' + (isImgIcon ? ' data-hasimg="1"' : '') + '>' + iconHtml + '</div>' +
+                 '<div class="icon-tile ' + (m.cls || 'g-a') + ' icon-photo" data-slug="' + slug + '"' + (isImgIcon ? ' data-hasimg="1"' : '') + '>' + iconHtml + editBtn + '</div>' +
                  '<span>' + m.name + '</span>' +
                '</' + tag + '>';
       }
@@ -1488,6 +1565,7 @@
         if (pluRows.length) html += '<div class="plu-table">' + pluRows.map(function(r){ return '<div class="plu-row"><div class="plu-th">' + r[0] + '</div><div class="plu-td">' + r[1] + '</div></div>'; }).join('') + '</div>';
         // Tombol Semat/Lepas Semat di sheet DIHAPUS. Sematan cukup lewat
         // tekan-tahan kartu menu (~450ms) supaya sheet tetap bersih.
+        html += '<button class="sheet-edit" id="sheetEdit" type="button">Edit Menu</button>';
         html += '<button class="sheet-close" id="sheetClose" type="button">Tutup</button>';
         html += '</div></div>';
         function bahanGroup(title, list) {
@@ -1511,6 +1589,87 @@
         sheetBody.innerHTML = html;
         sheetBg.classList.add('open');
         document.getElementById('sheetClose').addEventListener('click', closeSheet);
+        const btnEditSheet = document.getElementById('sheetEdit');
+        if (btnEditSheet) btnEditSheet.addEventListener('click', () => openEditSheet(m));
+      }
+
+      /* ===== EDIT MENU LANGSUNG DARI KOPI =====
+         Form edit di sheet yang sama: data menu sudah ada di memori
+         (dimuat dari ja_di_menus), jadi tidak perlu buka admin yang
+         memuat seluruh daftar. Bahan per bagian ditulis satu baris
+         per item di textarea (disimpan balik ke bahan_*_1..10).
+         Foto/cls/cat dipertahankan apa adanya (diatur dari admin). */
+      const EDIT_GROUPS = [
+        ['HOT', 'bahan_hot'],
+        ['P12', 'percepatan_12oz'],
+        ['P16', 'percepatan_16oz'],
+        ['12OZ', 'bahan_12oz'],
+        ['16OZ', 'bahan_16oz'],
+        ['HOT 16OZ', 'bahan_hot_16oz'],
+      ];
+      function bahanLines(m, prefix) {
+        return [1,2,3,4,5,6,7,8,9,10].map(i => m[prefix + '_' + i]).filter(Boolean).join('\n');
+      }
+      function openEditSheet(m) {
+        if (!m) return;
+        let html = '<div class="edit-title">Edit Menu</div>';
+        html += '<div class="edit-lab">Nama Menu</div>';
+        html += '<input class="edit-inp" id="ed_name" type="text" value="' + escHtml(m.name || '') + '" autocomplete="off">';
+        html += '<div class="edit-lab">PLU</div><div class="edit-row">';
+        html += '<input class="edit-inp" id="ed_plu12" type="text" placeholder="PLU 12OZ" value="' + escHtml(m.plu_12oz || '') + '">';
+        html += '<input class="edit-inp" id="ed_plu16" type="text" placeholder="PLU 16OZ" value="' + escHtml(m.plu_16oz || '') + '">';
+        html += '<input class="edit-inp" id="ed_pluHot" type="text" placeholder="PLU HOT" value="' + escHtml(m.plu_hot || '') + '">';
+        html += '</div>';
+        html += '<div class="edit-lab">Catatan</div>';
+        html += '<input class="edit-inp" id="ed_catatan" type="text" value="' + escHtml(m.catatan || '') + '" autocomplete="off">';
+        EDIT_GROUPS.forEach(function(g) {
+          html += '<div class="edit-lab">Bahan ' + g[0] + ' (satu baris per item)</div>';
+          html += '<textarea class="edit-text" id="ed_' + g[1] + '">' + escHtml(bahanLines(m, g[1])) + '</textarea>';
+        });
+        html += '<div class="edit-actions">';
+        html += '<button class="edit-btn batal" id="edCancel" type="button">Batal</button>';
+        html += '<button class="edit-btn simpan" id="edSave" type="button">Simpan</button>';
+        html += '</div>';
+        sheetBody.innerHTML = html;
+        sheetBg.classList.add('open');
+        document.getElementById('edCancel').addEventListener('click', closeSheet);
+        document.getElementById('edSave').addEventListener('click', async function () {
+          const btn = this;
+          const name = document.getElementById('ed_name').value.trim().toUpperCase();
+          if (!name) { alert('Nama menu wajib diisi.'); return; }
+          if (!m.id) { alert('Menu ini belum punya ID, tidak bisa disimpan dari sini. Edit lewat admin.'); return; }
+          const payload = {
+            name: name,
+            link: m.link || ('pages/item-' + slugify(name) + '.html'),
+            plu_12oz: document.getElementById('ed_plu12').value.trim().toUpperCase() || null,
+            plu_16oz: document.getElementById('ed_plu16').value.trim() || null,
+            plu_hot: document.getElementById('ed_pluHot').value.trim() || null,
+            catatan: document.getElementById('ed_catatan').value.trim().toUpperCase() || null,
+          };
+          EDIT_GROUPS.forEach(function(g) {
+            const lines = document.getElementById('ed_' + g[1]).value.split('\n').map(s => s.trim()).filter(Boolean).slice(0, 10);
+            for (let i = 1; i <= 10; i++) payload[g[1] + '_' + i] = lines[i - 1] || null;
+          });
+          btn.disabled = true;
+          btn.textContent = 'Menyimpan...';
+          try {
+            const { error } = await supabase.from('ja_di_menus').update(payload).eq('id', m.id);
+            if (error) throw error;
+            // Perbarui data di memori + cache supaya grid langsung berubah
+            // tanpa menunggu realtime. shownMenus adalah salinan hasil
+            // normalizeMenu(), jadi yang diubah baris aslinya di `menus`.
+            const real = menus.find(x => x.id === m.id);
+            if (real) Object.assign(real, payload);
+            try { localStorage.setItem('kopi_menus_cache_v2', JSON.stringify(menus)); } catch (e) {}
+            closeSheet();
+            renderMenu();
+            alert('Menu tersimpan.');
+          } catch (e) {
+            btn.disabled = false;
+            btn.textContent = 'Simpan';
+            alert('Gagal simpan: ' + (e.message || e));
+          }
+        });
       }
       function closeSheet() {
         sheetBg.classList.remove('open');
@@ -1771,6 +1930,25 @@
       function escHtml(s) {
         return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
       }
+
+      /* Tombol EDIT di tiap kartu menu (pensil di pojok foto).
+         Capture phase + stopPropagation: tap-nya berhenti di sini,
+         tidak membuka halaman detail dan tidak memicu semat
+         long-press (touchstart ikut dihentikan). */
+      menuList.addEventListener('touchstart', (e) => {
+        if (e.target.closest('.tile-edit-btn')) e.stopPropagation();
+      }, true);
+      menuList.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.tile-edit-btn')) e.stopPropagation();
+      }, true);
+      menuList.addEventListener('click', (e) => {
+        const editBtn = e.target.closest('.tile-edit-btn');
+        if (!editBtn) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const m = shownMenus[parseInt(editBtn.dataset.editIdx, 10)];
+        if (m) openEditSheet(m);
+      }, true);
 
       // Event listener untuk tombol komentar di kartu menu
       menuList.addEventListener('click', (e) => {

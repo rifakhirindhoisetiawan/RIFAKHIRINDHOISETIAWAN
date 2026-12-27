@@ -47,6 +47,20 @@ Spesifikasi final UI & fitur modul **KOPI**. Detail teknik ada di
   strip judul krem menyatu penuh — ala `.table-wrap` Admin Plano).
 - Baris cari: latar `--mori-surface`, tanpa garis bawah.
 
+## Tombol Edit di Tiap Menu (grid KOPI)
+
+- Tiap kartu menu (kecuali ADMIN) punya tombol pensil `.tile-edit-btn`
+  28×28px di pojok kanan atas foto: bingkai 1.5px, radius 8px, latar putih.
+- Ketuk = form edit langsung di sheet KOPI (`openEditSheet`): nama, PLU
+  12OZ/16OZ/HOT, catatan, dan bahan per bagian (HOT, P12, P16, 12OZ, 16OZ,
+  HOT 16OZ) sebagai textarea satu baris per item (maks. 10).
+- Simpan langsung `update` ke `ja_di_menus` by `id` — tidak perlu buka
+  admin (halaman berat + harus cari barisnya dulu). Foto/cls/cat tidak
+  diubah dari sini (tetap diatur dari admin).
+- Tap tombol ditangkap capture phase (`touchstart`/`mousedown`/`click`)
+  supaya tidak membuka detail dan tidak memicu semat long-press.
+  Tap foto tetap membuka halaman item seperti biasa.
+
 ## Halaman Item & Catatan
 
 - `kopi/pages/item-*.html` (78 halaman): judul + tabel PLU dalam satu kartu
