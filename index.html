@@ -649,7 +649,7 @@
       // supabase-js dimuat belakangan (setelah menu tampil) supaya cepat.
       let supabase = null;
       // ?v=N: naikkan tiap isi menus.js berubah (service worker cache aset).
-      import { MENU_ITEMS } from './src/js/menus.js?v=2';
+      import { MENU_ITEMS } from './src/js/menus.js?v=3';
 
       // Daftar menu ada di src/js/menus.js (dipakai juga oleh halaman PROFIL).
       const menuItems = MENU_ITEMS;
@@ -657,7 +657,7 @@
       // Penanda versi di bawah grid: naikkan tiap ada perubahan
       // (aturan di AGENTS.md) supaya gampang cek versi di HP.
       // Format versi seperti APK (semver), bukan "v1/v2".
-      const VERSI_APP = "1.0.63";
+      const VERSI_APP = "1.0.64";
       const versiEl = document.getElementById("appVersi");
       if (versiEl) versiEl.textContent = "MyLove " + VERSI_APP;
 
