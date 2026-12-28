@@ -695,9 +695,9 @@
       renderMenu();
       syncPins();
       try {
-        supabase.channel('stock_pins_changes')
-          .on('postgres_changes', { event: '*', schema: 'public', table: PIN_TABLE }, () => {
-            syncPins();
+        supabase.channel('stock_menus_changes')
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'so_menus' }, () => {
+            location.reload();
           })
           .subscribe();
       } catch {}
