@@ -85,7 +85,7 @@
     '#floatingNav .fn-profil svg{width:18px;height:18px;display:block}',
     '#floatingNav .fn-telegram svg{width:18px;height:18px;display:block}',
     '#floatingNav .fn-strike .fn-count{display:none;position:absolute;right:-5px;top:-5px;min-width:15px;height:15px;padding:0 3px;',
-    'border-radius:999px;background:#b91c1c;color:#fff;font-size:9px;font-weight:800;line-height:1;',
+    'border-radius:999px;background:#1E293B;color:#fff;font-size:9px;font-weight:800;line-height:1;',
     'display:flex;align-items:center;justify-content:center;border:1.5px solid rgba(255,255,255,1)}',
     '#fnStrikeBg{position:fixed;inset:0;z-index:10001;background:rgba(26,25,23,.5);display:none;align-items:center;justify-content:center;padding:18px}',
     '#fnStrikeBg.open{display:flex}',
@@ -97,7 +97,7 @@
     '#fnStrikeCard .fnSub{font:700 9px/1.4 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.6px;text-transform:uppercase;color:#6e6a64;margin-top:6px}',
     '#fnStrikeCard .fnTgl{font:700 9px/1.4 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.4px;text-transform:uppercase;color:#6e6a64;margin-top:6px}',
     '#fnStrikeCard .fnOk{width:100%;height:34px;margin-top:14px;border:1px solid rgba(26,25,23,.14);border-radius:8px;background:#fff;color:#1E293B;font:700 10px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.6px;text-transform:uppercase;cursor:pointer}',
-    '#fnStrikeCard .fnPulih{width:100%;height:34px;margin-top:8px;border:1px solid #b91c1c;border-radius:8px;background:#b91c1c;color:#fff;font:700 10px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.6px;text-transform:uppercase;cursor:pointer}',
+    '#fnStrikeCard .fnPulih{width:100%;height:34px;margin-top:8px;border:1px solid #1E293B;border-radius:8px;background:#1E293B;color:#fff;font:700 10px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.6px;text-transform:uppercase;cursor:pointer}',
     '#fnStrikeCard .fnPulih[hidden]{display:none}',
 
     // ==== POP-UP KONFIRMASI HAPUS (dipakai semua halaman) ====
@@ -110,7 +110,7 @@
     '.fnModalCard .fnAksi{display:flex;gap:8px;margin-top:14px}',
     '.fnModalCard .fnAksi button{flex:1;height:34px;border-radius:8px;font:700 10px/1 Inter,"Segoe UI",system-ui,sans-serif;letter-spacing:.6px;text-transform:uppercase;cursor:pointer}',
     '.fnModalCard .fnBatal{border:1px solid rgba(26,25,23,.14);background:#fff;color:#1E293B}',
-    '.fnModalCard .fnYa{border:1px solid #b91c1c;background:#b91c1c;color:#fff}',
+    '.fnModalCard .fnYa{border:1px solid #1E293B;background:#1E293B;color:#fff}',
     '.fnModalCard .fnUtama{border:1px solid #1E293B;background:#1E293B;color:#ffffff}',
 
     // Menu aksi titik tiga bersama (dipakai semua admin).
@@ -118,7 +118,7 @@
     '.aksi-pop{position:fixed;z-index:10003;display:flex;flex-direction:row-reverse;align-items:center;gap:4px}',
     '.aksi-pop[hidden]{display:none !important}',
     '.aksi-pop button{width:32px;height:32px;padding:0;display:flex;align-items:center;justify-content:center;border:1px solid rgba(26,25,23,.14);border-radius:8px;background:#ffffff;color:#1E293B;font-size:15px;font-weight:700;line-height:1;cursor:pointer}',
-    '.aksi-pop button.danger{background:#b91c1c;color:#fff;border-color:#b91c1c}',
+    '.aksi-pop button.danger{background:#1E293B;color:#fff;border-color:#1E293B}',
     '.aksi-pop button svg{width:15px;height:15px;display:block}',
 
     // Banner "versi baru" (dikirim service worker kalau halaman dari cache).
