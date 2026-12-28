@@ -613,7 +613,7 @@
         border: 1px dashed var(--mori-text-2) !important;
         cursor: pointer;
       }
-      .header-pin-btn[aria-pressed="true"], #headerPinBtn[aria-pressed="true"] {
+      .notif-btn[aria-pressed="true"], .header-pin-btn[aria-pressed="true"], #headerPinBtn[aria-pressed="true"] {
         background: var(--mori-text);
         color: var(--mori-bg);
         border-color: var(--mori-text);
@@ -657,7 +657,7 @@
       // Penanda versi di bawah grid: naikkan tiap ada perubahan
       // (aturan di AGENTS.md) supaya gampang cek versi di HP.
       // Format versi seperti APK (semver), bukan "v1/v2".
-      const VERSI_APP = "1.0.67";
+      const VERSI_APP = "1.0.68";
       const versiEl = document.getElementById("appVersi");
       if (versiEl) versiEl.textContent = "MyLove " + VERSI_APP;
 
@@ -1035,13 +1035,18 @@
         if (tr) window.location.href = tr.dataset.href;
       });
 
+      function tutupNotif() {
+        notifPopup.style.display = 'none';
+        if (notifBtn) notifBtn.setAttribute('aria-pressed', 'false');
+      }
+
       if (notifBtn) {
         notifBtn.addEventListener('click', (e) => {
           e.preventDefault();
           e.stopPropagation();
           const isOpen = notifPopup.style.display === 'block';
           if (isOpen) {
-            notifPopup.style.display = 'none';
+            tutupNotif();
             return;
           }
           // Posisi pop-up selalu dihitung dari tombol lonceng: tepat
@@ -1052,17 +1057,18 @@
           notifPopup.style.top = Math.round(r.bottom + window.scrollY + 6) + 'px';
           notifPopup.style.right = Math.max(12, Math.round(window.innerWidth - r.right)) + 'px';
           notifPopup.style.display = 'block';
+          notifBtn.setAttribute('aria-pressed', 'true');
           // refresh data di background (non-blocking)
           updateNotifBadge();
         });
       }
       document.addEventListener('click', (e) => {
         if (notifPopup.style.display === 'block' && !notifPopup.contains(e.target)) {
-          notifPopup.style.display = 'none';
+          tutupNotif();
         }
       });
       document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') notifPopup.style.display = 'none';
+        if (e.key === 'Escape') tutupNotif();
       });
 
 
