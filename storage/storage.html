@@ -42,6 +42,15 @@
       .c-file{width:auto;min-width:300px}
       .c-sisa{width:96px;text-align:center;font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;font-size:9px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--mori-text-2)}
       .c-sisa .kedaluwarsa{color:#b91c1c}
+      .sisa-box{display:flex;flex-direction:column;align-items:center;gap:3px}
+      .sisa-act{height:22px;padding:0 6px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--mori-line);border-radius:6px;background:#fff;color:var(--mori-text);font-family:inherit;font-size:8px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;cursor:pointer}
+      .sisa-act:active{transform:scale(.95)}
+      #konfirmasi{position:fixed;inset:0;z-index:1100;background:rgba(26,25,23,.5);display:none;align-items:center;justify-content:center;padding:18px}
+      #konfirmasi.open{display:flex}
+      #konfirmasi .kotak{width:100%;max-width:320px;border:1.5px solid rgba(26,25,23,.3);border-radius:10px;background:#fff;padding:16px}
+      #konfirmasi .judul{font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--mori-text-2);margin-bottom:8px}
+      #konfirmasi .pesan{font-size:12px;font-weight:700;color:var(--mori-text);line-height:1.4;word-break:break-word;margin-bottom:14px}
+      #konfirmasi .k-acts{display:flex;gap:8px}
       .retensi{height:32px;display:inline-flex;align-items:center;gap:4px;padding:0 6px;border:1.5px solid rgba(26,25,23,.3);border-radius:8px;background:#fff;color:var(--mori-text-2);font-size:9px;font-weight:700;letter-spacing:.5px}
       .retensi input{width:34px;height:24px;border:0;background:transparent;color:var(--mori-text);font:inherit;font-size:11px;font-weight:700;text-align:center;outline:none;-moz-appearance:textfield}
       .retensi input::-webkit-outer-spin-button,.retensi input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
@@ -131,6 +140,17 @@
       <img id="viewerImg" alt="preview" hidden />
     </div>
 
+    <div id="konfirmasi">
+      <div class="kotak">
+        <div class="judul">Konfirmasi Hapus</div>
+        <div class="pesan" id="konfirmasiPesan"></div>
+        <div class="k-acts">
+          <button class="act danger" id="konfirmasiYa" type="button" style="flex:1;height:36px">HAPUS</button>
+          <button class="act" id="konfirmasiBatal" type="button" style="flex:1;height:36px">BATAL</button>
+        </div>
+      </div>
+    </div>
+
     <script type="module">
       import { SUPABASE_URL, SUPABASE_KEY } from '../src/js/supabase-config.js?v=1';
 
@@ -163,8 +183,14 @@
         render();
       });
 
+      const K_PERPANJANG = 'storage_perpanjang_v1';
+      function bacaPerpanjang() {
+        try { return JSON.parse(localStorage.getItem(K_PERPANJANG) || '{}') || {}; } catch(e) { return {}; }
+      }
       function sisaTeks(r) {
-        const t = new Date(r.created_at || r.updated_at || '').getTime();
+        const p = bacaPerpanjang();
+        const dasar = p[r.name] || r.created_at || r.updated_at || '';
+        const t = new Date(dasar).getTime();
         if (!t || isNaN(t)) return '-';
         const sisa = Math.ceil((t + retensiHari * 86400000 - Date.now()) / 86400000);
         if (sisa <= 0) return '<span class="kedaluwarsa">KEDALUWARSA</span>';
@@ -218,7 +244,9 @@
             '<td class="c-file"><div class="file-cell">' + icon + '<div style="min-width:0">' +
               '<div class="nama" data-preview="' + esc(name) + '">' + esc(name) + '</div>' +
               '<div class="meta">' + esc(tgl) + (r.metadata && r.metadata.size ? ' · ' + esc(formatSize(r.metadata.size)) : '') + '</div></div></div></td>' +
-            '<td class="c-sisa">' + sisaTeks(r) + '</td>' +
+            '<td class="c-sisa"><div class="sisa-box"><span>' + sisaTeks(r) + '</span>' +
+              '<button class="sisa-act" type="button" data-perpanjang="' + esc(name) + '" title="Perpanjang masa simpan">+ PERPANJANG</button>' +
+              '</div></td>' +
             '<td class="c-aksi"><div class="acts">' +
               '<a class="act" href="' + esc(buka) + '" target="_blank" rel="noopener" title="Buka">&#8599;</a>' +
               '<a class="act" href="' + esc(url) + '" download title="Simpan">&#8595;</a>' +
@@ -376,12 +404,31 @@
             return;
           }
         }
+        const perpanjang = e.target.closest('[data-perpanjang]');
+        if (perpanjang) {
+          const name = perpanjang.dataset.perpanjang;
+          const p = bacaPerpanjang();
+          p[name] = new Date().toISOString();
+          try { localStorage.setItem(K_PERPANJANG, JSON.stringify(p)); } catch(err) {}
+          status.textContent = 'Masa simpan diperpanjang ' + retensiHari + ' hari untuk ' + name;
+          render();
+          return;
+        }
         const del = e.target.closest('[data-hapus]');
         if (del) {
           const name = del.dataset.hapus;
-          if (!confirm('Hapus file "' + name + '"?')) return;
-          const res = await fetch(REST + '/object/' + BUCKET + '/' + (PREFIX ? PREFIX : '') + encodeURIComponent(name), { method: 'DELETE', headers: HEADERS });
-          if (res.ok) daftar(); else status.textContent = 'Gagal hapus (HTTP ' + res.status + ')';
+          document.getElementById('konfirmasiPesan').textContent = 'Hapus file "' + name + '"?';
+          document.getElementById('konfirmasi').classList.add('open');
+          document.getElementById('konfirmasiYa').onclick = async () => {
+            document.getElementById('konfirmasi').classList.remove('open');
+            const res = await fetch(REST + '/object/' + BUCKET + '/' + (PREFIX ? PREFIX : '') + encodeURIComponent(name), { method: 'DELETE', headers: HEADERS });
+            if (res.ok) {
+              const p = bacaPerpanjang();
+              delete p[name];
+              try { localStorage.setItem(K_PERPANJANG, JSON.stringify(p)); } catch(err) {}
+              daftar();
+            } else status.textContent = 'Gagal hapus (HTTP ' + res.status + ')';
+          };
           return;
         }
         const prev = e.target.closest('[data-preview]');
@@ -407,7 +454,9 @@
         viewerFrame.src = ''; viewerImg.src = '';
       }
       document.getElementById('viewerClose').addEventListener('click', tutupViewer);
-      window.addEventListener('keydown', (e) => { if (e.key === 'Escape') tutupViewer(); });
+      document.getElementById('konfirmasiBatal').addEventListener('click', () => document.getElementById('konfirmasi').classList.remove('open'));
+      document.getElementById('konfirmasi').addEventListener('click', (e) => { if (e.target.id === 'konfirmasi') e.currentTarget.classList.remove('open'); });
+      window.addEventListener('keydown', (e) => { if (e.key === 'Escape') { tutupViewer(); document.getElementById('konfirmasi').classList.remove('open'); } });
 
       daftar();
     </script>
