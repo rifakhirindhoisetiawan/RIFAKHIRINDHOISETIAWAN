@@ -135,7 +135,7 @@
       // Thumbnail kecil dari Supabase Storage: jangan unduh foto bukti penuh.
       const thumbUrl = (u, w, h) => !u || u.indexOf('/storage/v1/object/public/') < 0
         ? u
-        : u + (u.indexOf('?') >= 0 ? '&' : '?') + 'width=' + w + '&height=' + h + '&quality=70&format=webp';
+        : u + (u.indexOf('?') >= 0 ? '&' : '?') + 'width=' + w + '&height=' + h + '&fit=cover&quality=95';
 
       function render() {
         const q = (searchEl.value || '').trim().toLowerCase();
@@ -151,7 +151,7 @@
             '<td class="c-tgl"><input class="tgl" type="date" value="' + esc(m.tanggal) + '" data-edit="tanggal" /></td>' +
             '<td class="c-ket"><div class="ket" contenteditable="true" data-edit="keterangan">' + esc(m.keterangan) + '</div></td>' +
             '<td class="c-bukti"><button class="bukti' + (m.foto_url ? '' : ' bukti-kosong') + '" type="button" data-foto="' + esc(m.id) + '" title="' + (m.foto_url ? 'Ganti bukti' : 'Upload bukti') + '">' +
-              (m.foto_url ? '<img src="' + esc(thumbUrl(m.foto_url, 80, 80)) + '" alt="bukti" loading="lazy" decoding="async" />' : '&#128193;') + '</button></td>' +
+              (m.foto_url ? '<img src="' + esc(thumbUrl(m.foto_url, 128, 128)) + '" alt="bukti" loading="lazy" decoding="async" />' : '&#128193;') + '</button></td>' +
             '<td class="c-st"><input type="checkbox" class="mori-check" data-lunas="' + esc(m.id) + '"' + (m.lunas ? ' checked' : '') + ' title="Tandai lunas" /></td>' +
             '<td class="c-aksi"><button class="act" type="button" data-hapus="' + esc(m.id) + '" title="Hapus">&times;</button></td>' +
             '</tr>'
