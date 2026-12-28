@@ -2,7 +2,7 @@
    HTML pakai jaringan dulu (biar update langsung kelihatan), aset lain cache dulu. */
 /* Service worker: Cache aset statis untuk performa optimal & mode offline.
    HTML menggunakan strategi network-first untuk menjamin pembaruan instan. */
-const CACHE = 'mylove-v70';
+const CACHE = 'mylove-v71';
 
 self.addEventListener('install', () => self.skipWaiting());
 
@@ -60,32 +60,20 @@ self.addEventListener('fetch', (event) => {
   const isHtml = req.mode === 'navigate' || (sameOrigin && /\.html?$/i.test(url.pathname));
 
   if (isHtml) {
-    // HTML: coba jaringan, tapi kalau lambat (>1,2 dtk) langsung tampilkan
-    // versi cache supaya buka menu terasa instan. Versi baru tetap diunduh
-    // di belakang layar untuk buka berikutnya.
+    // HTML: network-first ketat — selalu tunggu versi terbaru dari server,
+    // cache hanya dipakai kalau jaringan benar-benar gagal (offline).
     event.respondWith((async () => {
       const cache = await caches.open(CACHE);
       const cached = await cache.match(req);
-      const network = fetch(req)
-        .then((res) => {
-          if (res && res.ok) {
-            // Kalau versi tersimpan beda dengan yang baru: beri tahu halaman
-            // supaya muncul tombol "muat ulang" (bukan diam-diam versi lama).
-            const etagBaru = res.headers.get('etag');
-            const etagLama = cached && cached.headers.get('etag');
-            cache.put(req, res.clone()).catch(() => {});
-            if (cached && etagBaru && etagLama && etagBaru !== etagLama) {
-              self.clients.matchAll({ type: 'window' }).then((list) =>
-                list.forEach((c) => c.postMessage({ tipe: 'versi-baru' }))
-              );
-            }
-          }
-          return res;
-        })
-        .catch(() => null);
-      if (!cached) return (await network) || Response.error();
-      const timeout = new Promise((r) => setTimeout(() => r(null), 1200));
-      return (await Promise.race([network, timeout])) || cached;
+      try {
+        const res = await fetch(req);
+        if (res && res.ok) {
+          cache.put(req, res.clone()).catch(() => {});
+        }
+        return res;
+      } catch (e) {
+        return cached || Response.error();
+      }
     })());
     return;
   }
