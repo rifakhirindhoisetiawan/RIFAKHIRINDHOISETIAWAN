@@ -205,11 +205,21 @@
           const res = await fetch(REST + '/object/list/' + BUCKET, {
             method: 'POST',
             headers: { ...HEADERS, 'Content-Type': 'application/json' },
-            body: JSON.stringify({ prefix: PREFIX, limit: 200, offset: 0, sortBy: { column: 'name', order: 'asc' } }),
+            body: JSON.stringify({ prefix: '', limit: 500, offset: 0, sortBy: { column: 'updated_at', order: 'desc' } }),
           });
           const rows = await res.json();
-          if (!Array.isArray(rows)) throw new Error('Gagal memuat daftar');
-          semua = rows;
+          // Jika kosong dengan prefix '', coba ambil dengan prefix 'storage/'
+          let list = Array.isArray(rows) ? rows : [];
+          if (!list.length) {
+            const res2 = await fetch(REST + '/object/list/' + BUCKET, {
+              method: 'POST',
+              headers: { ...HEADERS, 'Content-Type': 'application/json' },
+              body: JSON.stringify({ prefix: 'storage/', limit: 500, offset: 0, sortBy: { column: 'updated_at', order: 'desc' } }),
+            });
+            const rows2 = await res2.json();
+            if (Array.isArray(rows2)) list = rows2;
+          }
+          semua = list;
           render();
           status.textContent = '';
         } catch (e) {
