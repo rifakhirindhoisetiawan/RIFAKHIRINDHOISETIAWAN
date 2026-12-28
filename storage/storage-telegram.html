@@ -27,31 +27,52 @@
   <body>
     <div class="wrap">
       <div class="card">
-        <h2>Koneksi Grup Telegram Storage</h2>
-        <div id="info" class="status">Memuat status koneksi...</div>
-        <div style="margin-top:12px">
-          <a id="linkGrup" class="btn primary" href="#" target="_blank" rel="noopener">Buka Grup Telegram</a>
-          <a class="btn" href="storage.html">Kembali ke Storage</a>
+        <h2>Pilih Ruang Telegram Storage</h2>
+        <select id="fRuang" class="field"></select>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button id="btnSimpan" class="btn primary" type="button">Simpan Pilihan</button>
+          <a class="btn" href="storage.html">Kembali</a>
         </div>
+        <div id="status" class="status"></div>
       </div>
     </div>
     <script>
-      try {
-        const r = JSON.parse(localStorage.getItem('mylove_tg_ruang_v1') || 'null');
-        const chat = r && r.list && r.list[0] ? r.list[0].chat : '';
-        const info = document.getElementById('info');
-        const link = document.getElementById('linkGrup');
-        if (chat) {
-          const clean = String(chat).replace(/^-100/, '');
-          info.textContent = 'Terhubung ke Chat ID: ' + chat;
-          link.href = 'https://t.me/c/' + clean + '/1';
-        } else {
-          info.textContent = 'Belum ada bot/grup Telegram yang diset. Atur dulu di menu TELEGRAM.';
-          link.style.display = 'none';
+      const K_RUANG = 'mylove_tg_ruang_v1';
+      const sel = document.getElementById('fRuang');
+      const statusEl = document.getElementById('status');
+
+      function muat() {
+        try {
+          const r = JSON.parse(localStorage.getItem(K_RUANG) || 'null');
+          if (!r || !Array.isArray(r.list) || !r.list.length) {
+            sel.innerHTML = '<option value="">Belum ada ruang - atur di menu TELEGRAM</option>';
+            return;
+          }
+          sel.innerHTML = r.list.map((x, i) => '<option value="' + x.id + '" ' + (i === r.aktif ? 'selected' : '') + '>' + (x.nama || ('Ruang ' + (i + 1))) + ' (Chat: ' + x.chat + ')</option>').join('');
+        } catch(e) {
+          sel.innerHTML = '<option value="">Gagal memuat ruang</option>';
         }
-      } catch(e) {
-        document.getElementById('info').textContent = 'Error memuat konfigurasi Telegram.';
       }
+
+      document.getElementById('btnSimpan').addEventListener('click', () => {
+        try {
+          const id = Number(sel.value);
+          const r = JSON.parse(localStorage.getItem(K_RUANG) || 'null');
+          if (r && Array.isArray(r.list)) {
+            const idx = r.list.findIndex(x => x.id === id);
+            if (idx >= 0) {
+              r.aktif = idx;
+              localStorage.setItem(K_RUANG, JSON.stringify(r));
+              statusEl.textContent = 'Ruang Telegram aktif disimpan!';
+              setTimeout(() => { location.href = 'storage.html'; }, 800);
+            }
+          }
+        } catch(e) {
+          statusEl.textContent = 'Gagal menyimpan.';
+        }
+      });
+
+      muat();
     </script>
   </body>
 </html>
