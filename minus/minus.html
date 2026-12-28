@@ -25,6 +25,12 @@
       .tool-th{padding:8px 10px !important;height:auto !important;border-bottom:1px solid var(--mori-line) !important}
       .tulis-in{display:grid;grid-template-columns:1fr 96px 124px 32px;gap:4px;align-items:center}
       .in{width:100%;height:32px;padding:0 8px;background:transparent;border:0;border-radius:0;outline:none;font-size:13px;font-weight:700;color:var(--mori-text);min-width:0}
+      .daftar-minus{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px;margin-top:8px}
+      .dm-row{display:grid;grid-template-columns:1fr 84px 28px;gap:4px;align-items:center;border:1px solid var(--mori-line);border-radius:8px;padding:4px 6px;background:#fff}
+      .dm-nama{font-size:10px;font-weight:700;text-transform:uppercase;color:var(--mori-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .dm-jml{width:100%;min-width:0;height:26px;border:0;background:transparent;outline:none;font:inherit;font-size:11px;font-weight:700;text-align:right;color:var(--mori-text)}
+      .dm-add{width:28px;height:28px;border:1px solid var(--mori-line);border-radius:6px;background:var(--mori-text);color:#fff;font-size:13px;font-weight:700;line-height:1;cursor:pointer}
+      .dm-add:active{transform:scale(.95)}
       .nama-wrap{position:relative;min-width:0}
       #daftarNama{position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:1200;background:#fff;border:1.5px solid rgba(26,25,23,.3);border-radius:8px;box-shadow:0 8px 20px rgba(26,25,23,.12);padding:4px;max-height:180px;overflow:auto}
       #daftarNama[hidden]{display:none}
@@ -82,14 +88,15 @@
             <tr>
               <th colspan="6" class="tool-th">
                 <form id="form" onsubmit="return false">
-                  <div class="tulis-in">
-                    <div class="nama-wrap">
-                      <input class="in" id="fNama" placeholder="NAMA" autocomplete="off" />
-                      <div id="daftarNama" hidden></div>
-                    </div>
-                    <input class="in" id="fJumlah" type="text" inputmode="numeric" placeholder="JUMLAH" autocomplete="off" />
+                  <div class="tulis-in" style="grid-template-columns:1fr 124px">
+                    <span class="mode" style="font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--mori-text-2)">TANGGAL</span>
                     <input class="in" id="fTanggal" type="date" />
-                    <button class="btn-add" id="btnAdd" type="button" title="Tambah">+</button>
+                  </div>
+                  <div id="daftarMinus" class="daftar-minus"></div>
+                  <div class="tulis-in" style="grid-template-columns:1fr 96px 32px;margin-top:6px">
+                    <input class="in" id="fNama" placeholder="NAMA BARU" autocomplete="off" />
+                    <input class="in" id="fJumlah" type="text" inputmode="numeric" placeholder="JUMLAH" autocomplete="off" />
+                    <button class="btn-add" id="btnAdd" type="button" title="Tambah nama baru">+</button>
                   </div>
                 </form>
               </th>
@@ -133,8 +140,10 @@
       const fotoFile = document.getElementById('fotoFile');
       let semua = [];
       let namaUnik = [];
+      let draftJumlah = {};
       let fotoTarget = null;
       const dropNama = document.getElementById('daftarNama');
+      const daftarMinusEl = document.getElementById('daftarMinus');
       const FOTO_BUCKET = 'note-foto';
       const FOTO_PREFIX = 'minus/';
 
@@ -188,6 +197,11 @@
         // Daftar saran nama unik dari tabel minus
         namaUnik = Array.from(new Set(semua.map((m) => String(m.nama || '').trim()).filter(Boolean)))
           .sort((a, b) => a.localeCompare(b, 'id'));
+        daftarMinusEl.innerHTML = namaUnik.map((n) =>
+          '<div class="dm-row"><span class="dm-nama" title="' + esc(n) + '">' + esc(n) + '</span>' +
+          '<input class="dm-jml" type="text" inputmode="numeric" data-dm="' + esc(n) + '" placeholder="0" value="' + esc(draftJumlah[n] || '') + '" />' +
+          '<button class="dm-add" type="button" data-dm-add="' + esc(n) + '" title="Tambah minus ' + esc(n) + '">+</button></div>'
+        ).join('');
       }
 
       async function muat() {
@@ -216,6 +230,25 @@
         muat();
       });
 
+      daftarMinusEl.addEventListener('input', (e) => {
+        if (!e.target.matches('[data-dm]')) return;
+        titikkan(e.target);
+        draftJumlah[e.target.dataset.dm] = e.target.value;
+      });
+      daftarMinusEl.addEventListener('click', async (e) => {
+        const btn = e.target.closest('[data-dm-add]');
+        if (!btn) return;
+        const nama = btn.dataset.dmAdd;
+        const jumlah = parseAngka(draftJumlah[nama]);
+        if (!isFinite(jumlah) || jumlah <= 0) { status.textContent = 'Isi jumlah untuk ' + nama + ' dulu.'; return; }
+        const { error } = await supabase.from(TABLE).insert({
+          nama, jumlah, tanggal: fTanggal.value || hariIni(), keterangan: '', lunas: false,
+        });
+        if (error) { status.textContent = 'Gagal tambah: ' + error.message; return; }
+        delete draftJumlah[nama];
+        status.textContent = 'Minus ' + nama + ' tersimpan.';
+        muat();
+      });
       fJumlah.addEventListener('input', () => titikkan(fJumlah));
       listEl.addEventListener('input', (e) => {
         if (e.target.matches('[data-edit="jumlah"]')) titikkan(e.target);
