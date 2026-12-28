@@ -20,7 +20,7 @@
 
       /* Frame tabel sama seperti admin lain (1.5px gelap + radius 10px) */
       .table-wrap{border:1.5px solid rgba(26,25,23,.3);border-radius:10px;background:var(--mori-bg);overflow-x:auto;-webkit-overflow-scrolling:touch}
-      .menu-table{width:600px;table-layout:fixed;border-collapse:collapse;font-size:11px;background:var(--mori-surface)}
+      .menu-table{width:690px;table-layout:fixed;border-collapse:collapse;font-size:11px;background:var(--mori-surface)}
       .menu-table th{background:var(--mori-surface);color:var(--mori-text);font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;font-size:9px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;text-align:left;height:34px;padding:0 8px;border-bottom:1px solid var(--mori-line)}
       .menu-table td{height:36px;padding:2px 4px;background:var(--mori-bg);vertical-align:middle}
 
@@ -40,7 +40,11 @@
       .chip.on{background:#fff;color:var(--mori-text);border:1.5px solid rgba(26,25,23,.3)}
       .menu-table th.c-no,.menu-table td.c-no{width:32px !important;min-width:36px;max-width:36px;padding:0 2px !important;text-align:center;font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;color:var(--mori-text-2);font-size:11px}
       .c-file{width:auto;min-width:300px}
-      .c-kind{width:82px;text-align:center}
+      .c-sisa{width:96px;text-align:center;font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;font-size:9px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--mori-text-2)}
+      .c-sisa .kedaluwarsa{color:#b91c1c}
+      .retensi{height:32px;display:inline-flex;align-items:center;gap:4px;padding:0 6px;border:1.5px solid rgba(26,25,23,.3);border-radius:8px;background:#fff;color:var(--mori-text-2);font-size:9px;font-weight:700;letter-spacing:.5px}
+      .retensi input{width:34px;height:24px;border:0;background:transparent;color:var(--mori-text);font:inherit;font-size:11px;font-weight:700;text-align:center;outline:none;-moz-appearance:textfield}
+      .retensi input::-webkit-outer-spin-button,.retensi input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
       .menu-table th.c-aksi{width:180px;text-align:center;padding:0 8px !important}
       .menu-table td.c-aksi{text-align:center}
       .file-cell{display:flex;align-items:center;gap:8px;min-width:0}
@@ -82,17 +86,18 @@
         <table class="menu-table">
           <colgroup>
             <col style="width:32px" />
-            <col style="width:388px" />
+            <col style="width:382px" />
+            <col style="width:96px" />
             <col style="width:180px" />
           </colgroup>
           <thead>
              <tr>
-              <th colspan="3" class="search-th">
+              <th colspan="4" class="search-th">
                 <div class="search-box"><input id="search" type="text" placeholder="CARI" autocomplete="off" /></div>
               </th>
             </tr>
             <tr>
-              <th colspan="3" class="tool-th">
+              <th colspan="4" class="tool-th">
                 <div class="tulis-in">
                   <input id="file" type="file" multiple accept="image/*,.pdf,.xls,.xlsx,.doc,.docx" style="display:none" />
                   <button class="btn-ico" id="btnUpload" type="button" title="Upload file">+</button>
@@ -101,17 +106,19 @@
                   <button class="chip" type="button" data-filter="pdf">PDF</button>
                   <button class="chip" type="button" data-filter="excel">Excel</button>
                   <button class="chip" type="button" data-filter="file">Lain</button>
+                  <label class="retensi" title="Batas hari penyimpanan sebelum ditandai kedaluwarsa">HARI <input id="retensiHari" type="number" min="1" max="365" value="30" /></label>
                 </div>
               </th>
             </tr>
             <tr>
               <th class="c-no">NO</th>
               <th class="c-file">FILE</th>
+              <th class="c-sisa">SISA</th>
               <th class="c-aksi">AKSI</th>
             </tr>
           </thead>
           <tbody id="list">
-            <tr><td colspan="3"><div class="empty">Memuat...</div></td></tr>
+            <tr><td colspan="4"><div class="empty">Memuat...</div></td></tr>
           </tbody>
         </table>
       </div>
@@ -140,6 +147,29 @@
       const viewerImg = document.getElementById('viewerImg');
       let semua = [];
       let filterAktif = 'semua';
+      const K_RETENSI = 'storage_retensi_hari_v1';
+      const retensiInput = document.getElementById('retensiHari');
+      let retensiHari = 30;
+      try {
+        const v = parseInt(localStorage.getItem(K_RETENSI) || '', 10);
+        if (v >= 1 && v <= 365) retensiHari = v;
+      } catch(e) {}
+      retensiInput.value = retensiHari;
+      retensiInput.addEventListener('change', () => {
+        const v = parseInt(retensiInput.value, 10);
+        retensiHari = (v >= 1 && v <= 365) ? v : 30;
+        retensiInput.value = retensiHari;
+        try { localStorage.setItem(K_RETENSI, String(retensiHari)); } catch(e) {}
+        render();
+      });
+
+      function sisaTeks(r) {
+        const t = new Date(r.created_at || r.updated_at || '').getTime();
+        if (!t || isNaN(t)) return '-';
+        const sisa = Math.ceil((t + retensiHari * 86400000 - Date.now()) / 86400000);
+        if (sisa <= 0) return '<span class="kedaluwarsa">KEDALUWARSA</span>';
+        return sisa + ' HARI';
+      }
 
       const publicUrl = (name) =>
         SUPABASE_URL + '/storage/v1/object/public/' + BUCKET + '/' + (PREFIX ? PREFIX + '' : '') + encodeURIComponent(name).replace(/%2F/g, '/');
@@ -169,7 +199,7 @@
           return cocok && (filterAktif === 'semua' || jenis === filterAktif);
         });
         if (!rows.length) {
-          listEl.innerHTML = '<tr><td colspan="3"><div class="empty">' + (semua.length ? 'Tidak ada file cocok' : 'Belum ada file. Klik + untuk upload.') + '</div></td></tr>';
+          listEl.innerHTML = '<tr><td colspan="4"><div class="empty">' + (semua.length ? 'Tidak ada file cocok' : 'Belum ada file. Klik + untuk upload.') + '</div></td></tr>';
           return;
         }
         listEl.innerHTML = rows.map((r, i) => {
@@ -188,6 +218,7 @@
             '<td class="c-file"><div class="file-cell">' + icon + '<div style="min-width:0">' +
               '<div class="nama" data-preview="' + esc(name) + '">' + esc(name) + '</div>' +
               '<div class="meta">' + esc(tgl) + (r.metadata && r.metadata.size ? ' · ' + esc(formatSize(r.metadata.size)) : '') + '</div></div></div></td>' +
+            '<td class="c-sisa">' + sisaTeks(r) + '</td>' +
             '<td class="c-aksi"><div class="acts">' +
               '<a class="act" href="' + esc(buka) + '" target="_blank" rel="noopener" title="Buka">&#8599;</a>' +
               '<a class="act" href="' + esc(url) + '" download title="Simpan">&#8595;</a>' +
