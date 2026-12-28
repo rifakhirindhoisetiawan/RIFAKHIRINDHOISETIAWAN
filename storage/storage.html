@@ -223,6 +223,12 @@
         if (!files.length) return;
         status.textContent = 'Mengunggah ' + files.length + ' file...';
         let sukses = 0;
+        let tgRuang = null;
+        try {
+          const r = JSON.parse(localStorage.getItem('mylove_tg_ruang_v1') || 'null');
+          if (r && r.list && r.list[0]) tgRuang = r.list[0];
+        } catch(e) {}
+
         for (const f of files) {
           try {
             const nama = Date.now() + '-' + f.name.replace(/[^a-zA-Z0-9._-]+/g, '_');
@@ -233,11 +239,24 @@
             });
             if (!res.ok) throw new Error('HTTP ' + res.status);
             sukses++;
+
+            // Kirim file langsung ke Bot Telegram jika token & chat ID tersedia
+            if (tgRuang && tgRuang.token && tgRuang.chat) {
+              try {
+                const fd = new FormData();
+                fd.append('chat_id', tgRuang.chat);
+                fd.append('document', f);
+                fd.append('caption', '📂 File STORAGE: ' + f.name);
+                await fetch('https://api.telegram.org/bot' + tgRuang.token + '/sendDocument', { method: 'POST', body: fd });
+              } catch(err) {
+                console.error('Gagal kirim ke Telegram:', err);
+              }
+            }
           } catch (e) {
             status.textContent = 'Gagal upload ' + f.name + ': ' + e.message;
           }
         }
-        status.textContent = sukses + ' file berhasil diunggah.';
+        status.textContent = sukses + ' file berhasil diunggah' + (tgRuang ? ' & diteruskan ke Telegram.' : '.');
         fileInput.value = '';
         daftar();
       }
