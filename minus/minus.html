@@ -23,9 +23,9 @@
       .menu-table td{height:46px;padding:6px 4px;background:var(--mori-bg);vertical-align:middle}
       .menu-table tbody tr.row-lunas td{opacity:.45;background:var(--mori-surface)}
       .tool-th{padding:8px 10px !important;height:auto !important;border-bottom:1px solid var(--mori-line) !important}
-      .tulis-in{display:grid;grid-template-columns:1fr 96px 124px 30px;gap:4px;align-items:center}
+      .tulis-in{display:grid;grid-template-columns:1fr 96px 124px 32px;gap:4px;align-items:center}
       .in{width:100%;height:32px;padding:0 8px;background:transparent;border:0;border-radius:0;outline:none;font-size:13px;font-weight:700;color:var(--mori-text);min-width:0}
-      .btn-add{width:30px;height:30px;border:1px solid var(--mori-line);border-radius:8px;background:#fff;color:var(--mori-text);font-size:15px;font-weight:700;cursor:pointer}
+      .btn-add{width:32px;height:32px;border:1px solid var(--mori-line);border-radius:8px;background:#fff;color:var(--mori-text);font-size:15px;font-weight:700;cursor:pointer}
       .search-th{padding:0 12px !important;height:44px !important;border-bottom:1px solid var(--mori-line) !important}
       .search-box{display:flex;align-items:center;min-width:0;height:44px;background:transparent;border:none}
       .search-box input{flex:1;min-width:0;height:44px;padding:0;font:inherit;font-size:13px;font-weight:700;color:var(--mori-text);background:transparent;border:none;outline:none;text-transform:uppercase}
@@ -38,19 +38,27 @@
       .c-bukti{width:80px;text-align:center}
       .c-st{width:60px;text-align:center}
       .c-aksi{width:64px;text-align:center}
-      .bukti{width:32px;height:40px;border:1px solid var(--mori-line);border-radius:6px;background:#fff;color:var(--mori-text);font-size:14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;padding:0}
+      .bukti{width:32px;height:32px;border:1px solid var(--mori-line);border-radius:8px;background:#fff;color:var(--mori-text);font-size:13px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;padding:0}
       .bukti img{width:100%;height:100%;object-fit:cover;display:block}
       .bukti-kosong{color:var(--mori-text-2)}
       .nama,.ket{font-size:11px;font-weight:700;text-transform:uppercase;outline:none;border-radius:4px;padding:2px 4px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
       .ket{text-transform:none;font-weight: 700;color:var(--mori-text-2)}
       .jml,.tgl{font-size:11px;font-weight:700;outline:none;border:0;background:transparent;text-align:right;color:var(--mori-text)}
       .tgl{text-align:center}
-      .mori-check{appearance:none;width:24px;height:24px;border:1px solid var(--mori-line);border-radius:6px;background:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+      .mori-check{appearance:none;-webkit-appearance:none;width:32px;height:32px;border:1px solid var(--mori-line);border-radius:8px;background:var(--mori-bg);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;outline:none}
       .mori-check:checked{background:var(--mori-text);border-color:var(--mori-text)}
-      .mori-check:checked::after{content:'';width:5px;height:10px;border:solid var(--mori-bg);border-width:0 2px 2px 0;transform:rotate(45deg);margin-top:-2px}
-      .act{width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--mori-line);border-radius:8px;background:#1E293B;color:#ffffff;font-size:17px;font-weight:700;line-height:1;cursor:pointer}
-      .empty{font-size:11px;font-weight:700;color:var(--mori-text-2);letter-spacing:1px;text-transform:uppercase;text-align:center;padding:30px 10px}
+      .mori-check:checked::after{content:'';width:6px;height:12px;border:solid var(--mori-bg);border-width:0 2.5px 2.5px 0;transform:rotate(45deg);margin-top:-2px}
+      .act{width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--mori-line);border-radius:8px;background:var(--mori-text);color:#ffffff;font-size:14px;font-weight:700;line-height:1;cursor:pointer}
+      .act:active{transform:scale(.95)}
+      .empty{font-size:11px;font-weight:700;color:var(--mori-text-2);letter-spacing:1px;text-transform:uppercase;text-align:left;padding:14px 12px}
       .tfoot td{background:var(--mori-surface);border-top:1px solid var(--mori-line);padding:10px 8px;font-size:12px;font-weight: 700;text-align:right}
+      #konfirmasi{position:fixed;inset:0;z-index:1100;background:rgba(26,25,23,.5);display:none;align-items:center;justify-content:center;padding:18px}
+      #konfirmasi.open{display:flex}
+      #konfirmasi .kotak{width:100%;max-width:320px;border:1.5px solid rgba(26,25,23,.3);border-radius:10px;background:#fff;padding:16px}
+      #konfirmasi .judul{font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--mori-text-2);margin-bottom:8px}
+      #konfirmasi .pesan{font-size:12px;font-weight:700;color:var(--mori-text);line-height:1.4;margin-bottom:14px}
+      #konfirmasi .k-acts{display:flex;gap:8px}
+      #konfirmasi .k-acts .act{width:auto;flex:1;height:36px}
       #status{font-size:11px;font-weight:700;color:var(--mori-text-2);letter-spacing:.5px;margin-top:10px;min-height:16px}
     </style>
   </head>
@@ -90,6 +98,17 @@
       </div>
       <input id="fotoFile" type="file" accept="image/*" style="display:none" />
       <div id="status"></div>
+    </div>
+
+    <div id="konfirmasi">
+      <div class="kotak">
+        <div class="judul">Konfirmasi Hapus</div>
+        <div class="pesan">Hapus catatan ini?</div>
+        <div class="k-acts">
+          <button class="act" id="konfirmasiYa" type="button">HAPUS</button>
+          <button class="act" id="konfirmasiBatal" type="button" style="background:#fff;color:var(--mori-text)">BATAL</button>
+        </div>
+      </div>
     </div>
 
     <script type="module">
@@ -237,11 +256,17 @@
       listEl.addEventListener('click', async (e) => {
         const btn = e.target.closest('[data-hapus]');
         if (!btn) return;
-        if (!confirm('Hapus catatan ini?')) return;
-        const { error } = await supabase.from(TABLE).delete().eq('id', btn.dataset.hapus);
-        if (error) { status.textContent = 'Gagal hapus: ' + error.message; return; }
-        muat();
+        document.getElementById('konfirmasi').classList.add('open');
+        document.getElementById('konfirmasiYa').onclick = async () => {
+          document.getElementById('konfirmasi').classList.remove('open');
+          const { error } = await supabase.from(TABLE).delete().eq('id', btn.dataset.hapus);
+          if (error) { status.textContent = 'Gagal hapus: ' + error.message; return; }
+          muat();
+        };
       });
+      document.getElementById('konfirmasiBatal').addEventListener('click', () => document.getElementById('konfirmasi').classList.remove('open'));
+      document.getElementById('konfirmasi').addEventListener('click', (e) => { if (e.target.id === 'konfirmasi') e.currentTarget.classList.remove('open'); });
+      window.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.getElementById('konfirmasi').classList.remove('open'); });
 
       fTanggal.value = hariIni();
       muat();
