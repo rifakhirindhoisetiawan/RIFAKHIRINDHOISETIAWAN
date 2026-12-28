@@ -97,6 +97,7 @@
                   <input id="file" type="file" multiple accept="image/*,.pdf,.xls,.xlsx,.doc,.docx" style="display:none" />
                   <button class="btn-ico" id="btnUpload" type="button" title="Upload file">+</button>
                   <button class="btn-ico" id="btnRefresh" type="button" title="Refresh">&#8635;</button>
+                  <a class="btn-ico" href="storage-telegram.html" title="Koneksi Telegram" style="text-decoration:none">&#9993;</a>
                   <button class="chip on" type="button" data-filter="semua">Semua</button>
                   <button class="chip" type="button" data-filter="foto">Foto</button>
                   <button class="chip" type="button" data-filter="pdf">PDF</button>
@@ -190,7 +191,6 @@
               '<div class="nama" data-preview="' + esc(name) + '">' + esc(name) + '</div>' +
               '<div class="meta">' + esc(tgl) + (r.metadata && r.metadata.size ? ' · ' + esc(formatSize(r.metadata.size)) : '') + '</div></div></div></td>' +
             '<td class="c-aksi"><div class="acts">' +
-              '<a class="act" href="storage-telegram.html" title="Koneksi Telegram">&#9993;</a>' +
               '<a class="act" href="' + esc(buka) + '" target="_blank" rel="noopener" title="Buka">&#8599;</a>' +
               '<a class="act" href="' + esc(url) + '" download title="Simpan">&#8595;</a>' +
               '<button class="act" type="button" data-edit="' + esc(name) + '" title="Ganti nama">&#9998;</button>' +
