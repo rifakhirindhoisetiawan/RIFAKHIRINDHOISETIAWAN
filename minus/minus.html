@@ -25,7 +25,9 @@
       .tool-th{padding:8px 10px !important;height:auto !important;border-bottom:1px solid var(--mori-line) !important}
       .tulis-in{display:grid;grid-template-columns:1fr 96px 124px 32px;gap:4px;align-items:center}
       .in{width:100%;height:32px;padding:0 8px;background:transparent;border:0;border-radius:0;outline:none;font-size:13px;font-weight:700;color:var(--mori-text);min-width:0}
-      .daftar-minus{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px;margin-top:8px}
+      .bawah-card{border:1.5px solid rgba(26,25,23,.3);border-radius:10px;background:var(--mori-bg);padding:12px;margin-top:12px}
+      .judul-bawah{font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--mori-text-2);margin-bottom:10px}
+      .daftar-minus{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px}
       .dm-row{display:grid;grid-template-columns:1fr 84px 28px;gap:4px;align-items:center;border:1px solid var(--mori-line);border-radius:8px;padding:4px 6px;background:#fff}
       .dm-nama{font-size:10px;font-weight:700;text-transform:uppercase;color:var(--mori-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
       .dm-jml{width:100%;min-width:0;height:26px;border:0;background:transparent;outline:none;font:inherit;font-size:11px;font-weight:700;text-align:right;color:var(--mori-text)}
@@ -88,7 +90,6 @@
                     <span class="mode" style="font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--mori-text-2)">TANGGAL</span>
                     <input class="in" id="fTanggal" type="date" />
                   </div>
-                  <div id="daftarMinus" class="daftar-minus"></div>
                   <div class="tulis-in" style="grid-template-columns:1fr 96px 32px;margin-top:6px">
                     <input class="in" id="fNama" placeholder="NAMA BARU" autocomplete="off" />
                     <input class="in" id="fJumlah" type="text" inputmode="numeric" placeholder="JUMLAH" autocomplete="off" />
@@ -111,6 +112,10 @@
       </div>
       <input id="fotoFile" type="file" accept="image/*" style="display:none" />
       <div id="status"></div>
+      <div class="bawah-card">
+        <div class="judul-bawah">TAMBAH MINUS PER NAMA</div>
+        <div id="daftarMinus" class="daftar-minus"></div>
+      </div>
     </div>
 
     <div id="konfirmasi">
