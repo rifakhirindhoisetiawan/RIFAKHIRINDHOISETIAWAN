@@ -277,7 +277,8 @@
         } catch(e) {}
       }
       setTimeout(updateTeleLink, 500);
-      document.getElementById('btnRefresh').addEventListener('click', daftar);
+      const btnRefresh = document.getElementById('btnRefresh');
+      if (btnRefresh) btnRefresh.addEventListener('click', daftar);
       fileInput.addEventListener('change', () => unggah(Array.from(fileInput.files || [])));
       searchEl.addEventListener('input', render);
       document.querySelectorAll('.chip').forEach((c) => c.addEventListener('click', () => {
