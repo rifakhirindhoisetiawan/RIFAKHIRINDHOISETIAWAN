@@ -25,7 +25,11 @@
       .tool-th{padding:8px 10px !important;height:auto !important;border-bottom:1px solid var(--mori-line) !important}
       .tulis-in{display:grid;grid-template-columns:1fr 96px 124px 32px;gap:4px;align-items:center}
       .in{width:100%;height:32px;padding:0 8px;background:transparent;border:0;border-radius:0;outline:none;font-size:13px;font-weight:700;color:var(--mori-text);min-width:0}
-      #daftarNama{font-family:'Inter','Segoe UI',system-ui,-apple-system,sans-serif}
+      .nama-wrap{position:relative;min-width:0}
+      #daftarNama{position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:1200;background:#fff;border:1.5px solid rgba(26,25,23,.3);border-radius:8px;box-shadow:0 8px 20px rgba(26,25,23,.12);padding:4px;max-height:180px;overflow:auto}
+      #daftarNama[hidden]{display:none}
+      #daftarNama button{display:block;width:100%;height:32px;padding:0 8px;border:0;border-radius:6px;background:#fff;color:var(--mori-text);font-family:inherit;font-size:11px;font-weight:700;text-transform:uppercase;text-align:left;cursor:pointer}
+      #daftarNama button:active,#daftarNama button.on{background:var(--mori-text);color:#fff}
       .btn-add{width:32px;height:32px;border:1px solid var(--mori-line);border-radius:8px;background:#fff;color:var(--mori-text);font-size:15px;font-weight:700;cursor:pointer}
       .search-th{padding:0 12px !important;height:44px !important;border-bottom:1px solid var(--mori-line) !important}
       .search-box{display:flex;align-items:center;min-width:0;height:44px;background:transparent;border:none}
@@ -79,8 +83,10 @@
               <th colspan="6" class="tool-th">
                 <form id="form" onsubmit="return false">
                   <div class="tulis-in">
-                    <input class="in" id="fNama" placeholder="NAMA" list="daftarNama" autocomplete="off" />
-                    <datalist id="daftarNama"></datalist>
+                    <div class="nama-wrap">
+                      <input class="in" id="fNama" placeholder="NAMA" autocomplete="off" />
+                      <div id="daftarNama" hidden></div>
+                    </div>
                     <input class="in" id="fJumlah" type="number" step="any" placeholder="JUMLAH" />
                     <input class="in" id="fTanggal" type="date" />
                     <button class="btn-add" id="btnAdd" type="button" title="Tambah">+</button>
@@ -126,7 +132,9 @@
       const fTanggal = document.getElementById('fTanggal');
       const fotoFile = document.getElementById('fotoFile');
       let semua = [];
+      let namaUnik = [];
       let fotoTarget = null;
+      const dropNama = document.getElementById('daftarNama');
       const FOTO_BUCKET = 'note-foto';
       const FOTO_PREFIX = 'minus/';
 
@@ -163,10 +171,9 @@
         const belum = semua.filter((m) => !m.lunas).reduce((a, m) => a + Number(m.jumlah || 0), 0);
         document.getElementById('totalMinus').textContent = rupiah(belum);
 
-        // Isi saran dropdown NAMA dari daftar nama unik yang sudah ada di tabel minus
-        const namaUnik = Array.from(new Set(semua.map((m) => String(m.nama || '').trim()).filter(Boolean)))
+        // Daftar saran nama unik dari tabel minus
+        namaUnik = Array.from(new Set(semua.map((m) => String(m.nama || '').trim()).filter(Boolean)))
           .sort((a, b) => a.localeCompare(b, 'id'));
-        document.getElementById('daftarNama').innerHTML = namaUnik.map((n) => '<option value="' + esc(n) + '"></option>').join('');
       }
 
       async function muat() {
@@ -196,6 +203,35 @@
       });
 
       searchEl.addEventListener('input', render);
+
+      // Dropdown saran NAMA bergaya aplikasi (tetap bisa ketik manual)
+      function tampilSaran() {
+        const q = (fNama.value || '').trim().toLowerCase();
+        const cocok = namaUnik.filter((n) => n.toLowerCase().includes(q));
+        if (!cocok.length) { dropNama.hidden = true; return; }
+        dropNama.innerHTML = cocok.map((n) => '<button type="button" data-pilih="' + esc(n) + '">' + esc(n) + '</button>').join('');
+        dropNama.hidden = false;
+      }
+      fNama.addEventListener('focus', tampilSaran);
+      fNama.addEventListener('input', tampilSaran);
+      fNama.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') { dropNama.hidden = true; return; }
+        if (e.key === 'Enter' && !dropNama.hidden) {
+          const first = dropNama.querySelector('button');
+          if (first && fNama.value.trim()) { e.preventDefault(); fNama.value = first.dataset.pilih; dropNama.hidden = true; }
+        }
+      });
+      dropNama.addEventListener('mousedown', (e) => {
+        const b = e.target.closest('[data-pilih]');
+        if (!b) return;
+        e.preventDefault();
+        fNama.value = b.dataset.pilih;
+        dropNama.hidden = true;
+        fJumlah.focus();
+      });
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('.nama-wrap')) dropNama.hidden = true;
+      });
 
       listEl.addEventListener('change', async (e) => {
         const cb = e.target.closest('[data-lunas]');
