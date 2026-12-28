@@ -87,7 +87,7 @@
                       <input class="in" id="fNama" placeholder="NAMA" autocomplete="off" />
                       <div id="daftarNama" hidden></div>
                     </div>
-                    <input class="in" id="fJumlah" type="number" step="any" placeholder="JUMLAH" />
+                    <input class="in" id="fJumlah" type="text" inputmode="numeric" placeholder="JUMLAH" autocomplete="off" />
                     <input class="in" id="fTanggal" type="date" />
                     <button class="btn-add" id="btnAdd" type="button" title="Tambah">+</button>
                   </div>
@@ -140,6 +140,20 @@
 
       const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
       const rupiah = (n) => 'Rp ' + (Number(n || 0)).toLocaleString('id-ID');
+      const angka = (n) => (n === '' || n === null || n === undefined) ? '' : Number(n).toLocaleString('id-ID');
+      const parseAngka = (s) => parseFloat(String(s || '').replace(/\./g, '').replace(',', '.'));
+      function titikkan(inp) {
+        const pos = inp.selectionStart;
+        const sebelum = inp.value.slice(0, pos).replace(/\D/g, '').length;
+        const bersih = inp.value.replace(/\D/g, '');
+        inp.value = bersih ? Number(bersih).toLocaleString('id-ID') : '';
+        let j = 0, baru = 0;
+        while (baru < sebelum && j < inp.value.length) {
+          if (/\d/.test(inp.value[j])) baru++;
+          j++;
+        }
+        try { inp.setSelectionRange(j, j); } catch(e) {}
+      }
       const hariIni = () => new Date().toISOString().slice(0, 10);
       // Thumbnail kecil dari Supabase Storage: jangan unduh foto bukti penuh.
       const thumbUrl = (u, w, h) => !u || u.indexOf('/storage/v1/object/public/') < 0
@@ -156,7 +170,7 @@
             '<tr data-id="' + esc(m.id) + '"' + (m.lunas ? ' class="row-lunas"' : '') + '>' +
             '<td class="c-no">' + (i + 1) + '</td>' +
             '<td class="c-nama"><div class="nama" contenteditable="true" data-edit="nama">' + esc(m.nama) + '</div></td>' +
-            '<td class="c-jml"><input class="jml" type="number" step="any" value="' + esc(m.jumlah) + '" data-edit="jumlah" /></td>' +
+            '<td class="c-jml"><input class="jml" type="text" inputmode="numeric" value="' + esc(angka(m.jumlah)) + '" data-edit="jumlah" /></td>' +
             '<td class="c-tgl"><input class="tgl" type="date" value="' + esc(m.tanggal) + '" data-edit="tanggal" /></td>' +
             '<td class="c-ket"><div class="ket" contenteditable="true" data-edit="keterangan">' + esc(m.keterangan) + '</div></td>' +
             '<td class="c-aksi"><div class="acts">' +
@@ -191,7 +205,7 @@
 
       document.getElementById('btnAdd').addEventListener('click', async () => {
         const nama = (fNama.value || '').trim();
-        const jumlah = parseFloat(fJumlah.value);
+        const jumlah = parseAngka(fJumlah.value);
         if (!nama || !isFinite(jumlah)) { status.textContent = 'Nama & jumlah wajib diisi.'; return; }
         const { error } = await supabase.from(TABLE).insert({
           nama, jumlah, tanggal: fTanggal.value || hariIni(), keterangan: '', lunas: false,
@@ -202,6 +216,10 @@
         muat();
       });
 
+      fJumlah.addEventListener('input', () => titikkan(fJumlah));
+      listEl.addEventListener('input', (e) => {
+        if (e.target.matches('[data-edit="jumlah"]')) titikkan(e.target);
+      });
       searchEl.addEventListener('input', render);
 
       // Dropdown saran NAMA bergaya aplikasi (tetap bisa ketik manual)
@@ -254,7 +272,7 @@
         const item = semua.find((m) => m.id === id);
         if (!item) return;
         let nilai = el.tagName === 'INPUT' ? el.value : (el.textContent || '').trim();
-        if (field === 'jumlah') nilai = parseFloat(nilai) || 0;
+        if (field === 'jumlah') nilai = parseAngka(nilai) || 0;
         if (String(item[field]) === String(nilai)) return;
         const { error } = await supabase.from(TABLE).update({ [field]: nilai, updated_at: new Date().toISOString() }).eq('id', id);
         if (error) { status.textContent = 'Gagal edit: ' + error.message; return; }
