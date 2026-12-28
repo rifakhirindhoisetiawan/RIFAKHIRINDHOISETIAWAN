@@ -202,28 +202,31 @@
       async function daftar() {
         status.textContent = 'Memuat daftar file...';
         try {
-          const res = await fetch(REST + '/object/list/' + BUCKET, {
-            method: 'POST',
-            headers: { ...HEADERS, 'Content-Type': 'application/json' },
-            body: JSON.stringify({ prefix: '', limit: 500, offset: 0, sortBy: { column: 'updated_at', order: 'desc' } }),
+          const supabase = await import('./supabase.js').then(m => m.supabase);
+          const { data, error } = await supabase.storage.from(BUCKET).list('', {
+            limit: 200,
+            offset: 0,
+            sortBy: { column: 'name', order: 'asc' }
           });
-          const rows = await res.json();
-          // Jika kosong dengan prefix '', coba ambil dengan prefix 'storage/'
-          let list = Array.isArray(rows) ? rows : [];
-          if (!list.length) {
-            const res2 = await fetch(REST + '/object/list/' + BUCKET, {
-              method: 'POST',
-              headers: { ...HEADERS, 'Content-Type': 'application/json' },
-              body: JSON.stringify({ prefix: 'storage/', limit: 500, offset: 0, sortBy: { column: 'updated_at', order: 'desc' } }),
-            });
-            const rows2 = await res2.json();
-            if (Array.isArray(rows2)) list = rows2;
-          }
-          semua = list;
+          if (error) throw error;
+          semua = Array.isArray(data) ? data : [];
           render();
           status.textContent = '';
         } catch (e) {
-          status.textContent = 'Error: ' + (e.message || e);
+          // Fallback pakai REST fetch jika client SDK gagal
+          try {
+            const res = await fetch(REST + '/object/list/' + BUCKET, {
+              method: 'POST',
+              headers: { ...HEADERS, 'Content-Type': 'application/json' },
+              body: JSON.stringify({ prefix: '', limit: 200, offset: 0, sortBy: { column: 'name', order: 'asc' } }),
+            });
+            const rows = await res.json();
+            semua = Array.isArray(rows) ? rows : [];
+            render();
+            status.textContent = '';
+          } catch(err) {
+            status.textContent = 'Error: ' + (e.message || e);
+          }
         }
       }
 
