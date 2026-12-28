@@ -361,11 +361,25 @@
           const row = edit.closest('tr');
           const namaEl = row ? row.querySelector('.nama') : null;
           if (namaEl) {
+            const box = document.createElement('div');
+            box.style.cssText = 'display:flex;align-items:center;gap:4px;min-width:0';
             const inputInline = document.createElement('input');
             inputInline.type = 'text';
             inputInline.value = bersih;
-            inputInline.style.cssText = 'width:100%;font:inherit;font-weight:700;text-transform:uppercase;background:#fff;border:1.5px solid var(--mori-text);border-radius:4px;padding:2px 4px;outline:none;';
-            namaEl.replaceWith(inputInline);
+            inputInline.style.cssText = 'flex:1;min-width:0;height:26px;font:inherit;font-weight:700;text-transform:uppercase;background:#fff;border:1.5px solid var(--mori-text);border-radius:6px;padding:0 6px;outline:none';
+            const btnOk = document.createElement('button');
+            btnOk.type = 'button';
+            btnOk.className = 'sisa-act';
+            btnOk.textContent = 'SIMPAN';
+            btnOk.title = 'Simpan nama baru';
+            btnOk.style.cssText = 'height:26px;padding:0 8px;background:var(--mori-text);color:#fff;border-color:var(--mori-text)';
+            const btnBatal = document.createElement('button');
+            btnBatal.type = 'button';
+            btnBatal.className = 'sisa-act';
+            btnBatal.textContent = 'BATAL';
+            btnBatal.title = 'Batal';
+            box.append(inputInline, btnOk, btnBatal);
+            namaEl.replaceWith(box);
             inputInline.focus();
             inputInline.select();
             let selesai = false;
@@ -398,11 +412,12 @@
               daftar();
             };
 
+            btnOk.addEventListener('click', () => selesaikan(true));
+            btnBatal.addEventListener('click', () => selesaikan(false));
             inputInline.addEventListener('keydown', (ev) => {
               if (ev.key === 'Enter') { ev.preventDefault(); selesaikan(true); }
               if (ev.key === 'Escape') { ev.preventDefault(); selesaikan(false); }
             });
-            inputInline.addEventListener('blur', () => selesaikan(true));
             return;
           }
         }
