@@ -207,9 +207,11 @@
             headers: { ...HEADERS, 'Content-Type': 'application/json' },
             body: JSON.stringify({ prefix: '', limit: 500, offset: 0, sortBy: { column: 'name', order: 'asc' } }),
           });
-          const rows = await res.json();
+          const text = await res.text();
+          let rows;
+          try { rows = JSON.parse(text); } catch (e) { throw new Error('Respons tidak valid: ' + text.slice(0, 200)); }
           if (!res.ok) {
-            throw new Error(rows.error || rows.message || 'HTTP ' + res.status);
+            throw new Error((rows && rows.error) || rows.message || 'HTTP ' + res.status);
           }
           semua = Array.isArray(rows) ? rows : [];
           render();
