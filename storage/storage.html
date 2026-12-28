@@ -236,6 +236,11 @@
           const url = publicUrl(name);
           const kind = kindOf(name);
           const tgl = (r.created_at || '').slice(0, 10);
+          const titik0 = name.lastIndexOf('.');
+          const ext0 = titik0 > 0 ? name.slice(titik0) : '';
+          const dasar0 = titik0 > 0 ? name.slice(0, titik0) : name;
+          const prefix0 = /^\d+-/.exec(dasar0) ? /^\d+-/.exec(dasar0)[0] : '';
+          const bersih = dasar0.replace(/^\d+-/, '');
           const buka = kind === 'excel' || kind === 'file'
             ? 'https://docs.google.com/gview?embedded=true&url=' + encodeURIComponent(url)
             : url;
@@ -245,7 +250,7 @@
           return '<tr class="row-' + kind + '" data-nama="' + esc(name) + '">' +
             '<td class="c-no">' + (i + 1) + '</td>' +
             '<td class="c-file"><div class="file-cell">' + icon + '<div style="min-width:0">' +
-              '<div class="nama" data-preview="' + esc(name) + '">' + esc(name) + '</div>' +
+              '<div class="nama" contenteditable="true" spellcheck="false" data-edit-title="' + esc(name) + '">' + esc(bersih) + '</div>' +
               '<div class="meta">' + esc(tgl) + (r.metadata && r.metadata.size ? ' · ' + esc(formatSize(r.metadata.size)) : '') + '</div></div></div></td>' +
             '<td class="c-sisa"><div class="sisa-box"><span>' + sisaTeks(r) + '</span>' +
               '<button class="sisa-act" type="button" data-perpanjang="' + esc(name) + '" title="Perpanjang masa simpan">+ PERPANJANG</button>' +
@@ -353,73 +358,18 @@
       listEl.addEventListener('click', async (e) => {
         const edit = e.target.closest('[data-edit]');
         if (edit) {
-          const lama = edit.dataset.edit;
-          const titik = lama.lastIndexOf('.');
-          const ext = titik > 0 ? lama.slice(titik) : '';
-          const dasar = titik > 0 ? lama.slice(0, titik) : lama;
-          const bersih = dasar.replace(/^\d+-/, '');
           const row = edit.closest('tr');
-          const namaEl = row ? row.querySelector('.nama') : null;
-          if (namaEl) {
-            const box = document.createElement('div');
-            box.style.cssText = 'display:flex;align-items:center;gap:4px;min-width:0';
-            const inputInline = document.createElement('input');
-            inputInline.type = 'text';
-            inputInline.value = bersih;
-            inputInline.style.cssText = 'flex:1;min-width:0;height:26px;font:inherit;font-weight:700;text-transform:uppercase;background:#fff;border:1.5px solid var(--mori-text);border-radius:6px;padding:0 6px;outline:none';
-            const btnOk = document.createElement('button');
-            btnOk.type = 'button';
-            btnOk.className = 'sisa-act';
-            btnOk.textContent = 'SIMPAN';
-            btnOk.title = 'Simpan nama baru';
-            btnOk.style.cssText = 'height:26px;padding:0 8px;background:var(--mori-text);color:#fff;border-color:var(--mori-text)';
-            const btnBatal = document.createElement('button');
-            btnBatal.type = 'button';
-            btnBatal.className = 'sisa-act';
-            btnBatal.textContent = 'BATAL';
-            btnBatal.title = 'Batal';
-            box.append(inputInline, btnOk, btnBatal);
-            namaEl.replaceWith(box);
-            inputInline.focus();
-            inputInline.select();
-            let selesai = false;
-
-            const selesaikan = async (simpan) => {
-              if (selesai) return;
-              selesai = true;
-              if (!simpan) { render(); return; }
-              const val = inputInline.value.trim();
-              if (!val) { status.textContent = 'Nama nggak boleh kosong.'; render(); return; }
-              const baru = val.replace(/[^a-zA-Z0-9._-]+/g, '_') + ext;
-              if (baru === lama) { render(); return; }
-              status.textContent = 'Mengganti nama...';
-              try {
-                const res = await fetch(REST + '/object/move', {
-                  method: 'POST',
-                  headers: { ...HEADERS, 'Content-Type': 'application/json' },
-                  body: JSON.stringify({ bucketId: BUCKET, sourceKey: PREFIX + lama, destinationKey: PREFIX + baru }),
-                });
-                if (!res.ok) {
-                  const j = await res.json().catch(() => ({}));
-                  throw new Error(j.message || ('HTTP ' + res.status));
-                }
-                const p = bacaPerpanjang();
-                if (p[lama]) { p[baru] = p[lama]; delete p[lama]; try { localStorage.setItem(K_PERPANJANG, JSON.stringify(p)); } catch(err) {} }
-                status.textContent = 'Nama berhasil diganti.';
-              } catch (err) {
-                status.textContent = 'Gagal ganti nama: ' + err.message;
-              }
-              daftar();
-            };
-
-            btnOk.addEventListener('click', () => selesaikan(true));
-            btnBatal.addEventListener('click', () => selesaikan(false));
-            inputInline.addEventListener('keydown', (ev) => {
-              if (ev.key === 'Enter') { ev.preventDefault(); selesaikan(true); }
-              if (ev.key === 'Escape') { ev.preventDefault(); selesaikan(false); }
-            });
-            return;
+          const titleEl = row ? row.querySelector('[data-edit-title]') : null;
+          if (titleEl) {
+            titleEl.focus();
+            const range = document.createRange();
+            range.selectNodeContents(titleEl);
+            range.collapse(false);
+            const sel = window.getSelection();
+            sel.removeAllRanges();
+            sel.addRange(range);
           }
+          return;
         }
         const perpanjang = e.target.closest('[data-perpanjang]');
         if (perpanjang) {
@@ -448,6 +398,7 @@
           };
           return;
         }
+        if (e.target.closest('[data-edit-title]')) return;
         const prev = e.target.closest('[data-preview]');
         if (prev) {
           const name = prev.dataset.preview;
@@ -471,6 +422,44 @@
         viewerFrame.src = ''; viewerImg.src = '';
       }
       document.getElementById('viewerClose').addEventListener('click', tutupViewer);
+      // Auto-save inline edit saat blur, sama persis seperti menu musnah
+      listEl.addEventListener('focusout', async (ev) => {
+        const el = ev.target.closest('[data-edit-title]');
+        if (!el) return;
+        const lama = el.dataset.editTitle;
+        const val = (el.textContent || '').replace(/\s+/g, ' ').trim();
+        if (!val) { render(); return; }
+        const titik = lama.lastIndexOf('.');
+        const ext = titik > 0 ? lama.slice(titik) : '';
+        const dasar = titik > 0 ? lama.slice(0, titik) : lama;
+        const prefix = /^\d+-/.exec(dasar) ? /^\d+-/.exec(dasar)[0] : '';
+        const baru = prefix + val.replace(/[^a-zA-Z0-9._-]+/g, '_') + ext;
+        if (baru === lama) { render(); return; }
+        status.textContent = 'Mengganti nama...';
+        try {
+          const res = await fetch(REST + '/object/move', {
+            method: 'POST',
+            headers: { ...HEADERS, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ bucketId: BUCKET, sourceKey: PREFIX + lama, destinationKey: PREFIX + baru }),
+          });
+          if (!res.ok) {
+            const j = await res.json().catch(() => ({}));
+            throw new Error(j.message || ('HTTP ' + res.status));
+          }
+          const p = bacaPerpanjang();
+          if (p[lama]) { p[baru] = p[lama]; delete p[lama]; try { localStorage.setItem(K_PERPANJANG, JSON.stringify(p)); } catch(err) {} }
+          status.textContent = 'Nama berhasil diganti.';
+          daftar();
+        } catch (err) {
+          status.textContent = 'Gagal ganti nama: ' + err.message;
+          render();
+        }
+      });
+      listEl.addEventListener('keydown', (ev) => {
+        if (ev.target.matches('[data-edit-title]') && ev.key === 'Enter') { ev.preventDefault(); ev.target.blur(); }
+        if (ev.target.matches('[data-edit-title]') && ev.key === 'Escape') { render(); }
+      });
+
       document.getElementById('konfirmasiBatal').addEventListener('click', () => document.getElementById('konfirmasi').classList.remove('open'));
       document.getElementById('konfirmasi').addEventListener('click', (e) => { if (e.target.id === 'konfirmasi') e.currentTarget.classList.remove('open'); });
       window.addEventListener('keydown', (e) => { if (e.key === 'Escape') { tutupViewer(); document.getElementById('konfirmasi').classList.remove('open'); } });
