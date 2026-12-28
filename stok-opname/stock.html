@@ -684,10 +684,18 @@
         hasil = await supabase.from('so_menus').select('id, name').order('name');
       }
       for (const menu of hasil.data || []) {
+        let fotoMenu = menu.foto_url || '';
+        if (!fotoMenu) {
+          const defaultUrl = supabase.storage.from('so-media').getPublicUrl('menu/' + menu.id + '.jpg').data.publicUrl;
+          try {
+            const head = await fetch(defaultUrl, { method: 'HEAD' });
+            if (head.ok) fotoMenu = defaultUrl;
+          } catch {}
+        }
         allItems.push({
           label: menu.name,
           href: 'so.html?m=' + menu.id,
-          thumb: THUMB,
+          thumb: fotoMenu || THUMB,
           isAdmin: false
         });
       }
