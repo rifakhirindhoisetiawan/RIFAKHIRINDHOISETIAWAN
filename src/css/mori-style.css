@@ -205,6 +205,7 @@ textarea.field {
   box-shadow: none;
 }
 .btn.danger {
+  background: #fef2f2;
   color: var(--mori-danger);
   border-color: var(--mori-danger);
 }
