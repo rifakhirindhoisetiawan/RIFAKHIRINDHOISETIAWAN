@@ -190,7 +190,7 @@
               '<div class="nama" data-preview="' + esc(name) + '">' + esc(name) + '</div>' +
               '<div class="meta">' + esc(tgl) + (r.metadata && r.metadata.size ? ' · ' + esc(formatSize(r.metadata.size)) : '') + '</div></div></div></td>' +
             '<td class="c-aksi"><div class="acts">' +
-              '<a class="act" href="https://t.me/" id="btnTeleGroup" target="_blank" rel="noopener" title="Buka Grup Telegram">✉</a>' +
+              '<a class="act" href="storage-telegram.html" title="Koneksi Telegram">&#9993;</a>' +
               '<a class="act" href="' + esc(buka) + '" target="_blank" rel="noopener" title="Buka">&#8599;</a>' +
               '<a class="act" href="' + esc(url) + '" download title="Simpan">&#8595;</a>' +
               '<button class="act" type="button" data-edit="' + esc(name) + '" title="Ganti nama">&#9998;</button>' +
@@ -266,11 +266,12 @@
         try {
           const r = JSON.parse(localStorage.getItem('mylove_tg_ruang_v1') || 'null');
           const chat = r && r.list && r.list[0] ? r.list[0].chat : '';
-          const btn = document.getElementById('btnTeleGroup');
-          if (btn && chat) {
-            const cleanChat = String(chat).replace(/^-100/, '');
-            btn.href = 'https://t.me/c/' + cleanChat + '/1';
-          }
+          document.querySelectorAll('[id^="btnTeleGroup"]').forEach(btn => {
+            if (chat) {
+              const cleanChat = String(chat).replace(/^-100/, '');
+              btn.href = 'https://t.me/c/' + cleanChat + '/1';
+            }
+          });
         } catch(e) {}
       }
       setTimeout(updateTeleLink, 500);
