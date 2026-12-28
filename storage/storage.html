@@ -291,32 +291,56 @@
           const lama = edit.dataset.edit;
           const titik = lama.lastIndexOf('.');
           const ext = titik > 0 ? lama.slice(titik) : '';
-         const dasar = titik > 0 ? lama.slice(0, titik) : lama;
+          const dasar = titik > 0 ? lama.slice(0, titik) : lama;
           const bersih = dasar.replace(/^\d+-/, '');
-          const input = prompt('Nama baru (tanpa perlu pakai ekstensi):', bersih);
-          if (input === null) return;
-          let baru = input.trim();
-          if (!baru) { status.textContent = 'Nama nggak boleh kosong.'; return; }
-          if (!baru.toLowerCase().endsWith(ext.toLowerCase())) baru += ext;
-          baru = baru.replace(/[^a-zA-Z0-9._-]+/g, '_');
-          if (baru === lama) return;
-          status.textContent = 'Mengganti nama...';
-          try {
-            const res = await fetch(REST + '/object/move', {
-              method: 'POST',
-              headers: { ...HEADERS, 'Content-Type': 'application/json' },
-              body: JSON.stringify({ bucketId: BUCKET, sourceKey: PREFIX + lama, destinationKey: PREFIX + baru }),
+          const row = edit.closest('tr');
+          const namaEl = row ? row.querySelector('.nama') : null;
+          if (namaEl) {
+            const currentText = namaEl.textContent.trim();
+            const inputInline = document.createElement('input');
+            inputInline.type = 'text';
+            inputInline.value = currentText;
+            inputInline.style.cssText = 'width:100%;font:inherit;font-weight:700;text-transform:uppercase;background:#fff;border:1.5px solid var(--mori-text);border-radius:4px;padding:2px 4px;outline:none;';
+            namaEl.replaceWith(inputInline);
+            inputInline.focus();
+            inputInline.select();
+
+            const simpanEdit = async () => {
+              const val = inputInline.value.trim();
+              if (!val || val === currentText) {
+                daftar();
+                return;
+              }
+              let baru = val;
+              if (!baru.toLowerCase().endsWith(ext.toLowerCase())) baru += ext;
+              baru = baru.replace(/[^a-zA-Z0-9._-]+/g, '_');
+              if (baru === lama) { daftar(); return; }
+              status.textContent = 'Mengganti nama...';
+              try {
+                const res = await fetch(REST + '/object/move', {
+                  method: 'POST',
+                  headers: { ...HEADERS, 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ bucketId: BUCKET, sourceKey: PREFIX + lama, destinationKey: PREFIX + baru }),
+                });
+                if (!res.ok) {
+                  const j = await res.json().catch(() => ({}));
+                  throw new Error(j.message || ('HTTP ' + res.status));
+                }
+                status.textContent = 'Nama berhasil diganti.';
+                daftar();
+              } catch (err) {
+                status.textContent = 'Gagal ganti nama: ' + err.message;
+                daftar();
+              }
+            };
+
+            inputInline.addEventListener('keydown', (ev) => {
+              if (ev.key === 'Enter') { ev.preventDefault(); inputInline.blur(); }
+              if (ev.key === 'Escape') { daftar(); }
             });
-            if (!res.ok) {
-              const j = await res.json().catch(() => ({}));
-              throw new Error(j.message || ('HTTP ' + res.status));
-            }
-            status.textContent = 'Nama berhasil diganti jadi ' + baru;
-            daftar();
-          } catch (err) {
-            status.textContent = 'Gagal ganti nama: ' + err.message;
+            inputInline.addEventListener('blur', simpanEdit, { once: true });
+            return;
           }
-          return;
         }
         const del = e.target.closest('[data-hapus]');
         if (del) {
