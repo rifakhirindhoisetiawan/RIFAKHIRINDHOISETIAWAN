@@ -2,7 +2,7 @@
    HTML pakai jaringan dulu (biar update langsung kelihatan), aset lain cache dulu. */
 /* Service worker: Cache aset statis untuk performa optimal & mode offline.
    HTML menggunakan strategi network-first untuk menjamin pembaruan instan. */
-const CACHE = 'mylove-v183';
+const CACHE = 'mylove-v184';
 
 self.addEventListener('install', () => self.skipWaiting());
 
