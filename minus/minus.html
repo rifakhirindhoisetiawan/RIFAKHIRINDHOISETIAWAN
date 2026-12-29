@@ -215,14 +215,20 @@
         const belum = semua.filter((m) => !m.lunas).reduce((a, m) => a + Number(m.jumlah || 0), 0) + draftTotal;
         document.getElementById('totalMinus').textContent = rupiah(belum);
 
-        // Daftar saran nama unik dari tabel minus
+        // Daftar saran nama unik dari tabel minus & hitung total belum lunas per nama dari data di atas
         namaUnik = Array.from(new Set(semua.map((m) => String(m.nama || '').trim()).filter(Boolean)))
           .sort((a, b) => a.localeCompare(b, 'id'));
-        daftarMinusEl.innerHTML = namaUnik.map((n) =>
-          '<div class="dm-row"><span class="dm-nama" title="' + esc(n) + '">' + esc(n) + '</span>' +
-          '<input class="dm-jml" type="text" inputmode="numeric" data-dm="' + esc(n) + '" placeholder="0" value="' + esc(draftJumlah[n] || '') + '" />' +
-          '<button class="dm-add" type="button" data-dm-add="' + esc(n) + '" title="Tambah minus ' + esc(n) + '">+</button></div>'
-        ).join('');
+        const belumPerNama = {};
+        semua.filter((m) => !m.lunas).forEach((m) => {
+          const n = String(m.nama || '').trim();
+          if (n) belumPerNama[n] = (belumPerNama[n] || 0) + Number(m.jumlah || 0);
+        });
+        daftarMinusEl.innerHTML = namaUnik.map((n) => {
+          const val = draftJumlah[n] !== undefined ? draftJumlah[n] : (belumPerNama[n] ? angka(belumPerNama[n]) : '');
+          return '<div class="dm-row"><span class="dm-nama" title="' + esc(n) + '">' + esc(n) + '</span>' +
+          '<input class="dm-jml" type="text" inputmode="numeric" data-dm="' + esc(n) + '" placeholder="0" value="' + esc(val) + '" />' +
+          '<button class="dm-add" type="button" data-dm-add="' + esc(n) + '" title="Tambah minus ' + esc(n) + '">+</button></div>';
+        }).join('');
       }
 
       async function muat() {
