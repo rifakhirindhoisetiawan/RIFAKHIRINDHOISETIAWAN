@@ -51,6 +51,13 @@
       .tile.hidup .icon-box{border:1.5px solid var(--mori-text)}
       .cek{position:absolute;top:5px;right:5px;width:18px;height:18px;border-radius:999px;background:var(--mori-text);color:var(--mori-bg);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;line-height:1}
       .label{font-size:9px;font-weight:700;text-align:center;line-height:1.3;letter-spacing:1px;text-transform:uppercase;max-width:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+      /* Tile akun ala index/menu */
+      .akun-tile{display:flex;flex-direction:column;align-items:center;min-width:0;cursor:pointer;color:var(--mori-text)}
+      .akun-box{width:100%;max-width:100px;aspect-ratio:1/1;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden;background:#fff;border:1px solid var(--mori-line);margin-bottom:6px;transition:transform .15s ease}
+      .akun-tile:active .akun-box{transform:translate(2px,2px)}
+      .akun-tile.hidup .akun-box{border:1.5px solid var(--mori-text);background:var(--mori-bg)}
+      .akun-inisial{font-size:16px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--mori-text)}
+      .akun-id-sub{font-size:8px;font-weight:700;color:var(--mori-text-2);margin-top:2px;letter-spacing:.5px;padding:0 4px;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;width:100%}
       .btn-ico{width:32px;height:32px;flex:0 0 32px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--mori-line);border-radius:8px;background:#fff;color:var(--mori-text);font-size:17px;font-weight:700;cursor:pointer}
       .btn-ico:active{transform:scale(.95)}
       .table-wrap{border:1.5px solid rgba(26,25,23,.3);border-radius:10px;background:var(--mori-bg);overflow-x:auto;-webkit-overflow-scrolling:touch}
@@ -99,13 +106,7 @@
       <!-- AKUN (admin) -->
       <div class="sec" id="secAkun" hidden>
         <div class="sec-head"><span>Akun <b id="akunInfo"></b></span><button class="btn-ico" id="btnBuatBaru" type="button" title="Buat ID" aria-label="Buat ID">+</button></div>
-        <div class="table-wrap">
-          <table class="menu-table">
-            <colgroup><col style="width:36px" /><col /><col style="width:240px" /><col style="width:110px" /></colgroup>
-            <thead><tr><th class="c-no">No</th><th>Akun</th><th class="c-id">ID</th><th class="c-status">Status</th></tr></thead>
-            <tbody id="listAkun"></tbody>
-          </table>
-        </div>
+        <div class="grid" id="gridAkun"></div>
       </div>
 
       <!-- BUAT ID -->
@@ -294,17 +295,22 @@
       }
 
       function renderAkun() {
-        const list = document.getElementById('listAkun');
+        const grid = document.getElementById('gridAkun');
         document.getElementById('akunInfo').textContent = daftarAkun.length ? daftarAkun.length + ' ID' : '';
-        list.innerHTML = daftarAkun.length ? daftarAkun.map((r, i) =>
-          '<tr data-akun="' + esc(r.id) + '"' + (r.id === pilihan ? ' class="row-pilih"' : '') + '>' +
-            '<td class="c-no">' + (i + 1) + '</td>' +
-            '<td><div class="nm">' + esc(r.nama) + '</div>' + (r.catatan ? '<div class="sub">' + esc(r.catatan) + '</div>' : '') + '</td>' +
-            '<td class="c-id"><span class="kind">' + esc(r.id) + '</span></td>' +
-            '<td class="c-status"><span class="mori-check' + (r.id === pilihan ? ' on' : '') + '">' + (r.id === pilihan ? '✓' : '') + '</span></td>' +
-          '</tr>'
-        ).join('') : '<tr><td colspan="4"><div class="empty">Belum ada akun</div></td></tr>';
-        list.querySelectorAll('[data-akun]').forEach((el) => {
+        grid.innerHTML = daftarAkun.length ? daftarAkun.map((r) => {
+          const aktif = r.id === pilihan;
+          const inisial = (r.nama || 'A').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+          return '<div class="akun-tile' + (aktif ? ' hidup' : '') + '" data-akun="' + esc(r.id) + '">' +
+            '<div class="akun-box">' +
+              '<span class="akun-inisial">' + esc(inisial) + '</span>' +
+              '<span class="akun-id-sub">' + esc(r.id) + '</span>' +
+              (aktif ? '<span class="cek">✓</span>' : '') +
+            '</div>' +
+            '<span class="label">' + esc(r.nama) + '</span>' +
+          '</div>';
+        }).join('') : '<div class="empty">Belum ada akun</div>';
+
+        grid.querySelectorAll('[data-akun]').forEach((el) => {
           el.addEventListener('click', () => {
             pilihan = el.dataset.akun;
             renderAkun();
