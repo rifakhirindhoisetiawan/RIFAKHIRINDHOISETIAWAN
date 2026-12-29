@@ -59,7 +59,8 @@
       .menu-table td.c-aksi{text-align:center}
       .file-cell{display:flex;align-items:center;gap:8px;min-width:0}
       .thumb-mini{width:32px;height:32px;flex:0 0 32px;border-radius:6px;overflow:hidden;background:#ffffff;display:flex;align-items:center;justify-content:center;border:1px solid var(--mori-line)}
-      .thumb-mini img{width:100%;height:100%;object-fit:cover;display:block}
+      .thumb-mini img{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .25s ease}
+      .thumb-mini img.loaded{opacity:1}
       .ico-mini{width:32px;height:32px;flex:0 0 32px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;font-size:9px;font-weight: 700;border:1px solid currentColor}
       .ico-mini.pdf{color:#b91c1c;background:#fdf1f1}
       .ico-mini.excel{color:#15803d;background:#f0f8f0}
@@ -218,6 +219,16 @@
         return n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
       }
 
+      async function loadImagesInOrder(el) {
+        const imgs = el.querySelectorAll('img[data-src]');
+        for (const img of imgs) {
+          await new Promise((resolve) => {
+            img.onload = img.onerror = () => { img.classList.add('loaded'); resolve(); };
+            img.src = img.dataset.src;
+          });
+        }
+      }
+
       function render() {
         const q = (searchEl.value || '').trim().toLowerCase();
         const rows = semua.filter((r) => {
@@ -243,7 +254,7 @@
             ? 'https://docs.google.com/gview?embedded=true&url=' + encodeURIComponent(url)
             : url;
           const icon = kind === 'foto'
-            ? '<div class="thumb-mini"><img src="' + esc(thumbUrl(url)) + '" alt="" width="32" height="36" decoding="async" /></div>'
+            ? '<div class="thumb-mini"><img src="data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'32\' height=\'36\'%3E%3C/svg%3E" data-src="' + esc(thumbUrl(url)) + '" alt="" width="32" height="36" decoding="async" /></div>'
             : '<div class="ico-mini ' + kind + '">' + (kind === 'pdf' ? 'PDF' : kind === 'excel' ? 'XLS' : 'FILE') + '</div>';
           return '<tr class="row-' + kind + '" data-nama="' + esc(name) + '">' +
             '<td class="c-no">' + (i + 1) + '</td>' +
@@ -260,6 +271,7 @@
               '<button class="act danger" type="button" data-hapus="' + esc(name) + '" title="Hapus">&times;</button>' +
             '</div></td></tr>';
         }).join('');
+        loadImagesInOrder(listEl);
         const wrap = listEl.closest('.table-wrap');
         if (wrap) wrap.scrollLeft = 0;
       }
