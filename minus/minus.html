@@ -130,6 +130,16 @@
       </div>
     </div>
 
+    <div id="fotoModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.85);align-items:center;justify-content:center;padding:16px">
+      <div style="position:relative;max-width:100%;max-height:100%;display:flex;flex-direction:column;align-items:center">
+        <img id="fotoPreviewImg" src="" alt="Bukti" style="max-width:100%;max-height:82vh;object-fit:contain;border-radius:10px;background:#fff" />
+        <div style="display:flex;gap:10px;margin-top:12px">
+          <button class="act" id="fotoModalGanti" type="button" style="width:auto;height:36px;padding:0 16px;background:#fff;color:var(--mori-text)">GANTI FOTO</button>
+          <button class="act" id="fotoModalTutup" type="button" style="width:auto;height:36px;padding:0 16px">TUTUP</button>
+        </div>
+      </div>
+    </div>
+
     <script type="module">
       import { supabase, SUPABASE_URL, SUPABASE_KEY } from './supabase.js';
       const TABLE = 'minus';
@@ -395,20 +405,65 @@
         }
       });
 
+      let previewTargetId = null;
+      const fotoModal = document.getElementById('fotoModal');
+      const fotoPreviewImg = document.getElementById('fotoPreviewImg');
+
+      function bukaPreviewFoto(id, url) {
+        previewTargetId = id;
+        fotoPreviewImg.src = url;
+        fotoModal.style.display = 'flex';
+      }
+      function tutupPreviewFoto() {
+        fotoModal.style.display = 'none';
+        fotoPreviewImg.src = '';
+        previewTargetId = null;
+      }
+
+      document.getElementById('fotoModalTutup').addEventListener('click', tutupPreviewFoto);
+      fotoModal.addEventListener('click', (e) => { if (e.target === fotoModal) tutupPreviewFoto(); });
+      document.getElementById('fotoModalGanti').addEventListener('click', () => {
+        const id = previewTargetId;
+        tutupPreviewFoto();
+        if (id) {
+          fotoTarget = id;
+          fotoFile.value = '';
+          fotoFile.click();
+        }
+      });
+
       listEl.addEventListener('click', async (e) => {
-        const btn = e.target.closest('[data-hapus]');
-        if (!btn) return;
+        const btn = e.target.closest('[data-foto]');
+        if (btn) {
+          const id = btn.dataset.foto;
+          const item = semua.find((m) => m.id === id);
+          if (item && item.foto_url) {
+            bukaPreviewFoto(item.id, item.foto_url);
+          } else {
+            fotoTarget = id;
+            fotoFile.value = '';
+            fotoFile.click();
+          }
+          return;
+        }
+        const del = e.target.closest('[data-hapus]');
+        if (!del) return;
         document.getElementById('konfirmasi').classList.add('open');
         document.getElementById('konfirmasiYa').onclick = async () => {
           document.getElementById('konfirmasi').classList.remove('open');
-          const { error } = await supabase.from(TABLE).delete().eq('id', btn.dataset.hapus);
+          const { error } = await supabase.from(TABLE).delete().eq('id', del.dataset.hapus);
           if (error) { status.textContent = 'Gagal hapus: ' + error.message; return; }
           muat();
         };
       });
       document.getElementById('konfirmasiBatal').addEventListener('click', () => document.getElementById('konfirmasi').classList.remove('open'));
       document.getElementById('konfirmasi').addEventListener('click', (e) => { if (e.target.id === 'konfirmasi') e.currentTarget.classList.remove('open'); });
-      window.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.getElementById('konfirmasi').classList.remove('open'); });
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          document.getElementById('konfirmasi').classList.remove('open');
+          tutupPreviewFoto();
+        }
+      });
 
       fTanggal.value = hariIni();
       muat();
