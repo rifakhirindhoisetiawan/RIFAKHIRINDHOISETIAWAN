@@ -92,6 +92,23 @@ begin
   delete from profil where upper(id) = upper(p_target);
 end $$;
 
+create or replace function public.profil_ubah_pin(p_id text, p_pin text, p_target text, p_pin_baru text)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if not cek_admin(p_id, p_pin) then
+    raise exception 'Bukan admin';
+  end if;
+  if length(trim(p_pin_baru)) < 4 then
+    raise exception 'PIN baru terlalu pendek';
+  end if;
+  update profil
+  set pin = trim(p_pin_baru), updated_at = now()
+  where upper(id) = upper(p_target);
+  if not found then
+    raise exception 'Akun tidak ditemukan';
+  end if;
+end $$;
+
 -- ID admin pertama: GANTI dua nilai di bawah, lalu jalankan.
 -- (Nilai asli jangan ditulis di repo publik ini.)
 insert into public.profil (id, nama, peran, pin)

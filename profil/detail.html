@@ -69,6 +69,14 @@
         </div>
       </div>
 
+      <div class="card">
+        <h2>Ganti PIN Akun</h2>
+        <input id="pinBaruInput" class="field" placeholder="PIN BARU (MIN. 4 ANGKA)" inputmode="numeric" autocomplete="off" />
+        <div class="btn-row">
+          <button id="btnUbahPin" class="btn primary" type="button">Simpan PIN Baru</button>
+        </div>
+      </div>
+
       <div class="sec">
         <div class="sec-head"><span>Menu Private untuk Akun Ini</span></div>
         <div class="grid" id="gridMenu"></div>
@@ -189,6 +197,18 @@
           toast('Gagal: ' + (e.message || 'cek setup.sql'));
         }
       }
+
+      document.getElementById('btnUbahPin').addEventListener('click', async () => {
+        const pinBaru = document.getElementById('pinBaruInput').value.trim();
+        if (!pinBaru || pinBaru.length < 4) { toast('PIN minimal 4 karakter'); return; }
+        try {
+          await rpc('profil_ubah_pin', { p_id: adminAkun.id, p_pin: adminAkun.pin, p_target: targetId, p_pin_baru: pinBaru });
+          document.getElementById('pinBaruInput').value = '';
+          toast('PIN berhasil diubah');
+        } catch (e) {
+          toast('Gagal: ' + (e.message || 'cek setup.sql'));
+        }
+      });
 
       init();
     </script>
