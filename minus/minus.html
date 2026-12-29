@@ -87,10 +87,11 @@
             <tr>
               <th colspan="6" class="tool-th">
                 <form id="form" onsubmit="return false">
-                  <div class="tulis-in" style="grid-template-columns:122px 1fr 90px 32px">
+                  <div class="tulis-in" style="grid-template-columns:122px 1fr 90px 120px 32px">
                     <input class="in" id="fTanggal" type="date" />
                     <input class="in" id="fNama" placeholder="NAMA BARU" autocomplete="off" />
                     <input class="in" id="fJumlah" type="text" inputmode="numeric" placeholder="JUMLAH" autocomplete="off" />
+                    <input class="in" id="fKeterangan" placeholder="KETERANGAN" autocomplete="off" />
                     <button class="btn-add" id="btnAdd" type="button" title="Tambah">+</button>
                   </div>
                 </form>
@@ -171,6 +172,11 @@
         try { inp.setSelectionRange(j, j); } catch(e) {}
       }
       const hariIni = () => new Date().toISOString().slice(0, 10);
+      function duaBulanDari(tglStr) {
+        const d = tglStr ? new Date(tglStr) : new Date();
+        d.setMonth(d.getMonth() + 2);
+        return d.toISOString().slice(0, 10);
+      }
       // Thumbnail kecil dari Supabase Storage: jangan unduh foto bukti penuh.
       const thumbUrl = (u) => !u ? '' : u;
 
@@ -253,12 +259,14 @@
       document.getElementById('btnAdd').addEventListener('click', async () => {
         const nama = (fNama.value || '').trim();
         const jumlah = parseAngka(fJumlah.value);
+        const keterangan = (fKeterangan.value || '').trim() || duaBulanDari(fTanggal.value || hariIni());
         if (!nama || !isFinite(jumlah)) { status.textContent = 'Nama & jumlah wajib diisi.'; return; }
         const { error } = await supabase.from(TABLE).insert({
-          nama, jumlah, tanggal: fTanggal.value || hariIni(), keterangan: '', lunas: false,
+          nama, jumlah, tanggal: fTanggal.value || hariIni(), keterangan, lunas: false,
         });
         if (error) { status.textContent = 'Gagal tambah: ' + error.message; return; }
-        fNama.value = ''; fJumlah.value = ''; fTanggal.value = '';
+        fNama.value = ''; fJumlah.value = ''; fTanggal.value = hariIni();
+        fKeterangan.value = duaBulanDari(fTanggal.value);
         fNama.focus();
         muat();
       });
@@ -277,8 +285,10 @@
         const nama = btn.dataset.dmAdd;
         const jumlah = parseAngka(draftJumlah[nama]);
         if (!isFinite(jumlah) || jumlah <= 0) { status.textContent = 'Isi jumlah untuk ' + nama + ' dulu.'; return; }
+        const tgl = fTanggal.value || hariIni();
+        const keterangan = (fKeterangan && fKeterangan.value) ? fKeterangan.value.trim() : duaBulanDari(tgl);
         const { error } = await supabase.from(TABLE).insert({
-          nama, jumlah, tanggal: fTanggal.value || hariIni(), keterangan: '', lunas: false,
+          nama, jumlah, tanggal: tgl, keterangan, lunas: false,
         });
         if (error) { status.textContent = 'Gagal tambah: ' + error.message; return; }
         delete draftJumlah[nama];
@@ -465,6 +475,13 @@
       });
 
       fTanggal.value = hariIni();
+      const fKeterangan = document.getElementById('fKeterangan');
+      fKeterangan.value = duaBulanDari(fTanggal.value);
+      
+      fTanggal.addEventListener('change', () => {
+        const tgl = fTanggal.value || hariIni();
+        fKeterangan.value = duaBulanDari(tgl);
+      });
       muat();
     </script>
  
