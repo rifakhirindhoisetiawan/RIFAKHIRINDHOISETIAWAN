@@ -171,18 +171,29 @@
       }
       const hariIni = () => new Date().toISOString().slice(0, 10);
       function duaBulanDari(tglStr) {
-        const d = tglStr ? new Date(tglStr) : new Date();
-        d.setMonth(d.getMonth() + 2);
-        return d.toISOString().slice(0, 10);
+        let y, m, d;
+        if (tglStr) {
+          const p = String(tglStr).split('-').map(Number);
+          if (p.length === 3 && p.every(Number.isFinite)) { y = p[0]; m = p[1]; d = p[2]; }
+        }
+        if (!y) {
+          const now = new Date();
+          y = now.getFullYear(); m = now.getMonth() + 1; d = now.getDate();
+        }
+        m += 2;
+        if (m > 12) { m -= 12; y += 1; }
+        const lastDay = new Date(y, m, 0).getDate();
+        if (d > lastDay) d = lastDay;
+        return y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0');
       }
       // Thumbnail dari Supabase Storage (dipakai render baris bukti)
       const thumbUrl = (u) => !u ? '' : u;
       function hitungSisaWaktu(tglStr) {
         if (!tglStr) return '-';
-        const t = new Date(tglStr).getTime();
-        if (isNaN(t)) return '-';
-        // 2 bulan ke depan (60 hari) dari tanggal
-        const target = t + 60 * 86400000;
+        const expStr = duaBulanDari(tglStr);
+        const [y, m, d] = expStr.split('-').map(Number);
+        if (!y || !m || !d) return '-';
+        const target = new Date(y, m - 1, d, 12).getTime();
         const sisa = Math.ceil((target - Date.now()) / 86400000);
         if (sisa <= 0) return '<span style="color:#b91c1c;font-weight:700">KEDALUWARSA</span>';
         return sisa + ' HARI';
@@ -310,6 +321,12 @@
       });
       fJumlah.addEventListener('input', () => titikkan(fJumlah));
       listEl.addEventListener('input', (e) => {
+        if (e.target.matches('[data-edit="tanggal"]')) {
+          const tr = e.target.closest('tr');
+          const ketEl = tr && tr.querySelector('.c-ket .ket');
+          if (ketEl) ketEl.innerHTML = hitungSisaWaktu(e.target.value);
+          return;
+        }
         if (!e.target.matches('[data-edit="jumlah"]')) return;
         titikkan(e.target);
         const tr = e.target.closest('tr');
