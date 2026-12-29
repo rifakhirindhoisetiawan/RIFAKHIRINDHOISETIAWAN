@@ -409,10 +409,20 @@
       const fotoModal = document.getElementById('fotoModal');
       const fotoPreviewImg = document.getElementById('fotoPreviewImg');
 
-      function bukaPreviewFoto(id, url) {
+      async function bukaPreviewFoto(id, url) {
         previewTargetId = id;
-        fotoPreviewImg.src = url;
+        fotoPreviewImg.src = '';
         fotoModal.style.display = 'flex';
+        status.textContent = 'Memuat foto...';
+        try {
+          const res = await fetch(url);
+          const blob = await res.blob();
+          fotoPreviewImg.src = URL.createObjectURL(blob);
+          status.textContent = '';
+        } catch (e) {
+          fotoPreviewImg.src = url;
+          status.textContent = '';
+        }
       }
       function tutupPreviewFoto() {
         fotoModal.style.display = 'none';
