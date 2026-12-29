@@ -98,6 +98,26 @@
         </div>
       </div>
 
+      <!-- BUAT ID -->
+      <div class="card" id="buatCard" hidden>
+        <h2>Buat Akun Private</h2>
+        <input id="namaBaru" class="field" placeholder="NAMA AKUN" autocomplete="off" />
+        <div style="display:flex;gap:8px;margin-bottom:8px">
+          <input id="idBaru" class="field" style="margin:0" placeholder="ID (ACAK OTOMATIS)" autocomplete="off" autocapitalize="characters" spellcheck="false" />
+          <button id="btnAcak" class="btn" type="button" style="height:40px;flex-shrink:0">Acak</button>
+        </div>
+        <input id="catatanBaru" class="field" placeholder="CATATAN (OPSIONAL)" autocomplete="off" />
+        <div class="btn-row">
+          <button id="btnBuat" class="btn primary" type="button">Buat ID</button>
+          <button id="btnBuatTutup" class="btn" type="button">Tutup</button>
+        </div>
+        <div class="card" id="hasilId" style="margin:12px 0 0;padding:10px 12px" hidden>
+          <div class="meta" style="text-align:left;font-size:9px;letter-spacing:.6px">ID BARU — SALIN &amp; SIMPAN</div>
+          <div id="kodeBaru" style="font-size:15px;font-weight:700;letter-spacing:1px;margin:6px 0 8px"></div>
+          <button id="btnSalinKode" class="btn primary" type="button">Salin</button>
+        </div>
+      </div>
+
       <!-- MENU (admin) -->
       <div class="sec" id="secMenu" hidden>
         <div class="sec-head"><span>Menu untuk <b id="menuInfo"></b></span></div>
@@ -131,26 +151,6 @@
           <button id="btnSiaran" class="btn primary" type="button">Kirim</button>
         </div>
         <p class="hint">Muncul sebagai notifikasi di semua HP yang membuka aplikasi.</p>
-      </div>
-
-      <!-- BUAT ID -->
-      <div class="card" id="buatCard" hidden>
-        <h2>Buat Akun Private</h2>
-        <input id="namaBaru" class="field" placeholder="NAMA AKUN" autocomplete="off" />
-        <div style="display:flex;gap:8px;margin-bottom:8px">
-          <input id="idBaru" class="field" style="margin:0" placeholder="ID (ACAK OTOMATIS)" autocomplete="off" autocapitalize="characters" spellcheck="false" />
-          <button id="btnAcak" class="btn" type="button" style="height:40px;flex-shrink:0">Acak</button>
-        </div>
-        <input id="catatanBaru" class="field" placeholder="CATATAN (OPSIONAL)" autocomplete="off" />
-        <div class="btn-row">
-          <button id="btnBuat" class="btn primary" type="button">Buat ID</button>
-          <button id="btnBuatTutup" class="btn" type="button">Tutup</button>
-        </div>
-        <div class="card" id="hasilId" style="margin:12px 0 0;padding:10px 12px" hidden>
-          <div class="meta" style="text-align:left;font-size:9px;letter-spacing:.6px">ID BARU — SALIN &amp; SIMPAN</div>
-          <div id="kodeBaru" style="font-size:15px;font-weight:700;letter-spacing:1px;margin:6px 0 8px"></div>
-          <button id="btnSalinKode" class="btn primary" type="button">Salin</button>
-        </div>
       </div>
     </div>
 
@@ -361,7 +361,6 @@
         document.getElementById('buatCard').hidden = false;
         if (!document.getElementById('idBaru').value) document.getElementById('idBaru').value = acakId();
         document.getElementById('namaBaru').focus();
-        document.getElementById('buatCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
       });
       document.getElementById('btnBuatTutup').addEventListener('click', () => { document.getElementById('buatCard').hidden = true; });
 
