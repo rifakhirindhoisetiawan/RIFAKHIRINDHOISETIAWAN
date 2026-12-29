@@ -409,12 +409,12 @@
 
   // Pengingat di dalam aplikasi: dipakai kalau notifikasi HP diblokir,
   // supaya pengingat tetap muncul tanpa harus ubah setelan browser.
-  function popupPengingat(teks, url) {
+  function popupPengingat(teks, url, judul) {
     var bg = document.createElement('div');
     bg.className = 'fnModalBg';
     bg.innerHTML =
       '<div class="fnModalCard" role="dialog" aria-modal="true">' +
-        '<div class="fnHead">Pengingat</div>' +
+        '<div class="fnHead"></div>' +
         '<div class="fnBody">' +
           '<div class="fnTeks"></div>' +
           '<div class="fnAksi">' +
@@ -423,11 +423,20 @@
           '</div>' +
         '</div>' +
       '</div>';
+    bg.querySelector('.fnHead').textContent = judul || 'Pengingat';
     bg.querySelector('.fnTeks').textContent = teks;
-    bg.querySelector('.fnBatal').addEventListener('click', function () { bg.remove(); });
-    bg.querySelector('.fnUtama').addEventListener('click', function () { bg.remove(); location.href = url; });
+    function tutup() {
+      bg.remove();
+      document.removeEventListener('keydown', saatEsc);
+    }
+    function saatEsc(e) { if (e.key === 'Escape') tutup(); }
+    bg.querySelector('.fnBatal').addEventListener('click', tutup);
+    bg.querySelector('.fnUtama').addEventListener('click', function () { tutup(); location.href = url; });
+    bg.addEventListener('click', function (e) { if (e.target === bg) tutup(); });
+    document.addEventListener('keydown', saatEsc);
     document.body.appendChild(bg);
     bg.classList.add('open');
+    bg.querySelector('.fnUtama').focus();
   }
 
   // SIARAN: pesan dari admin yang diterima SEMUA HP yang membuka app.
@@ -449,7 +458,7 @@
       tulis(SIARAN_KEY, String(s.id));
       var teks = s.judul + (s.isi ? ' - ' + s.isi : '');
       Promise.resolve(window.kirimNotif('Siaran', teks, homeUrl)).then(function (ok) {
-        if (!ok) popupPengingat(teks, homeUrl);
+        if (!ok) popupPengingat(teks, homeUrl, 'Siaran');
       });
     }).catch(function () {});
   }
