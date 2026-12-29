@@ -182,7 +182,7 @@
             '<td class="c-ket"><div class="ket" contenteditable="true" data-edit="keterangan">' + esc(m.keterangan) + '</div></td>' +
             '<td class="c-aksi"><div class="acts">' +
               '<button class="bukti' + (m.foto_url ? '' : ' bukti-kosong') + '" type="button" data-foto="' + esc(m.id) + '" title="' + (m.foto_url ? 'Ganti bukti' : 'Upload bukti') + '">' +
-                (m.foto_url ? '<img src="' + esc(thumbUrl(m.foto_url, 128, 128)) + '" alt="bukti" loading="lazy" decoding="async" />' : '&#128193;') + '</button>' +
+                (m.foto_url ? '<img src="' + esc(thumbUrl(m.foto_url)) + '" alt="bukti" width="32" height="32" decoding="async" />' : '&#128193;') + '</button>' +
               '<input type="checkbox" class="mori-check" data-lunas="' + esc(m.id) + '"' + (m.lunas ? ' checked' : '') + ' title="Tandai lunas" />' +
               '<button class="act" type="button" data-hapus="' + esc(m.id) + '" title="Hapus">&times;</button>' +
             '</div></td>' +

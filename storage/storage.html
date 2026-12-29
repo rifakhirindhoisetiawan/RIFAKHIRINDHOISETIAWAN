@@ -243,7 +243,7 @@
             ? 'https://docs.google.com/gview?embedded=true&url=' + encodeURIComponent(url)
             : url;
           const icon = kind === 'foto'
-            ? '<div class="thumb-mini"><img src="' + esc(thumbUrl(url, 64, 72)) + '" alt="" loading="lazy" decoding="async" /></div>'
+            ? '<div class="thumb-mini"><img src="' + esc(thumbUrl(url)) + '" alt="" width="32" height="36" decoding="async" /></div>'
             : '<div class="ico-mini ' + kind + '">' + (kind === 'pdf' ? 'PDF' : kind === 'excel' ? 'XLS' : 'FILE') + '</div>';
           return '<tr class="row-' + kind + '" data-nama="' + esc(name) + '">' +
             '<td class="c-no">' + (i + 1) + '</td>' +
