@@ -275,7 +275,18 @@
       });
       fJumlah.addEventListener('input', () => titikkan(fJumlah));
       listEl.addEventListener('input', (e) => {
-        if (e.target.matches('[data-edit="jumlah"]')) titikkan(e.target);
+        if (!e.target.matches('[data-edit="jumlah"]')) return;
+        titikkan(e.target);
+        const tr = e.target.closest('tr');
+        if (!tr) return;
+        const id = tr.dataset.id;
+        const item = semua.find((m) => m.id === id);
+        if (item) {
+          item.jumlah = parseAngka(e.target.value);
+        }
+        const draftTotal = Object.values(draftJumlah).reduce((a, v) => a + parseAngka(v), 0);
+        const belum = semua.filter((m) => !m.lunas).reduce((a, m) => a + Number(m.jumlah || 0), 0) + draftTotal;
+        document.getElementById('totalMinus').textContent = rupiah(belum);
       });
       searchEl.addEventListener('input', render);
 
