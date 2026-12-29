@@ -658,59 +658,19 @@
       // (aturan di AGENTS.md) supaya gampang cek versi di HP.
       // Format versi seperti APK (semver), bukan "v1/v2".
 // Versi Aplikasi Portofolio & Portal Modul (Semantic Versioning)
-      const VERSI_APP = "1.0.156";
+      const VERSI_APP = "1.0.157";
       const versiEl = document.getElementById("appVersi");
       if (versiEl) versiEl.textContent = "MyLove " + VERSI_APP;
 
       const disabledLabels = new Set([]);
       const menuList = document.getElementById("menuList");
 
-      let loadGen = 0;
-      async function loadImagesInOrder(el) {
-        const curGen = ++loadGen;
-        const imgs = el.querySelectorAll('img[data-src]');
-        for (const img of imgs) {
-          if (curGen !== loadGen) return;
-          if (!img.isConnected) continue;
-          await new Promise((resolve) => {
-            if (curGen !== loadGen) { resolve(); return; }
-            const t = setTimeout(() => { img.classList.add('loaded'); resolve(); }, 3000);
-            img.onload = img.onerror = () => {
-              clearTimeout(t);
-              if (img.naturalWidth === 0 && typeof window.gantiPlaceholder === 'function') {
-                window.gantiPlaceholder(img);
-              } else {
-                img.classList.add('loaded');
-              }
-              resolve();
-            };
-            img.src = img.dataset.src;
-          });
-        }
-      }
-
-      async function loadIndexPhotoInOrder(el) {
-        const curGen = ++loadGen;
-        const imgs = el.querySelectorAll('img[data-menu]');
-        for (const img of imgs) {
-          if (curGen !== loadGen) return;
-          if (!img.isConnected) continue;
-          await new Promise(async (resolve) => {
-            if (curGen !== loadGen) { resolve(); return; }
-            const menu = img.dataset.menu;
-            const t = setTimeout(() => { img.classList.add('loaded'); resolve(); }, 3000);
-            try {
-              await loadIndexPhoto(menu, img);
-              clearTimeout(t);
-              img.classList.add('loaded');
-            } catch {
-              clearTimeout(t);
-              window.gantiPlaceholder(img);
-            }
-            resolve();
-          });
-        }
-      }
+      // Lazy load foto menu (harus didefinisikan sebelum renderMenu dipanggil)
+      const lazyLoader = createLazyLoader(async (img) => {
+        const menu = img.dataset.menu;
+        await loadIndexPhoto(menu, img);
+        img.classList.add('loaded');
+      });
 
       // --- Sematan (pin) menu, tersinkronisasi lewat Supabase (bisa dilihat semua orang) ---
       const PIN_KEY = 'portal_pinned_v1';
@@ -833,9 +793,8 @@
             : `<img
                 alt="${labelTampil}"
                 ${item.thumb ? '' : `data-menu="${item.folder}"`}
-                src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='177'%3E%3C/svg%3E"
-                 data-src="${item.thumb || `assets/images/${item.folder}/1.${item.ext}`}"
-                                decoding="async"
+                src="${item.thumb || `assets/images/${item.folder}/1.${item.ext}`}"
+                decoding="async"
                 onerror="gantiPlaceholder(this)"
                 onload="this.classList.add('loaded')"
               />`;
@@ -880,8 +839,9 @@
           menuList.appendChild(createItemEl(item));
         });
 
-        loadImagesInOrder(menuList);
-        loadIndexPhotoInOrder(menuList);
+        document.querySelectorAll('img[data-menu]').forEach((img) => {
+          lazyLoader.observe(img);
+        });
       };
 
       renderMenu();
