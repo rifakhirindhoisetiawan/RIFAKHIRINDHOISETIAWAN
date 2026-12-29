@@ -34,7 +34,7 @@
       .c-no{width:32px;text-align:center;font-size:11px;color:var(--mori-text-2)}
       .c-nama{width:auto;min-width:230px}
       .c-frek{width:110px;text-align:center}
-      .c-bukti{width:80px;text-align:center}
+      .c-timer{width:96px;text-align:center}
       .c-st{width:66px;text-align:center}
       .c-aksi{width:98px;text-align:center}
       .nama{font-size:11px;font-weight:700;text-transform:uppercase;outline:none;border-radius:4px;padding:2px 4px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -42,14 +42,11 @@
       .mori-check{appearance:none;-webkit-appearance:none;width:32px;height:32px;border:1px solid var(--mori-line);border-radius:8px;background:var(--mori-bg);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;outline:none}
       .mori-check:checked{background:var(--mori-text);border-color:var(--mori-text)}
       .mori-check:checked::after{content:'';width:6px;height:12px;border:solid var(--mori-bg);border-width:0 2.5px 2.5px 0;transform:rotate(45deg);margin-top:-2px}
-      .bukti{width:32px;height:32px;border:1px solid var(--mori-line);border-radius:8px;background:#fff;color:var(--mori-text);font-size:13px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;padding:0}
-      .bukti-kosong{color:var(--mori-text-2)}
-      .bukti img{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .25s ease}
-      .bukti img.loaded{opacity:1}
+      .timer{font-size:11px;font-weight:700;color:var(--mori-text-2);text-transform:uppercase;white-space:nowrap}
       .acts{display:grid;grid-template-columns:repeat(2,32px);gap:6px;justify-content:center}
       .act{width:32px;height:32px;padding:0;display:flex;align-items:center;justify-content:center;border:1px solid var(--mori-line);border-radius:8px;background:#fff;color:var(--mori-text);font-size:14px;font-weight:700;line-height:1;cursor:pointer}
       .act.danger{color:var(--mori-text);border-color:var(--mori-line);background:#1E293B;color:#ffffff}
-      .act:active,.bukti:active{transform:scale(.95)}
+      .act:active{transform:scale(.95)}
       .empty{font-size:11px;font-weight:700;color:var(--mori-text-2);letter-spacing:1px;text-transform:uppercase;text-align:left;padding:14px 12px}
       .tfoot td{background:var(--mori-surface);border-top:1px solid var(--mori-line);padding:10px 8px;font-size:12px;font-weight: 700;text-align:right}
       #status{font-size:11px;font-weight:700;color:var(--mori-text-2);letter-spacing:.5px;margin-top:10px;min-height:16px}
@@ -61,7 +58,7 @@
         <table class="menu-table">
           <colgroup>
             <col style="width:32px" /><col style="width:230px" /><col style="width:110px" />
-            <col style="width:80px" /><col style="width:66px" /><col style="width:98px" />
+            <col style="width:96px" /><col style="width:66px" /><col style="width:98px" />
           </colgroup>
           <thead>
             <tr>
@@ -82,52 +79,72 @@
             <tr><th colspan="6" class="search-th"><div class="search-box"><input id="search" type="text" placeholder="CARI" autocomplete="off" /></div></th></tr>
             <tr>
               <th class="c-no">NO</th><th class="c-nama">NAMA TASK</th><th class="c-frek">FREKUENSI</th>
-              <th class="c-bukti">BUKTI</th><th class="c-st">SELESAI</th><th class="c-aksi">AKSI</th>
+              <th class="c-timer">TIMER RESET</th><th class="c-st">SELESAI</th><th class="c-aksi">AKSI</th>
             </tr>
           </thead>
           <tbody id="list"><tr><td colspan="6"><div class="empty">Memuat...</div></td></tr></tbody>
           <tfoot><tr><td colspan="4" class="tfoot">TASK BELUM SELESAI</td><td colspan="2" class="tfoot" id="totalTask">0</td></tr></tfoot>
         </table>
       </div>
-      <input id="fotoFile" type="file" accept="image/*" style="display:none" />
       <div id="status"></div>
     </div>
 
     <script type="module">
-      import { supabase, SUPABASE_URL, SUPABASE_KEY } from './supabase.js';
+      import { supabase } from './supabase.js';
       const TABLE = 'task';
       const listEl = document.getElementById('list');
       const searchEl = document.getElementById('search');
       const status = document.getElementById('status');
       const fNama = document.getElementById('fNama');
       const fFrek = document.getElementById('fFrek');
-      const fotoFile = document.getElementById('fotoFile');
       let semua = [];
-      let fotoTarget = null;
-      const BUCKET = 'note-foto';
-      const PREFIX = 'task/';
 
       const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-      // Thumbnail kecil dari Supabase Storage: jangan unduh foto bukti penuh.
-      const thumbUrl = (u) => !u ? '' : u;
 
-      let loadGen = 0;
-      async function loadImagesInOrder(el) {
-        const curGen = ++loadGen;
-        const imgs = el.querySelectorAll('img[data-src]');
-        for (const img of imgs) {
-          if (curGen !== loadGen) return;
-          if (!img.isConnected) continue;
-          await new Promise((resolve) => {
-            if (curGen !== loadGen) { resolve(); return; }
-            const t = setTimeout(() => { img.classList.add('loaded'); resolve(); }, 3000);
-            img.onload = img.onerror = () => {
-              clearTimeout(t);
-              img.classList.add('loaded');
-              resolve();
-            };
-            img.src = img.dataset.src;
-          });
+      // Timer reset mengikuti frekuensi: harian +1 hari, mingguan +7 hari, bulanan +1 bulan.
+      function tambahPeriode(tglStr, freq) {
+        const d = new Date(tglStr);
+        if (isNaN(d.getTime())) return null;
+        if (freq === 'bulanan') {
+          const day = d.getDate();
+          d.setMonth(d.getMonth() + 1);
+          if (d.getDate() !== day) d.setDate(0);
+        } else if (freq === 'mingguan') {
+          d.setDate(d.getDate() + 7);
+        } else {
+          d.setDate(d.getDate() + 1);
+        }
+        return d;
+      }
+      function timerReset(m) {
+        const freq = String(m.frekuensi || 'harian').toLowerCase();
+        const anchor = m.selesai_at || m.created_at || m.updated_at;
+        if (!anchor) return '-';
+        let target = tambahPeriode(anchor, freq);
+        if (!target) return '-';
+        const now = Date.now();
+        while (target.getTime() <= now) {
+          const nxt = tambahPeriode(target, freq);
+          if (!nxt || nxt.getTime() <= target.getTime()) break;
+          target = nxt;
+        }
+        const ms = target.getTime() - now;
+        const hari = Math.floor(ms / 86400000);
+        if (hari >= 1) return hari + ' HARI';
+        const jam = Math.floor(ms / 3600000);
+        if (jam >= 1) return jam + ' JAM';
+        return Math.ceil(ms / 60000) + ' MENIT';
+      }
+      // Task selesai yang timer reset-nya sudah habis -> otomatis diulang (reset) saat menu dibuka.
+      async function resetKedaluwarsa() {
+        const now = Date.now();
+        for (const m of semua) {
+          if (!m.selesai || !m.selesai_at) continue;
+          const target = tambahPeriode(m.selesai_at, String(m.frekuensi || 'harian').toLowerCase());
+          if (target && target.getTime() <= now) {
+            const { error } = await supabase.from(TABLE).update({ selesai: false, selesai_at: null, updated_at: new Date().toISOString() }).eq('id', m.id);
+            if (!error) { m.selesai = false; m.selesai_at = null; }
+          }
         }
       }
 
@@ -142,15 +159,13 @@
             '<td class="c-no">' + (i + 1) + '</td>' +
             '<td class="c-nama"><div class="nama" contenteditable="true" data-edit="nama">' + esc(m.nama) + '</div></td>' +
             '<td class="c-frek"><span class="frek">' + esc(m.frekuensi) + '</span></td>' +
-            '<td class="c-bukti"><button class="bukti' + (m.foto_url ? '' : ' bukti-kosong') + '" type="button" data-foto="' + esc(m.id) + '" title="' + (m.foto_url ? 'Ganti bukti' : 'Upload bukti') + '">' +
-              (m.foto_url ? '<img src="data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'32\' height=\'32\'%3E%3C/svg%3E" data-src="' + esc(thumbUrl(m.foto_url)) + '" alt="bukti" width="32" height="32" decoding="async" />' : '&#128193;') + '</button></td>' +
+            '<td class="c-timer"><span class="timer">' + timerReset(m) + '</span></td>' +
             '<td class="c-st"><input type="checkbox" class="mori-check" data-selesai="' + esc(m.id) + '"' + (m.selesai ? ' checked' : '') + ' title="Tandai selesai" /></td>' +
             '<td class="c-aksi"><div class="acts">' +
               '<button class="act" type="button" data-ulang="' + esc(m.id) + '" title="Ulangi task (reset)">&#8635;</button>' +
               '<button class="act danger" type="button" data-hapus="' + esc(m.id) + '" title="Hapus">&times;</button>' +
             '</div></td></tr>'
           ).join('');
-          loadImagesInOrder(listEl);
         }
         document.getElementById('totalTask').textContent = semua.filter((m) => !m.selesai).length;
       }
@@ -164,6 +179,7 @@
           return;
         }
         semua = data || [];
+        await resetKedaluwarsa();
         render();
         status.textContent = '';
       }
@@ -210,9 +226,6 @@
       }, true);
 
       listEl.addEventListener('click', async (e) => {
-        const fb = e.target.closest('[data-foto]');
-        if (fb) { fotoTarget = fb.dataset.foto; fotoFile.value = ''; fotoFile.click(); return; }
-
         const ul = e.target.closest('[data-ulang]');
         if (ul) {
           const id = ul.dataset.ulang;
@@ -230,64 +243,6 @@
           const { error } = await supabase.from(TABLE).delete().eq('id', del.dataset.hapus);
           if (error) { status.textContent = 'Gagal hapus: ' + error.message; return; }
           muat();
-        }
-      });
-
-      async function kompresFoto(file, maxWidth = 800, quality = 0.8) {
-        if (!file || !file.type || !file.type.startsWith('image/')) return file;
-        return new Promise((resolve) => {
-          const reader = new FileReader();
-          reader.onload = (e) => {
-            const img = new Image();
-            img.onload = () => {
-              let w = img.width;
-              let h = img.height;
-              if (w > maxWidth) {
-                h = Math.round((h * maxWidth) / w);
-                w = maxWidth;
-              }
-              const canvas = document.createElement('canvas');
-              canvas.width = w;
-              canvas.height = h;
-              const ctx = canvas.getContext('2d');
-              ctx.drawImage(img, 0, 0, w, h);
-              canvas.toBlob((blob) => {
-                resolve(blob ? new File([blob], file.name.replace(/\.[^.]+$/, '.jpg'), { type: 'image/jpeg', lastModified: Date.now() }) : file);
-              }, 'image/jpeg', quality);
-            };
-            img.onerror = () => resolve(file);
-            img.src = e.target.result;
-          };
-          reader.onerror = () => resolve(file);
-          reader.readAsDataURL(file);
-        });
-      }
-
-      fotoFile.addEventListener('change', async () => {
-        let file = fotoFile.files && fotoFile.files[0];
-        if (!file || !fotoTarget) return;
-        const id = fotoTarget;
-        fotoTarget = null;
-        status.textContent = 'Mengompres foto...';
-        file = await kompresFoto(file);
-        status.textContent = 'Mengunggah bukti...';
-        const nama = Date.now() + '-' + id + '-' + file.name.replace(/[^a-zA-Z0-9._-]+/g, '_');
-        try {
-          const res = await fetch(SUPABASE_URL + '/storage/v1/object/' + BUCKET + '/' + PREFIX + encodeURIComponent(nama), {
-            method: 'POST',
-            headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY, 'Content-Type': file.type || 'application/octet-stream', 'x-upsert': 'true' },
-            body: file,
-          });
-          if (!res.ok) throw new Error('HTTP ' + res.status);
-          const url = SUPABASE_URL + '/storage/v1/object/public/' + BUCKET + '/' + PREFIX + encodeURIComponent(nama);
-          const { error } = await supabase.from(TABLE).update({ foto_url: url, updated_at: new Date().toISOString() }).eq('id', id);
-          if (error) throw new Error(error.message);
-          const item = semua.find((m) => m.id === id);
-          if (item) item.foto_url = url;
-          render();
-          status.textContent = 'Bukti tersimpan & tersinkron.';
-        } catch (err) {
-          status.textContent = 'Gagal upload bukti: ' + err.message;
         }
       });
 
