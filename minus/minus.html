@@ -105,7 +105,7 @@
             </tr>
           </thead>
           <tbody id="list"><tr><td colspan="6"><div class="empty">Memuat...</div></td></tr></tbody>
-          <tfoot><tr><td colspan="4" class="tfoot">TOTAL BELUM LUNAS</td><td class="tfoot" id="totalMinus">0</td></tr></tfoot>
+          <tfoot><tr><td colspan="4" class="tfoot">TOTAL BELUM LUNAS</td><td colspan="2" class="tfoot" id="totalMinus">0</td></tr></tfoot>
         </table>
       </div>
       <input id="fotoFile" type="file" accept="image/*" style="display:none" />
@@ -176,6 +176,8 @@
         d.setMonth(d.getMonth() + 2);
         return d.toISOString().slice(0, 10);
       }
+      // Thumbnail dari Supabase Storage (dipakai render baris bukti)
+      const thumbUrl = (u) => !u ? '' : u;
       function hitungSisaWaktu(tglStr) {
         if (!tglStr) return '-';
         const t = new Date(tglStr).getTime();
@@ -252,15 +254,20 @@
 
       async function muat() {
         status.textContent = 'Memuat...';
-        const { data, error } = await supabase.from(TABLE).select('*').order('tanggal', { ascending: false });
-        if (error) {
-          status.textContent = 'Tabel "' + TABLE + '" belum ada — jalankan minus/setup.sql di Supabase SQL Editor.';
-          listEl.innerHTML = '<tr><td colspan="6"><div class="empty">Tabel belum dibuat</div></td></tr>';
-          return;
+        try {
+          const { data, error } = await supabase.from(TABLE).select('*').order('tanggal', { ascending: false });
+          if (error) {
+            status.textContent = 'Tabel "' + TABLE + '" belum ada — jalankan minus/setup.sql di Supabase SQL Editor.';
+            listEl.innerHTML = '<tr><td colspan="6"><div class="empty">Tabel belum dibuat</div></td></tr>';
+            return;
+          }
+          semua = data || [];
+          render();
+          status.textContent = '';
+        } catch (err) {
+          status.textContent = 'Gagal memuat: ' + err.message;
+          listEl.innerHTML = '<tr><td colspan="6"><div class="empty">Gagal memuat data</div></td></tr>';
         }
-        semua = data || [];
-        render();
-        status.textContent = '';
       }
 
       document.getElementById('btnAdd').addEventListener('click', async () => {
@@ -347,16 +354,6 @@
         item[field] = nilai;
         render();
       }, true);
-
-      listEl.addEventListener('click', (e) => {
-        const fb = e.target.closest('[data-foto]');
-        if (fb) {
-          fotoTarget = fb.dataset.foto;
-          fotoFile.value = '';
-          fotoFile.click();
-          return;
-        }
-      });
 
       async function kompresFoto(file, maxWidth = 800, quality = 0.8) {
         if (!file || !file.type || !file.type.startsWith('image/')) return file;
