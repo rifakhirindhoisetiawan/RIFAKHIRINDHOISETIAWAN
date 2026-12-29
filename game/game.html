@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>Game</title>
+    <title>Game Kartu</title>
     <link rel="stylesheet" href="../src/css/mori-style.css" />
     <style>
       html,body{width:100%;background:var(--mori-bg);color:var(--mori-text);font-family:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
@@ -13,9 +13,16 @@
       *{scrollbar-width:none;-ms-overflow-style:none}
 
       .card{border:1.5px solid rgba(26,25,23,.3);border-radius:10px;background:var(--mori-bg);padding:10px 12px;margin-bottom:12px}
-      .card h2{font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--mori-text-2);margin-bottom:3px}
+      .card h2{font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--mori-text-2);margin-bottom:6px}
       .btn{height:30px;padding:0 10px;border:1px solid var(--mori-line);border-radius:8px;background:#fff;color:var(--mori-text);font-size:9px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+      .btn.primary{background:var(--mori-text);color:#fff;border-color:var(--mori-text)}
       .btn:active{transform:scale(.95)}
+
+      .grid-kartu{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+      .kartu{aspect-ratio:3/4;border:1.5px solid rgba(26,25,23,.3);border-radius:8px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;cursor:pointer;user-select:none;transition:transform .15s ease}
+      .kartu:active{transform:scale(.95)}
+      .kartu.buka{background:var(--mori-surface);border-color:var(--mori-text)}
+      .kartu.cocok{background:rgba(22,163,74,.1);border-color:#16a34a;color:#16a34a;opacity:.8;cursor:default}
 
       #toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%) translateY(12px);background:#1E293B;color:#ffffff;font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;padding:10px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:1001;max-width:90vw;text-align:center}
       #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
@@ -24,18 +31,103 @@
   <body>
     <div class="app">
       <div class="card" style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;margin-bottom:10px">
-        <span style="font-size:12px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--mori-text)">GAME</span>
+        <span style="font-size:12px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--mori-text)">GAME KARTU (MEMORY)</span>
         <a class="btn" href="../index.html">KEMBALI</a>
       </div>
 
-      <div class="card" style="text-align:center;padding:30px 16px">
-        <h2 style="font-size:13px;margin-bottom:8px">Coming Soon</h2>
-        <p style="font-size:11px;color:var(--mori-text-2);font-weight:600">Modul Game sedang disiapkan.</p>
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+          <span style="font-size:10px;font-weight:700;color:var(--mori-text-2);text-transform:uppercase" id="skorInfo">Langkah: 0 | Cocok: 0 / 6</span>
+          <button class="btn primary" id="btnMulai">Mulai / Ulang</button>
+        </div>
+        <div class="grid-kartu" id="gridKartu"></div>
       </div>
     </div>
 
     <div id="toast" role="status" aria-live="polite"></div>
+
     <script type="module"></script>
+    <script>
+      function toast(msg) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.className = 'on';
+        setTimeout(() => { t.className = ''; }, 2000);
+      }
+
+      const simbols = ['🍎', '🍌', '🍇', '🍉', '🍓', '🍒'];
+      let kartuArr = [];
+      let pilihan = [];
+      let cocokCount = 0;
+      let langkah = 0;
+      let terkunci = false;
+
+      function mulaiGame() {
+        const duplikat = [...simbols, ...simbols];
+        for (let i = duplikat.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [duplikat[i], duplikat[j]] = [duplikat[j], duplikat[i]];
+        }
+        kartuArr = duplikat.map((simbol, idx) => ({ id: idx, simbol, buka: false, cocok: false }));
+        pilihan = [];
+        cocokCount = 0;
+        langkah = 0;
+        terkunci = false;
+        render();
+        toast('Game dimulai!');
+      }
+
+      function render() {
+        const grid = document.getElementById('gridKartu');
+        document.getElementById('skorInfo').textContent = 'Langkah: ' + langkah + ' | Cocok: ' + cocokCount + ' / 6';
+        grid.innerHTML = kartuArr.map((k) => {
+          const cls = 'kartu' + (k.buka || k.cocok ? ' buka' : '') + (k.cocok ? ' cocok' : '');
+          const isi = (k.buka || k.cocok) ? k.simbol : '?';
+          return '<div class="' + cls + '" data-id="' + k.id + '">' + isi + '</div>';
+        }).join('');
+
+        grid.querySelectorAll('[data-id]').forEach((el) => {
+          el.addEventListener('click', () => {
+            if (terkunci) return;
+            const id = Number(el.dataset.id);
+            const k = kartuArr.find(x => x.id === id);
+            if (!k || k.buka || k.cocok) return;
+
+            k.buka = true;
+            pilihan.push(k);
+            render();
+
+            if (pilihan.length === 2) {
+              langkah++;
+              terkunci = true;
+              const [k1, k2] = pilihan;
+              if (k1.simbol === k2.simbol) {
+                k1.cocok = true;
+                k2.cocok = true;
+                cocokCount++;
+                pilihan = [];
+                terkunci = false;
+                render();
+                if (cocokCount === simbols.length) {
+                  toast('🎉 Selamat! Menang dalam ' + langkah + ' langkah!');
+                }
+              } else {
+                setTimeout(() => {
+                  k1.buka = false;
+                  k2.buka = false;
+                  pilihan = [];
+                  terkunci = false;
+                  render();
+                }, 700);
+              }
+            }
+          });
+        });
+      }
+
+      document.getElementById('btnMulai').addEventListener('click', mulaiGame);
+      mulaiGame();
+    </script>
     <script src="../floating-nav.js?v=53" defer></script>
   </body>
 </html>
