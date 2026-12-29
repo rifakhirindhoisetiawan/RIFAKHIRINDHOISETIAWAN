@@ -148,12 +148,11 @@
         }
         try {
           const strikeData = JSON.parse(localStorage.getItem('strike_harian') || 'null');
-          if (strikeData) {
-            const inf = infoExp(strikeData.exp);
-            document.getElementById('statLevel').textContent = 'LV ' + inf.level;
-            document.getElementById('statExp').textContent = inf.exp + ' EXP';
-            document.getElementById('statExpFill').style.width = inf.persen + '%';
-          }
+          const expVal = strikeData ? Number(strikeData.exp) || 0 : 0;
+          const inf = infoExp(expVal);
+          document.getElementById('statLevel').textContent = 'LV ' + inf.level;
+          document.getElementById('statExp').textContent = expVal + ' EXP';
+          document.getElementById('statExpFill').style.width = inf.persen + '%';
         } catch (e) {}
 
         renderMenu();
