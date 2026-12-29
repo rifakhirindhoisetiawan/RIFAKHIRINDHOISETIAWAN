@@ -52,6 +52,7 @@
       .c-aksi{width:168px;text-align:center}
 
       .nama{color:var(--mori-text);font-weight:700;font-size:12px;letter-spacing:.3px;text-transform:uppercase;line-height:1.3;cursor:pointer;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+      .nama[contenteditable="true"]{outline:1px dashed var(--mori-line);border-radius:4px;padding:2px 4px;-webkit-line-clamp:unset}
       .meta{font-size:10px;color:var(--mori-text-2);font-weight:700;margin-top:3px;white-space:nowrap}
       .kind{font-size:10px;font-weight:700;color:var(--mori-text-2);text-transform:uppercase;white-space:nowrap}
 
@@ -157,10 +158,8 @@
       const viewer = document.getElementById("viewer");
       const viewerText = document.getElementById("viewerText");
       const toastEl = document.getElementById("toast");
-      const btnSaveEl = document.getElementById("btnSave");
       let reports = load();
       let viewerId = null;
-      let editId = null;
       let online = false;
 
       // ==== SINKRON SUPABASE ====
@@ -290,7 +289,7 @@
             '<td class="c-tgl"><span class="kind">' + fmtDate(r.at) + '</span></td>' +
             '<td class="c-aksi"><div class="acts">' +
               '<button type="button" class="act" data-view="' + r.id + '" title="Lihat" aria-label="Lihat">' + ICO_VIEW + '</button>' +
-              '<button type="button" class="act" data-edit="' + r.id + '" title="Edit" aria-label="Edit">' + ICO_EDIT + '</button>' +
+              '<button type="button" class="act" data-edit="' + r.id + '" title="Edit judul" aria-label="Edit judul">' + ICO_EDIT + '</button>' +
               '<button type="button" class="act" data-copy="' + r.id + '" title="Salin" aria-label="Salin">' + ICO_COPY + '</button>' +
               '<button type="button" class="act danger" data-del="' + r.id + '" title="Hapus" aria-label="Hapus">' + ICO_DEL + '</button>' +
             '</div></td>' +
@@ -308,10 +307,16 @@
         }
         listEl.innerHTML = filtered.map((r, i) => rowHtml(r, i + 1)).join("");
         listEl.querySelectorAll("[data-view]").forEach((b) => {
-          b.addEventListener("click", () => bukaViewer(parseInt(b.dataset.view)));
+          b.addEventListener("click", () => {
+            if (b.getAttribute("contenteditable") === "true") return;
+            bukaViewer(parseInt(b.dataset.view));
+          });
         });
         listEl.querySelectorAll("[data-edit]").forEach((b) => {
-          b.addEventListener("click", () => editLaporan(parseInt(b.dataset.edit)));
+          b.addEventListener("click", () => {
+            const tr = b.closest("tr");
+            editJudul(parseInt(b.dataset.edit), tr ? tr.querySelector(".nama") : null);
+          });
         });
         listEl.querySelectorAll("[data-copy]").forEach((b) => {
           b.addEventListener("click", () => {
@@ -344,22 +349,50 @@
       viewer.addEventListener("click", (e) => { if (e.target === viewer) viewer.classList.remove("open"); });
 
       function resetTulis() {
-        editId = null;
-        btnSaveEl.textContent = "Simpan";
         inputEl.value = "";
         try { localStorage.removeItem(DRAFT); } catch (e) {}
         updateStats();
       }
-      function editLaporan(id) {
+      // Edit judul saja: judul = baris pertama laporan. Isi setelahnya tidak diubah.
+      function editJudul(id, el) {
         const r = reports.find((x) => x.id === id);
-        if (!r) return;
-        editId = id;
-        btnSaveEl.textContent = "Perbarui";
-        tulisRow.hidden = false;
-        inputEl.value = r.text;
-        updateStats();
-        inputEl.focus();
-        inputEl.select();
+        if (!r || !el) return;
+        const judulLama = firstLine(r.text);
+        el.contentEditable = "true";
+        el.focus();
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+        let selesai = false;
+        function selesaiEdit(simpan) {
+          if (selesai) return;
+          selesai = true;
+          el.removeEventListener("keydown", saatKunci);
+          el.removeEventListener("blur", saatBlur);
+          const judulBaru = (el.textContent || "").trim().replace(/\s+/g, " ");
+          el.contentEditable = "false";
+          if (simpan && judulBaru && judulBaru !== judulLama) {
+            const lines = r.text.split("\n");
+            const idx = lines.findIndex((l) => l.trim());
+            if (idx >= 0) lines[idx] = judulBaru; else lines.unshift(judulBaru);
+            r.text = lines.join("\n");
+            persist();
+            render();
+            toast("Judul diperbarui");
+            sbSimpan(r).catch(() => toast("Judul berubah di HP, gagal sync"));
+          } else {
+            el.textContent = judulLama;
+          }
+        }
+        function saatBlur() { selesaiEdit(true); }
+        function saatKunci(e) {
+          if (e.key === "Enter") { e.preventDefault(); selesaiEdit(true); }
+          else if (e.key === "Escape") { selesaiEdit(false); }
+        }
+        el.addEventListener("blur", saatBlur);
+        el.addEventListener("keydown", saatKunci);
       }
       function bukaTulis() {
         resetTulis();
@@ -374,18 +407,6 @@
       document.getElementById("btnSave").addEventListener("click", () => {
         const text = inputEl.value.trim();
         if (!text) { toast("Tulis sesuatu dulu"); return; }
-        if (editId) {
-          const rec = reports.find((x) => x.id === editId);
-          if (!rec) { resetTulis(); return; }
-          rec.text = text;
-          persist();
-          resetTulis();
-          tulisRow.hidden = true;
-          render();
-          toast("Diperbarui");
-          sbSimpan(rec).catch(() => toast("Diperbarui di HP, gagal sync"));
-          return;
-        }
         const rec = { id: Date.now(), text, at: new Date().toISOString() };
         reports.unshift(rec);
         persist();
