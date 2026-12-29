@@ -211,7 +211,8 @@
           ).join('');
           loadImagesInOrder(listEl);
         }
-        const belum = semua.filter((m) => !m.lunas).reduce((a, m) => a + Number(m.jumlah || 0), 0);
+        const draftTotal = Object.values(draftJumlah).reduce((a, v) => a + parseAngka(v), 0);
+        const belum = semua.filter((m) => !m.lunas).reduce((a, m) => a + Number(m.jumlah || 0), 0) + draftTotal;
         document.getElementById('totalMinus').textContent = rupiah(belum);
 
         // Daftar saran nama unik dari tabel minus
@@ -254,6 +255,9 @@
         if (!e.target.matches('[data-dm]')) return;
         titikkan(e.target);
         draftJumlah[e.target.dataset.dm] = e.target.value;
+        const draftTotal = Object.values(draftJumlah).reduce((a, v) => a + parseAngka(v), 0);
+        const belum = semua.filter((m) => !m.lunas).reduce((a, m) => a + Number(m.jumlah || 0), 0) + draftTotal;
+        document.getElementById('totalMinus').textContent = rupiah(belum);
       });
       daftarMinusEl.addEventListener('click', async (e) => {
         const btn = e.target.closest('[data-dm-add]');
