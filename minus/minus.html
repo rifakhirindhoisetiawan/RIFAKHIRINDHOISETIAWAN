@@ -435,6 +435,8 @@
       listEl.addEventListener('click', async (e) => {
         const btn = e.target.closest('[data-foto]');
         if (btn) {
+          e.preventDefault();
+          e.stopPropagation();
           const id = btn.dataset.foto;
           const item = semua.find((m) => m.id === id);
           if (item && item.foto_url) {
