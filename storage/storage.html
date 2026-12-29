@@ -219,11 +219,21 @@
         return n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
       }
 
+      let loadGen = 0;
       async function loadImagesInOrder(el) {
+        const curGen = ++loadGen;
         const imgs = el.querySelectorAll('img[data-src]');
         for (const img of imgs) {
+          if (curGen !== loadGen) return;
+          if (!img.isConnected) continue;
           await new Promise((resolve) => {
-            img.onload = img.onerror = () => { img.classList.add('loaded'); resolve(); };
+            if (curGen !== loadGen) { resolve(); return; }
+            const t = setTimeout(() => { img.classList.add('loaded'); resolve(); }, 3000);
+            img.onload = img.onerror = () => {
+              clearTimeout(t);
+              img.classList.add('loaded');
+              resolve();
+            };
             img.src = img.dataset.src;
           });
         }
