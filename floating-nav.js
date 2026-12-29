@@ -94,6 +94,9 @@
     '#fnStrikeCard .fnBody{padding:16px 14px}',
     '#fnStrikeCard .fnApi{width:40px;height:40px;margin:0 auto 8px}',
     '#fnStrikeCard .fnAngka{font:700 22px/1 "JetBrains Mono",ui-monospace,monospace;color:#0284c7}',
+    '#fnStrikeCard .fnExpBar{height:8px;border-radius:999px;background:rgba(26,25,23,.12);overflow:hidden;margin:12px 4px 0}',
+    '#fnStrikeCard .fnExpFill{height:100%;width:0;background:#0284c7;border-radius:999px;transition:width .4s ease}',
+    '#fnStrikeCard .fnExpTxt{font:700 9px/1.4 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.4px;text-transform:uppercase;color:#6e6a64;margin-top:6px}',
     '#fnStrikeCard .fnSub{font:700 9px/1.4 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.6px;text-transform:uppercase;color:#6e6a64;margin-top:6px}',
     '#fnStrikeCard .fnTgl{font:700 9px/1.4 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.4px;text-transform:uppercase;color:#6e6a64;margin-top:6px}',
     '#fnStrikeCard .fnOk{width:100%;height:34px;margin-top:14px;border:1px solid rgba(26,25,23,.14);border-radius:8px;background:#fff;color:#1E293B;font:700 10px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.6px;text-transform:uppercase;cursor:pointer}',
@@ -173,16 +176,31 @@
         '<div class="fnAngka" id="fnAngka">1</div>' +
         '<div class="fnSub" id="fnSub">Hari berturut-turut</div>' +
         '<div class="fnTgl" id="fnTgl"></div>' +
+        '<div class="fnExpBar"><div class="fnExpFill" id="fnExpFill"></div></div>' +
+        '<div class="fnExpTxt" id="fnExpTxt">— EXP</div>' +
         '<button class="fnPulih" id="fnPulih" type="button" hidden>Pulihkan</button>' +
         '<button class="fnOk" id="fnOk" type="button">Tutup</button>' +
       '</div>' +
     '</div>';
   document.body.appendChild(strikeBg);
+  // EXP strike: +10 EXP tiap hari strike baru, naik level tiap 100 EXP.
+  function infoExp(exp) {
+    var e = Math.max(0, Number(exp) || 0);
+    return { exp: e, level: Math.floor(e / 100) + 1, persen: e % 100 };
+  }
+  function tampilExp() {
+    var info = infoExp(data.exp);
+    document.getElementById('fnExpFill').style.width = info.persen + '%';
+    document.getElementById('fnExpTxt').textContent = 'LV ' + info.level + ' · ' + info.exp + ' EXP';
+  }
+
   function bukaStrike() {
     if (!sudahLoginId()) {
       document.getElementById('fnAngka').textContent = '—';
       document.getElementById('fnSub').textContent = 'Login pakai ID dulu di menu Profil';
       document.getElementById('fnTgl').textContent = '';
+      document.getElementById('fnExpFill').style.width = '0%';
+      document.getElementById('fnExpTxt').textContent = '— EXP';
       document.getElementById('fnPulih').hidden = true;
       strikeBg.classList.add('open');
       return;
@@ -190,6 +208,7 @@
     document.getElementById('fnAngka').textContent = data.jumlah;
     document.getElementById('fnSub').textContent = data.pulih ? 'Strike padam — pulihkan?' : 'Hari berturut-turut';
     document.getElementById('fnTgl').textContent = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    tampilExp();
     document.getElementById('fnPulih').hidden = !data.pulih;
     strikeBg.classList.add('open');
   }
@@ -198,7 +217,7 @@
   document.getElementById('fnPulih').addEventListener('click', function () {
     if (!data.pulih) return;
     var lama = data.pulih;
-    simpanStrike({ jumlah: lama, tanggal: data.tanggal, pulih: 0 });
+    simpanStrike({ jumlah: lama, tanggal: data.tanggal, pulih: 0, exp: Number(data.exp) || 0 });
     bukaStrike();
   });
   strikeBg.addEventListener('click', function (e) { if (e.target === strikeBg) tutupStrike(); });
@@ -463,7 +482,7 @@
   var today = new Date().toISOString().slice(0, 10);
   var data;
   try { data = JSON.parse(localStorage.getItem('strike_harian') || 'null'); } catch (e) { data = null; }
-  if (!data) data = { tanggal: '', jumlah: 0 };
+  if (!data) data = { tanggal: '', jumlah: 0, exp: 0 };
 
   function baca(nama) { try { return localStorage.getItem(nama); } catch (e) { return null; } }
   function tulis(nama, nilai) { try { localStorage.setItem(nama, nilai); } catch (e) {} }
@@ -557,7 +576,8 @@
                 jumlah = 1;
               }
             }
-            return simpanStrike({ jumlah: jumlah, tanggal: today, pulih: pulih }).then(function () {
+            var expBaru = (Number(data.exp) || 0) + (hariBaru ? 10 : 0);
+            return simpanStrike({ jumlah: jumlah, tanggal: today, pulih: pulih, exp: expBaru }).then(function () {
               if (hariBaru) setTimeout(bukaStrike, 400);
             });
           });
@@ -571,6 +591,7 @@
             tanggal: today,
             jumlah: selisih === 1 ? lama + 1 : 1,
             pulih: selisih === 1 ? 0 : lama,
+            exp: (Number(data.exp) || 0) + 10,
           });
           setTimeout(bukaStrike, 400);
         }
