@@ -211,7 +211,7 @@
             '<td class="c-nama"><div class="nama" contenteditable="true" data-edit="nama">' + esc(m.nama) + '</div></td>' +
             '<td class="c-jml"><input class="jml" type="text" inputmode="numeric" value="' + esc(angka(m.jumlah)) + '" data-edit="jumlah" /></td>' +
             '<td class="c-tgl"><input class="tgl" type="date" value="' + esc(m.tanggal) + '" data-edit="tanggal" /></td>' +
-            '<td class="c-ket"><div class="ket" contenteditable="true" data-edit="keterangan">' + esc(m.keterangan) + '</div></td>' +
+            '<td class="c-ket"><div class="ket">' + esc(m.keterangan) + '</div></td>' +
             '<td class="c-aksi"><div class="acts">' +
               '<button class="bukti' + (m.foto_url ? '' : ' bukti-kosong') + '" type="button" data-foto="' + esc(m.id) + '" title="' + (m.foto_url ? 'Ganti bukti' : 'Upload bukti') + '">' +
                 (m.foto_url ? '<img src="data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'32\' height=\'32\'%3E%3C/svg%3E" data-src="' + esc(thumbUrl(m.foto_url)) + '" alt="bukti" width="32" height="32" decoding="async" />' : '&#128193;') + '</button>' +
