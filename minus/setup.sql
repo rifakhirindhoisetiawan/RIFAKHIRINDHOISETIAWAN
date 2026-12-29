@@ -8,6 +8,7 @@ create table if not exists public.minus (
   tanggal date not null default current_date,
   keterangan text not null default '',
   lunas boolean not null default false,
+  lunas_at timestamptz,
   foto_url text not null default '',
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -15,6 +16,9 @@ create table if not exists public.minus (
 
 -- Kalau tabel sudah dibuat sebelumnya, jalankan baris ini juga:
 alter table public.minus add column if not exists foto_url text not null default '';
+
+-- Waktu baris diceklis lunas (hitung mundur 3 hari terlihat semua orang, bukan per perangkat):
+alter table public.minus add column if not exists lunas_at timestamptz;
 
 alter table public.minus enable row level security;
 
