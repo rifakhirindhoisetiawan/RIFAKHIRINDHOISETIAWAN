@@ -60,11 +60,8 @@
           <span id="statLevel" style="font-weight:800;font-size:12px">LV 1</span>
           <span id="statExp" style="font-size:10px;font-weight:700;color:var(--mori-text-2)">0 EXP</span>
         </div>
-        <div style="height:6px;border-radius:999px;background:rgba(26,25,23,.12);overflow:hidden;margin-bottom:6px">
+        <div style="height:6px;border-radius:999px;background:rgba(26,25,23,.12);overflow:hidden">
           <div id="statExpFill" style="height:100%;width:0%;background:#0284c7;border-radius:999px;transition:width .4s ease"></div>
-        </div>
-        <div style="font-size:9px;font-weight:700;color:var(--mori-text-2);letter-spacing:.4px;text-transform:uppercase" id="statStrike">
-          Strike Harian: 0 Hari
         </div>
       </div>
 
@@ -154,7 +151,6 @@
             document.getElementById('statLevel').textContent = 'LV ' + inf.level;
             document.getElementById('statExp').textContent = inf.exp + ' EXP';
             document.getElementById('statExpFill').style.width = inf.persen + '%';
-            document.getElementById('statStrike').textContent = 'Strike Harian: ' + (strikeData.jumlah || 0) + ' Hari (' + (strikeData.tanggal || '-') + ')';
           }
         } catch (e) {}
 
