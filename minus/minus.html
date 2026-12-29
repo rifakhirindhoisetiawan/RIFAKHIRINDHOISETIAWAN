@@ -101,7 +101,7 @@
             </tr>
             <tr>
               <th class="c-no">NO</th><th class="c-nama">NAMA</th><th class="c-jml">JUMLAH</th>
-              <th class="c-tgl">TANGGAL</th><th class="c-ket">KETERANGAN</th><th class="c-aksi">AKSI</th>
+              <th class="c-tgl">TANGGAL</th><th class="c-ket">SISA WAKTU</th><th class="c-aksi">AKSI</th>
             </tr>
           </thead>
           <tbody id="list"><tr><td colspan="6"><div class="empty">Memuat...</div></td></tr></tbody>
@@ -176,8 +176,16 @@
         d.setMonth(d.getMonth() + 2);
         return d.toISOString().slice(0, 10);
       }
-      // Thumbnail kecil dari Supabase Storage: jangan unduh foto bukti penuh.
-      const thumbUrl = (u) => !u ? '' : u;
+      function hitungSisaWaktu(tglStr) {
+        if (!tglStr) return '-';
+        const t = new Date(tglStr).getTime();
+        if (isNaN(t)) return '-';
+        // 2 bulan ke depan (60 hari) dari tanggal
+        const target = t + 60 * 86400000;
+        const sisa = Math.ceil((target - Date.now()) / 86400000);
+        if (sisa <= 0) return '<span style="color:#b91c1c;font-weight:700">KEDALUWARSA</span>';
+        return sisa + ' HARI';
+      }
 
       let loadGen = 0;
       async function loadImagesInOrder(el) {
@@ -211,7 +219,7 @@
             '<td class="c-nama"><div class="nama" contenteditable="true" data-edit="nama">' + esc(m.nama) + '</div></td>' +
             '<td class="c-jml"><input class="jml" type="text" inputmode="numeric" value="' + esc(angka(m.jumlah)) + '" data-edit="jumlah" /></td>' +
             '<td class="c-tgl"><input class="tgl" type="date" value="' + esc(m.tanggal) + '" data-edit="tanggal" /></td>' +
-            '<td class="c-ket"><div class="ket">' + esc(m.keterangan) + '</div></td>' +
+            '<td class="c-ket"><div class="ket">' + hitungSisaWaktu(m.tanggal) + '</div></td>' +
             '<td class="c-aksi"><div class="acts">' +
               '<button class="bukti' + (m.foto_url ? '' : ' bukti-kosong') + '" type="button" data-foto="' + esc(m.id) + '" title="' + (m.foto_url ? 'Ganti bukti' : 'Upload bukti') + '">' +
                 (m.foto_url ? '<img src="data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'32\' height=\'32\'%3E%3C/svg%3E" data-src="' + esc(thumbUrl(m.foto_url)) + '" alt="bukti" width="32" height="32" decoding="async" />' : '&#128193;') + '</button>' +
