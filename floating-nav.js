@@ -179,6 +179,14 @@
     '</div>';
   document.body.appendChild(strikeBg);
   function bukaStrike() {
+    if (!sudahLoginId()) {
+      document.getElementById('fnAngka').textContent = '—';
+      document.getElementById('fnSub').textContent = 'Login pakai ID dulu di menu Profil';
+      document.getElementById('fnTgl').textContent = '';
+      document.getElementById('fnPulih').hidden = true;
+      strikeBg.classList.add('open');
+      return;
+    }
     document.getElementById('fnAngka').textContent = data.jumlah;
     document.getElementById('fnSub').textContent = data.pulih ? 'Strike padam — pulihkan?' : 'Hari berturut-turut';
     document.getElementById('fnTgl').textContent = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
@@ -439,6 +447,15 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', samakanPlaceholder);
   else samakanPlaceholder();
 
+  // Fitur api (strike) khusus yang sudah login pakai ID PROFIL
+  // (sesi 'mylove_profil_v1' dari halaman PROFIL, pola sama seperti NOTIF).
+  function sudahLoginId() {
+    try {
+      var s = JSON.parse(localStorage.getItem('mylove_profil_v1') || 'null');
+      return !!(s && s.id && s.pin);
+    } catch (e) { return false; }
+  }
+
   // Strike harian TERSINKRON KE SUPABASE, identitas = alamat IP.
   // Nambah SEKALI sehari saat halaman pertama dibuka setelah lewat 00.00,
   // popup langsung muncul. Hari yang sama -> nggak nambah & nggak popup.
@@ -560,8 +577,11 @@
       });
     };
     // Jalan setelah halaman selesai render, bukan di awal (biar nggak nahan UI).
-    if ('requestIdleCallback' in window) requestIdleCallback(jalankanStrike, { timeout: 1200 });
-    else setTimeout(jalankanStrike, 350);
+    // Khusus yang sudah login pakai ID PROFIL (lihat sudahLoginId).
+    if (sudahLoginId()) {
+      if ('requestIdleCallback' in window) requestIdleCallback(jalankanStrike, { timeout: 1200 });
+      else setTimeout(jalankanStrike, 350);
+    }
   }
 
   nav.addEventListener('click', function (e) {
