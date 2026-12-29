@@ -134,6 +134,17 @@
         <div class="grid" id="gridMenu"></div>
       </div>
 
+      <!-- SIARAN (admin) -->
+      <div class="card" id="siaranCard" hidden>
+        <h2>Kirim Siaran</h2>
+        <input id="siaranJudul" class="field" placeholder="JUDUL" autocomplete="off" />
+        <input id="siaranIsi" class="field" placeholder="ISI (OPSIONAL)" autocomplete="off" />
+        <div class="btn-row">
+          <button id="btnSiaran" class="btn primary" type="button">Kirim</button>
+        </div>
+        <p class="meta" style="margin-top:8px;text-align:left;letter-spacing:.4px">Muncul sebagai notifikasi di semua HP yang membuka aplikasi.</p>
+      </div>
+
       <!-- MENU SAYA (user) -->
       <div class="sec" id="secSaya" hidden>
         <div class="sec-head"><span>Menu Saya</span></div>
@@ -238,6 +249,7 @@
           document.getElementById('secMenu').hidden = true;
           document.getElementById('secSaya').hidden = true;
           document.getElementById('buatCard').hidden = true;
+          document.getElementById('siaranCard').hidden = true;
           return;
         }
         const admin = akun.peran === 'admin';
@@ -251,6 +263,7 @@
 
         document.getElementById('secAkun').hidden = !admin;
         document.getElementById('secMenu').hidden = !admin;
+        document.getElementById('siaranCard').hidden = !admin;
         document.getElementById('secSaya').hidden = admin;
 
         if (admin) {
@@ -398,6 +411,25 @@
           toast('ID & PIN tersalin');
         } catch (e) {
           toast(kode);
+        }
+      });
+
+      document.getElementById('btnSiaran').addEventListener('click', async () => {
+        const judul = document.getElementById('siaranJudul').value.trim();
+        const isi = document.getElementById('siaranIsi').value.trim();
+        if (!judul) { toast('Isi judul dulu'); return; }
+        try {
+          const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/siaran_kirim', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY },
+            body: JSON.stringify({ p_id: akun.id, p_pin: akun.pin, p_judul: judul, p_isi: isi || null }),
+          });
+          if (!r.ok) throw new Error('HTTP ' + r.status + ' (cek profil/setup.sql)');
+          document.getElementById('siaranJudul').value = '';
+          document.getElementById('siaranIsi').value = '';
+          toast('Siaran terkirim');
+        } catch (e) {
+          toast('Gagal: ' + (e.message || 'cek setup.sql'));
         }
       });
 
