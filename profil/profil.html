@@ -129,11 +129,7 @@
         </div>
       </div>
 
-      <!-- MENU (admin) -->
-      <div class="sec" id="secMenu" hidden>
-        <div class="sec-head"><span>Menu untuk <b id="menuInfo"></b></span></div>
-        <div class="grid" id="gridMenu"></div>
-      </div>
+
 
       <!-- SIARAN (admin) -->
       <div class="card" id="siaranCard" hidden>
@@ -247,7 +243,6 @@
         document.getElementById('sesiBar').hidden = !ada;
         if (!ada) {
           document.getElementById('secAkun').hidden = true;
-          document.getElementById('secMenu').hidden = true;
           document.getElementById('secSaya').hidden = true;
           document.getElementById('buatCard').hidden = true;
           document.getElementById('siaranCard').hidden = true;
@@ -263,7 +258,6 @@
         document.getElementById('pId').textContent = akun.id;
 
         document.getElementById('secAkun').hidden = !admin;
-        document.getElementById('secMenu').hidden = !admin;
         document.getElementById('siaranCard').hidden = !admin;
         document.getElementById('secSaya').hidden = admin;
 
@@ -284,27 +278,22 @@
         try {
           const akunList = await rpc('profil_daftar', { p_id: akun.id, p_pin: akun.pin });
           daftarAkun = akunList || [];
-          const menuList = await rpc('profil_menu_semua', { p_id: akun.id, p_pin: akun.pin });
-          menuSemua = menuList || [];
           tersedia = true;
         } catch (e) {
           tersedia = false;
         }
         renderAkun();
-        renderMenu();
       }
 
       function renderAkun() {
         const grid = document.getElementById('gridAkun');
         document.getElementById('akunInfo').textContent = daftarAkun.length ? daftarAkun.length + ' ID' : '';
         grid.innerHTML = daftarAkun.length ? daftarAkun.map((r) => {
-          const aktif = r.id === pilihan;
           const inisial = (r.nama || 'A').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
-          return '<div class="akun-tile' + (aktif ? ' hidup' : '') + '" data-akun="' + esc(r.id) + '">' +
+          return '<div class="akun-tile" data-akun="' + esc(r.id) + '">' +
             '<div class="akun-box">' +
               '<span class="akun-inisial">' + esc(inisial) + '</span>' +
               '<span class="akun-id-sub">' + esc(r.id) + '</span>' +
-              (aktif ? '<span class="cek">✓</span>' : '') +
             '</div>' +
             '<span class="label">' + esc(r.nama) + '</span>' +
           '</div>';
@@ -312,49 +301,10 @@
 
         grid.querySelectorAll('[data-akun]').forEach((el) => {
           el.addEventListener('click', () => {
-            pilihan = el.dataset.akun;
-            renderAkun();
-            renderMenu();
+            const id = el.dataset.akun;
+            location.href = 'detail.html?id=' + encodeURIComponent(id);
           });
         });
-      }
-
-      function renderMenu() {
-        const grid = document.getElementById('gridMenu');
-        const target = daftarAkun.find((r) => r.id === pilihan);
-        document.getElementById('menuInfo').textContent = target ? target.nama : '-';
-        const dipakai = new Set(menuSemua.filter((m) => m.profil_id === pilihan).map((m) => m.menu));
-        grid.innerHTML = MENU_ITEMS.map((m) => {
-          const hidup = dipakai.has(m.label);
-          const kosong = !m.thumb || m.thumb === 'assets/images/blank.png';
-          const isi = kosong
-            ? ICO_DOK
-            : '<img src="../' + esc(m.thumb) + '" alt="' + esc(m.label) + '" loading="lazy" decoding="async">';
-          return '<div class="tile' + (hidup ? ' hidup' : '') + '" data-menu="' + esc(m.label) + '">' +
-            '<div class="icon-box' + (kosong ? ' kosong' : '') + '">' + isi + (hidup ? '<span class="cek">✓</span>' : '') + '</div>' +
-            '<span class="label">' + esc(m.label) + '</span>' +
-          '</div>';
-        }).join('');
-        grid.querySelectorAll('[data-menu]').forEach((el) => {
-          el.addEventListener('click', () => toggleMenu(el.dataset.menu));
-        });
-      }
-
-      async function toggleMenu(label) {
-        if (!pilihan) return;
-        const dipakai = menuSemua.some((m) => m.profil_id === pilihan && m.menu === label);
-        try {
-          await rpc('profil_menu_set', { p_id: akun.id, p_pin: akun.pin, p_target: pilihan, p_menu: label, p_pasang: !dipakai });
-          if (dipakai) {
-            menuSemua = menuSemua.filter((m) => !(m.profil_id === pilihan && m.menu === label));
-          } else {
-            menuSemua.push({ profil_id: pilihan, menu: label });
-          }
-          renderMenu();
-          toast(dipakai ? label + ' dilepas' : label + ' jadi private');
-        } catch (e) {
-          toast('Gagal menyimpan (cek setup.sql)');
-        }
       }
 
       function renderSaya() {
