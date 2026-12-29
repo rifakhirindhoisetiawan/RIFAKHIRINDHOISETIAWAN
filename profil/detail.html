@@ -101,8 +101,9 @@
 
       async function rpc(fn, body) {
         const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/' + fn, { method: 'POST', headers: H, body: JSON.stringify(body) });
-        if (!r.ok) throw new Error('HTTP ' + r.status);
-        return await r.json();
+        const txt = await r.text();
+        if (!r.ok) throw new Error(txt || ('HTTP ' + r.status));
+        return txt ? JSON.parse(txt) : null;
       }
 
       async function init() {
@@ -185,7 +186,7 @@
           renderMenu();
           toast(dipakai ? label + ' dilepas' : label + ' jadi private');
         } catch (e) {
-          toast('Gagal menyimpan (cek setup.sql)');
+          toast('Gagal: ' + (e.message || 'cek setup.sql'));
         }
       }
 
