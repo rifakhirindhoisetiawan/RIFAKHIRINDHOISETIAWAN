@@ -49,13 +49,13 @@
 
       .c-no{width:32px;text-align:center;color:var(--mori-text-2);font-size:11px}
       .c-tgl{width:96px;text-align:center}
-      .c-aksi{width:120px;text-align:center}
+      .c-aksi{width:168px;text-align:center}
 
       .nama{color:var(--mori-text);font-weight:700;font-size:12px;letter-spacing:.3px;text-transform:uppercase;line-height:1.3;cursor:pointer;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
       .meta{font-size:10px;color:var(--mori-text-2);font-weight:700;margin-top:3px;white-space:nowrap}
       .kind{font-size:10px;font-weight:700;color:var(--mori-text-2);text-transform:uppercase;white-space:nowrap}
 
-      .acts{display:grid;grid-template-columns:repeat(3,32px);gap:6px;justify-content:center}
+      .acts{display:grid;grid-template-columns:repeat(4,32px);gap:6px;justify-content:center}
       .act{width:32px;height:32px;padding:0;display:flex;align-items:center;justify-content:center;border:1px solid var(--mori-line);border-radius:8px;background:#fff;color:var(--mori-text);cursor:pointer}
       .act svg{width:15px;height:15px;display:block}
       .act.danger{color:var(--mori-text);border-color:var(--mori-line);background:#1E293B;color:#ffffff}
@@ -82,7 +82,7 @@
             <col style="width:32px" />
             <col />
             <col style="width:96px" />
-            <col style="width:120px" />
+            <col style="width:168px" />
           </colgroup>
           <thead>
             <tr>
@@ -157,8 +157,10 @@
       const viewer = document.getElementById("viewer");
       const viewerText = document.getElementById("viewerText");
       const toastEl = document.getElementById("toast");
+      const btnSaveEl = document.getElementById("btnSave");
       let reports = load();
       let viewerId = null;
+      let editId = null;
       let online = false;
 
       // ==== SINKRON SUPABASE ====
@@ -276,6 +278,7 @@
 
       const ICO_VIEW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
       const ICO_COPY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+      const ICO_EDIT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>';
       const ICO_DEL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>';
 
       function rowHtml(r, no) {
@@ -287,6 +290,7 @@
             '<td class="c-tgl"><span class="kind">' + fmtDate(r.at) + '</span></td>' +
             '<td class="c-aksi"><div class="acts">' +
               '<button type="button" class="act" data-view="' + r.id + '" title="Lihat" aria-label="Lihat">' + ICO_VIEW + '</button>' +
+              '<button type="button" class="act" data-edit="' + r.id + '" title="Edit" aria-label="Edit">' + ICO_EDIT + '</button>' +
               '<button type="button" class="act" data-copy="' + r.id + '" title="Salin" aria-label="Salin">' + ICO_COPY + '</button>' +
               '<button type="button" class="act danger" data-del="' + r.id + '" title="Hapus" aria-label="Hapus">' + ICO_DEL + '</button>' +
             '</div></td>' +
@@ -305,6 +309,9 @@
         listEl.innerHTML = filtered.map((r, i) => rowHtml(r, i + 1)).join("");
         listEl.querySelectorAll("[data-view]").forEach((b) => {
           b.addEventListener("click", () => bukaViewer(parseInt(b.dataset.view)));
+        });
+        listEl.querySelectorAll("[data-edit]").forEach((b) => {
+          b.addEventListener("click", () => editLaporan(parseInt(b.dataset.edit)));
         });
         listEl.querySelectorAll("[data-copy]").forEach((b) => {
           b.addEventListener("click", () => {
@@ -336,18 +343,49 @@
       document.getElementById("viewerCopy").addEventListener("click", () => salin(viewerText.textContent));
       viewer.addEventListener("click", (e) => { if (e.target === viewer) viewer.classList.remove("open"); });
 
+      function resetTulis() {
+        editId = null;
+        btnSaveEl.textContent = "Simpan";
+        inputEl.value = "";
+        try { localStorage.removeItem(DRAFT); } catch (e) {}
+        updateStats();
+      }
+      function editLaporan(id) {
+        const r = reports.find((x) => x.id === id);
+        if (!r) return;
+        editId = id;
+        btnSaveEl.textContent = "Perbarui";
+        tulisRow.hidden = false;
+        inputEl.value = r.text;
+        updateStats();
+        inputEl.focus();
+        inputEl.select();
+      }
       function bukaTulis() {
+        resetTulis();
         tulisRow.hidden = false;
         inputEl.focus();
       }
       document.getElementById("btnTulis").addEventListener("click", () => {
-        if (tulisRow.hidden) bukaTulis(); else tulisRow.hidden = true;
+        if (tulisRow.hidden) bukaTulis(); else { tulisRow.hidden = true; resetTulis(); }
       });
-      document.getElementById("btnTutup").addEventListener("click", () => { tulisRow.hidden = true; });
+      document.getElementById("btnTutup").addEventListener("click", () => { tulisRow.hidden = true; resetTulis(); });
 
       document.getElementById("btnSave").addEventListener("click", () => {
         const text = inputEl.value.trim();
         if (!text) { toast("Tulis sesuatu dulu"); return; }
+        if (editId) {
+          const rec = reports.find((x) => x.id === editId);
+          if (!rec) { resetTulis(); return; }
+          rec.text = text;
+          persist();
+          resetTulis();
+          tulisRow.hidden = true;
+          render();
+          toast("Diperbarui");
+          sbSimpan(rec).catch(() => toast("Diperbarui di HP, gagal sync"));
+          return;
+        }
         const rec = { id: Date.now(), text, at: new Date().toISOString() };
         reports.unshift(rec);
         persist();
@@ -362,15 +400,23 @@
       document.getElementById("btnCopy").addEventListener("click", () => salin(inputEl.value.trim()));
 
       document.getElementById("btnClear").addEventListener("click", () => {
-        inputEl.value = "";
-        try { localStorage.removeItem(DRAFT); } catch (e) {}
-        updateStats();
+        resetTulis();
         toast("Dikosongkan");
       });
 
       inputEl.addEventListener("input", () => {
         updateStats();
         try { localStorage.setItem(DRAFT, inputEl.value); } catch (e) {}
+      });
+
+      // Tempel teks baru mengganti seluruh teks lama (tidak menyisip/menyisakan teks sebelumnya).
+      inputEl.addEventListener("paste", (e) => {
+        const clip = e.clipboardData ? e.clipboardData.getData("text") : "";
+        if (!clip) return;
+        e.preventDefault();
+        inputEl.value = clip;
+        updateStats();
+        try { localStorage.setItem(DRAFT, inputEl.value); } catch (err) {}
       });
 
       searchEl.addEventListener("input", render);
