@@ -55,6 +55,20 @@
         <a class="btn" href="profil.html">‹ Kembali</a>
       </div>
 
+      <div class="card" id="cardStatistik">
+        <h2>Statistik Level &amp; Strike</h2>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+          <span id="statLevel" style="font-weight:800;font-size:14px">LV 1</span>
+          <span id="statExp" style="font-size:11px;font-weight:700;color:var(--mori-text-2)">0 EXP</span>
+        </div>
+        <div style="height:8px;border-radius:999px;background:rgba(26,25,23,.12);overflow:hidden;margin-bottom:8px">
+          <div id="statExpFill" style="height:100%;width:0%;background:#0284c7;border-radius:999px;transition:width .4s ease"></div>
+        </div>
+        <div style="font-size:10px;font-weight:700;color:var(--mori-text-2);letter-spacing:.4px;text-transform:uppercase" id="statStrike">
+          Strike Harian: 0 Hari
+        </div>
+      </div>
+
       <div class="sec">
         <div class="sec-head"><span>Menu Private untuk Akun Ini</span></div>
         <div class="grid" id="gridMenu"></div>
@@ -121,6 +135,22 @@
 
         document.getElementById('akunNama').textContent = targetAkun.nama;
         document.getElementById('akunId').textContent = targetAkun.id;
+        
+        function infoExp(exp) {
+          const e = Math.max(0, Number(exp) || 0);
+          return { exp: e, level: Math.floor(e / 100) + 1, persen: e % 100 };
+        }
+        try {
+          const strikeData = JSON.parse(localStorage.getItem('strike_harian') || 'null');
+          if (strikeData) {
+            const inf = infoExp(strikeData.exp);
+            document.getElementById('statLevel').textContent = 'LV ' + inf.level;
+            document.getElementById('statExp').textContent = inf.exp + ' EXP';
+            document.getElementById('statExpFill').style.width = inf.persen + '%';
+            document.getElementById('statStrike').textContent = 'Strike Harian: ' + (strikeData.jumlah || 0) + ' Hari (' + (strikeData.tanggal || '-') + ')';
+          }
+        } catch (e) {}
+
         renderMenu();
       }
 
