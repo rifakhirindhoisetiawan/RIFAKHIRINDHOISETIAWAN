@@ -31,15 +31,11 @@
   <body>
     <div class="app">
       <div class="card" style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;margin-bottom:10px">
-        <span style="font-size:12px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--mori-text)">GAME KARTU (MEMORY)</span>
-        <a class="btn" href="../index.html">KEMBALI</a>
+        <span style="font-size:12px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--mori-text)">GAME KARTU</span>
+        <button class="btn primary" id="btnTambah">Tambah Kartu</button>
       </div>
 
       <div class="card">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
-          <span style="font-size:10px;font-weight:700;color:var(--mori-text-2);text-transform:uppercase" id="skorInfo">Langkah: 0 | Cocok: 0 / 6</span>
-          <button class="btn primary" id="btnMulai">Mulai / Ulang</button>
-        </div>
         <div class="grid-kartu" id="gridKartu"></div>
       </div>
     </div>
@@ -55,15 +51,17 @@
         setTimeout(() => { t.className = ''; }, 2000);
       }
 
-      const simbols = ['🍎', '🍌', '🍇', '🍉', '🍓', '🍒'];
+      const simbols = ['🍎', '🍌', '🍇', '🍉', '🍓', '🍒', '🍍', '🥝', '🍑', '🍋'];
       let kartuArr = [];
       let pilihan = [];
       let cocokCount = 0;
       let langkah = 0;
       let terkunci = false;
+      let jumlahPasang = 6;
 
       function mulaiGame() {
-        const duplikat = [...simbols, ...simbols];
+        const aktifSimbols = simbols.slice(0, jumlahPasang);
+        const duplikat = [...aktifSimbols, ...aktifSimbols];
         for (let i = duplikat.length - 1; i > 0; i--) {
           const j = Math.floor(Math.random() * (i + 1));
           [duplikat[i], duplikat[j]] = [duplikat[j], duplikat[i]];
@@ -74,12 +72,11 @@
         langkah = 0;
         terkunci = false;
         render();
-        toast('Game dimulai!');
+        toast('Kartu ditambahkan (' + (jumlahPasang * 2) + ' kartu)');
       }
 
       function render() {
         const grid = document.getElementById('gridKartu');
-        document.getElementById('skorInfo').textContent = 'Langkah: ' + langkah + ' | Cocok: ' + cocokCount + ' / 6';
         grid.innerHTML = kartuArr.map((k) => {
           const cls = 'kartu' + (k.buka || k.cocok ? ' buka' : '') + (k.cocok ? ' cocok' : '');
           const isi = (k.buka || k.cocok) ? k.simbol : '?';
@@ -108,8 +105,8 @@
                 pilihan = [];
                 terkunci = false;
                 render();
-                if (cocokCount === simbols.length) {
-                  toast('🎉 Selamat! Menang dalam ' + langkah + ' langkah!');
+                if (cocokCount === jumlahPasang) {
+                  toast('🎉 Selesai dalam ' + langkah + ' langkah!');
                 }
               } else {
                 setTimeout(() => {
@@ -125,7 +122,10 @@
         });
       }
 
-      document.getElementById('btnMulai').addEventListener('click', mulaiGame);
+      document.getElementById('btnTambah').addEventListener('click', () => {
+        jumlahPasang = jumlahPasang >= simbols.length ? 3 : jumlahPasang + 1;
+        mulaiGame();
+      });
       mulaiGame();
     </script>
     <script src="../floating-nav.js?v=53" defer></script>
