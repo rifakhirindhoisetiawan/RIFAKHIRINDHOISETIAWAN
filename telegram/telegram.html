@@ -20,10 +20,9 @@
       *{scrollbar-width:none;-ms-overflow-style:none}
 
       .table-wrap{border:1.5px solid rgba(26,25,23,.3);border-radius:10px;background:var(--mori-bg);overflow-x:auto;-webkit-overflow-scrolling:touch}
-      .menu-table{width:100%;min-width:560px;table-layout:fixed;border-collapse:collapse;font-size:12px;background:var(--mori-surface)}
-      .menu-table th{background:var(--mori-surface);color:var(--mori-text);font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;text-align:left;height:34px;padding:0 8px;border-bottom:1px solid var(--mori-line)}
-      .menu-table td{height:52px;padding:6px 8px;background:var(--mori-bg);vertical-align:middle;border-bottom:1px solid var(--mori-line)}
-      .menu-table tbody tr:last-child td{border-bottom:none}
+      .menu-table{width:100%;min-width:700px;table-layout:fixed;border-collapse:collapse;font-size:12px;background:var(--mori-surface)}
+      .menu-table th{background:var(--mori-surface);color:var(--mori-text);font-family:'Inter','Segoe UI',system-ui,-apple-system,sans-serif;font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;text-align:left;height:34px;padding:0 8px;border-bottom:1px solid var(--mori-line)}
+      .menu-table td{height:46px;padding:6px 4px;background:var(--mori-bg);vertical-align:middle}
 
       .tool-th{padding:8px 10px !important;height:auto !important;border-bottom:1px solid var(--mori-line) !important}
       .tulis-in{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -38,22 +37,23 @@
       .search-box input::placeholder{color:var(--mori-text-2);opacity:1;font-weight:700}
 
       .tulis-th{padding:10px !important;height:auto !important;border-bottom:1px solid var(--mori-line) !important;background:var(--mori-surface) !important}
-      .inp{width:100%;height:36px;border:1px solid var(--mori-line);border-radius:8px;background:#fff;color:var(--mori-text);font-size:13px;font-weight:700;padding:0 10px;outline:none;margin-bottom:8px;-webkit-appearance:none;appearance:none}
+      .inp{width:100%;height:32px;border:1px solid var(--mori-line);border-radius:8px;background:#fff;color:var(--mori-text);font-size:13px;font-weight:700;padding:0 10px;outline:none;margin-bottom:8px;-webkit-appearance:none;appearance:none}
       .inp:focus{background:#ffffff;border-color:rgba(26,25,23,.35)}
       .hint{font-size:10px;font-weight:700;letter-spacing:.4px;color:var(--mori-text-2);line-height:1.6;margin-top:2px}
 
       .c-no{width:32px;text-align:center;color:var(--mori-text-2);font-size:11px}
       .c-ukuran{width:78px;text-align:center}
       .c-tgl{width:88px;text-align:center}
-      .c-aksi{width:72px;text-align:center}
+      .c-aksi{width:82px;text-align:center}
       .nm{font-weight:700;font-size:12px;letter-spacing:.3px;text-transform:uppercase;line-height:1.3;word-break:break-word}
       .meta{font-size:10px;color:var(--mori-text-2);font-weight:700;margin-top:3px}
       .kind{font-size:10px;font-weight:700;color:var(--mori-text-2);text-transform:uppercase;white-space:nowrap}
-      .acts{display:grid;grid-template-columns:repeat(2,30px);gap:6px;justify-content:center}
-      .act{width:30px;height:30px;padding:0;display:flex;align-items:center;justify-content:center;border:1px solid var(--mori-line);border-radius:8px;background:#fff;color:var(--mori-text);cursor:pointer}
+      .acts{display:grid;grid-template-columns:repeat(2,32px);gap:6px;justify-content:center}
+      .act{width:32px;height:32px;padding:0;display:flex;align-items:center;justify-content:center;border:1px solid var(--mori-line);border-radius:8px;background:#fff;color:var(--mori-text);cursor:pointer}
       .act svg{width:14px;height:14px;display:block}
       .act.danger{color:var(--mori-text);border-color:var(--mori-line);background:#1E293B;color:#ffffff}
-      .empty{font-size:11px;font-weight:700;color:var(--mori-text-2);letter-spacing:1px;text-transform:uppercase;text-align:center;padding:30px 10px}
+      .act:active{transform:scale(.95)}
+      .empty{font-size:11px;font-weight:700;color:var(--mori-text-2);letter-spacing:1px;text-transform:uppercase;text-align:left;padding:14px 12px}
 
       #toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%) translateY(12px);background:#1E293B;color:#ffffff;font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;padding:10px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:1001;max-width:90vw;text-align:center}
       #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
@@ -68,7 +68,7 @@
             <col />
             <col style="width:78px" />
             <col style="width:88px" />
-            <col style="width:72px" />
+            <col style="width:82px" />
           </colgroup>
           <thead>
             <tr>
