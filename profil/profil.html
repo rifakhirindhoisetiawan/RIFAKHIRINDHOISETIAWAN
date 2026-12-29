@@ -228,7 +228,9 @@
         const peran = document.getElementById('pPeran');
         peran.textContent = admin ? 'Admin' : 'User';
         peran.className = 'badge' + (admin ? ' admin' : '');
-        document.getElementById('pNama').textContent = akun.nama || '-';
+        const namaAkun = akun.nama || '-';
+        document.getElementById('pNama').textContent = namaAkun;
+        peran.hidden = namaAkun.trim().toLowerCase() === peran.textContent.trim().toLowerCase();
         document.getElementById('pId').textContent = akun.id;
 
         document.getElementById('secAkun').hidden = !admin;
