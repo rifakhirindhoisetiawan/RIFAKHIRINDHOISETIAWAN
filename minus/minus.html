@@ -209,7 +209,7 @@
 
       function render() {
         const q = (searchEl.value || '').trim().toLowerCase();
-        const rows = semua.filter((r) => !q || (r.nama || '').toLowerCase().includes(q) || (r.keterangan || '').toLowerCase().includes(q));
+        const rows = semua.filter((r) => !q || (r.nama || '').toLowerCase().includes(q) || (String(r.jumlah || '')).toLowerCase().includes(q));
         if (!rows.length) {
           listEl.innerHTML = '<tr><td colspan="6"><div class="empty">' + (semua.length ? 'Tidak ada yang cocok' : 'Belum ada minus. Isi nama & jumlah lalu klik +.') + '</div></td></tr>';
         } else {
