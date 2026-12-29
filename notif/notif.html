@@ -158,6 +158,15 @@
       <p class="mode" id="kStatus" style="margin-top:8px">Memuat sesi…</p>
     </div>
 
+    <div class="kirim-card">
+      <h2>Kirim Siaran <span style="color:var(--mori-text)">(admin)</span></h2>
+      <input id="siJudul" class="inp" placeholder="JUDUL" autocomplete="off" />
+      <input id="siIsi" class="inp" placeholder="ISI (OPSIONAL)" autocomplete="off" />
+      <button id="btnSiaranKirim" class="chip on" type="button">Kirim</button>
+      <p class="mode" id="siStatus" style="margin-top:8px">Memuat sesi…</p>
+      <p class="mode" style="margin-top:4px;line-height:1.6">Muncul sebagai notifikasi di semua HP yang membuka aplikasi.</p>
+    </div>
+
     <div id="toast" role="status" aria-live="polite"></div>
 
     <script type="module">
@@ -338,14 +347,19 @@
         try { return JSON.parse(localStorage.getItem('mylove_profil_v1') || 'null'); } catch (e) { return null; }
       }
       const statusKirim = document.getElementById('kStatus');
+      const statusSiaran = document.getElementById('siStatus');
       function cekSesiKirim() {
         const s = sesiProfil();
         if (s && s.id && s.pin) {
           statusKirim.textContent = 'Masuk sebagai ' + s.id + ' — siap kirim.';
           document.getElementById('btnKirim').disabled = false;
+          statusSiaran.textContent = 'Masuk sebagai ' + s.id + ' — siap kirim siaran.';
+          document.getElementById('btnSiaranKirim').disabled = false;
         } else {
           statusKirim.textContent = 'Masuk dulu di menu PROFIL untuk mengirim push.';
           document.getElementById('btnKirim').disabled = true;
+          statusSiaran.textContent = 'Masuk dulu di menu PROFIL untuk mengirim siaran.';
+          document.getElementById('btnSiaranKirim').disabled = true;
         }
       }
       cekSesiKirim();
@@ -373,6 +387,32 @@
         } catch (e) {
           statusKirim.textContent = 'Gagal: ' + (e.message || e) + ' — cek ID/PIN di PROFIL atau function kirim-push.';
           toast('Gagal kirim push');
+        }
+      });
+
+      // Kirim siaran (pindahan dari PROFIL): RPC siaran_kirim, tampil sebagai
+      // notifikasi di semua HP yang membuka aplikasi.
+      document.getElementById('btnSiaranKirim').addEventListener('click', async () => {
+        const sesi = sesiProfil();
+        const judul = document.getElementById('siJudul').value.trim();
+        const isi = document.getElementById('siIsi').value.trim();
+        if (!sesi || !sesi.id || !sesi.pin) { toast('Masuk dulu di menu PROFIL'); return; }
+        if (!judul) { toast('Isi judul dulu'); return; }
+        statusSiaran.textContent = 'Mengirim…';
+        try {
+          const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/siaran_kirim', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY },
+            body: JSON.stringify({ p_id: sesi.id, p_pin: sesi.pin, p_judul: judul, p_isi: isi || null }),
+          });
+          if (!r.ok) throw new Error('HTTP ' + r.status + ' (cek profil/setup.sql)');
+          statusSiaran.textContent = 'Siaran terkirim.';
+          document.getElementById('siJudul').value = '';
+          document.getElementById('siIsi').value = '';
+          toast('Siaran terkirim');
+        } catch (e) {
+          statusSiaran.textContent = 'Gagal: ' + (e.message || e);
+          toast('Gagal kirim siaran');
         }
       });
 

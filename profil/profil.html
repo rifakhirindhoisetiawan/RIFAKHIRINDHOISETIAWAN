@@ -27,7 +27,6 @@
       .btn{height:34px;padding:0 14px;border:1px solid var(--mori-line);border-radius:8px;background:#fff;color:var(--mori-text);font-size:10px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
       .btn.primary{background:#fff;color:var(--mori-text);border-color:var(--mori-text)}
       .btn.danger{color:#b91c1c;border-color:rgba(185,28,28,.35)}
-      .hint{font-size:10px;font-weight:700;letter-spacing:.4px;color:var(--mori-text-2);line-height:1.6;margin-top:8px}
 
       .sesi-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px;border:1.5px solid rgba(26,25,23,.3);border-radius:10px;background:var(--mori-surface);padding:10px 12px}
       .badge{display:inline-block;padding:3px 8px;border:1px solid currentColor;border-radius:6px;font-size:8px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--mori-text-2)}
@@ -147,16 +146,6 @@
         </div>
       </div>
 
-      <!-- SIARAN (admin) -->
-      <div class="card" id="siaranCard" hidden>
-        <h2>Kirim Siaran</h2>
-        <input id="siaranJudul" class="field" placeholder="JUDUL" autocomplete="off" />
-        <input id="siaranIsi" class="field" placeholder="ISI (OPSIONAL)" autocomplete="off" />
-        <div class="btn-row">
-          <button id="btnSiaran" class="btn primary" type="button">Kirim</button>
-        </div>
-        <p class="hint">Muncul sebagai notifikasi di semua HP yang membuka aplikasi.</p>
-      </div>
     </div>
 
     <div id="toast" role="status" aria-live="polite"></div>
@@ -263,7 +252,6 @@
         document.getElementById('secAkun').hidden = !admin;
         document.getElementById('secMenu').hidden = !admin;
         document.getElementById('secSaya').hidden = admin;
-        document.getElementById('siaranCard').hidden = !admin;
 
         if (admin) {
           pilihan = pilihan || akun.id;
@@ -374,23 +362,6 @@
       });
       document.getElementById('btnBuatTutup').addEventListener('click', () => { document.getElementById('buatCard').hidden = true; });
 
-      document.getElementById('btnSiaran').addEventListener('click', async () => {
-        const judul = document.getElementById('siaranJudul').value.trim();
-        if (!judul) { toast('Isi judul siaran'); return; }
-        try {
-          await rpc('siaran_kirim', {
-            p_id: akun.id,
-            p_pin: akun.pin,
-            p_judul: judul,
-            p_isi: document.getElementById('siaranIsi').value.trim() || null,
-          });
-          document.getElementById('siaranJudul').value = '';
-          document.getElementById('siaranIsi').value = '';
-          toast('Siaran terkirim');
-        } catch (e) {
-          toast('Gagal: ' + (e.message || 'cek setup.sql'));
-        }
-      });
       document.getElementById('btnAcak').addEventListener('click', () => {
         document.getElementById('idBaru').value = acakId();
       });
