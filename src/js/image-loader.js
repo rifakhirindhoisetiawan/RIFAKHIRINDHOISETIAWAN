@@ -112,22 +112,13 @@ function loadSingleImage(url) {
   });
 }
 
-// Transform Supabase URL ke WebP thumbnail
-function toWebPThumb(url, width = 120, height = 160, quality = 75) {
-  if (!url || typeof url !== 'string') return url;
-  if (!url.includes('supabase.co/storage')) return url;
-  if (url.includes('?')) return url; // sudah ada transform
-  const sep = url.includes('?') ? '&' : '?';
-  return `${url}${sep}width=${width}&height=${height}&quality=${quality}&format=webp`;
+function toWebPThumb(url) {
+  return url;
 }
 
 // Transform Supabase URL ke large WebP
-function toWebPLarge(url, width = 360, height = 640, quality = 80) {
-  if (!url || typeof url !== 'string') return url;
-  if (!url.includes('supabase.co/storage')) return url;
-  if (url.includes('?')) return url;
-  const sep = url.includes('?') ? '&' : '?';
-  return `${url}${sep}width=${width}&height=${height}&quality=${quality}&format=webp`;
+function toWebPLarge(url) {
+  return url;
 }
 
 // Main loader untuk image-index (local files)

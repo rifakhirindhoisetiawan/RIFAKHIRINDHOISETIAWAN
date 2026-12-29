@@ -106,9 +106,7 @@
 
       const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
       // Thumbnail kecil dari Supabase Storage: jangan unduh foto bukti penuh.
-      const thumbUrl = (u, w, h) => !u || u.indexOf('/storage/v1/object/public/') < 0
-        ? u
-        : u + (u.indexOf('?') >= 0 ? '&' : '?') + 'width=' + w + '&height=' + h + '&quality=70&format=webp';
+      const thumbUrl = (u) => !u ? '' : u;
 
       function render() {
         const q = (searchEl.value || '').trim().toLowerCase();

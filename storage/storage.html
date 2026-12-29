@@ -204,9 +204,7 @@
         SUPABASE_URL + '/storage/v1/object/public/' + BUCKET + '/' + (PREFIX ? PREFIX + '' : '') + encodeURIComponent(name).replace(/%2F/g, '/');
       const esc = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
       // Thumbnail kecil dari Supabase Storage: jangan unduh file foto penuh.
-      const thumbUrl = (u, w, h) => !u || u.indexOf('/storage/v1/object/public/') < 0
-        ? u
-        : u + (u.indexOf('?') >= 0 ? '&' : '?') + 'width=' + w + '&height=' + h + '&quality=70&format=webp';
+      const thumbUrl = (u) => !u ? '' : u;
 
       function kindOf(name) {
         const e = (name.split('.').pop() || '').toLowerCase();
