@@ -659,7 +659,7 @@
       // (aturan di AGENTS.md) supaya gampang cek versi di HP.
       // Format versi seperti APK (semver), bukan "v1/v2".
 // Versi Aplikasi Portofolio & Portal Modul (Semantic Versioning)
-      const VERSI_APP = "1.0.204";
+      const VERSI_APP = "1.0.205";
       const versiEl = document.getElementById("appVersi");
       if (versiEl) versiEl.textContent = "MyLove " + VERSI_APP;
 
@@ -686,6 +686,9 @@
       }
 
       const isPinned = (label) => pinned.includes(label);
+      // Menu private untuk ID yang sedang login (diatur admin di PROFIL):
+      // yang terdaftar di sini terbuka di index walau belum disematkan.
+      let menuPrivateSaya = new Set();
       const ICO_PIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.8V4h6v6.8l2 3.2H7l2-3.2z"/></svg>';
 
       let pinServerReady = false;
@@ -732,6 +735,18 @@
         } catch {}
       }
 
+      async function muatMenuPrivateSaya() {
+        let sesi = null;
+        try { sesi = JSON.parse(localStorage.getItem('mylove_profil_v1') || 'null'); } catch {}
+        if (!sesi || !sesi.id || !sesi.pin || !supabase) return;
+        try {
+          const { data, error } = await supabase.rpc('profil_menu_saya', { p_id: sesi.id, p_pin: sesi.pin });
+          if (error || !data) return;
+          menuPrivateSaya = new Set(data.map((x) => String(typeof x === 'string' ? x : (x && (x.menu || x.label)) || '').trim()).filter(Boolean));
+          renderMenu();
+        } catch {}
+      }
+
       // Mode semat seperti di KOPI
       let modeSemat = false;
       const headerPinBtn = document.getElementById('headerPinBtn');
@@ -772,7 +787,7 @@
           // Menu yang belum disematkan = TERKUNCI: dirender sebagai div
           // (bukan <a>) sehingga tidak bisa diklik, kecuali saat mode
           // semat aktif (untuk menyematkannya).
-          const isLocked = !isDisabled && !isPinned(item.label) && !modeSemat;
+          const isLocked = !isDisabled && !isPinned(item.label) && !menuPrivateSaya.has(item.label) && !modeSemat;
           // Menu yang belum disematkan cuma kelihatan "COMING SOON" untuk
           // semua orang. Nama aslinya tetap dipakai saat mode semat aktif
           // supaya jelas mau menyematkan menu apa.
@@ -851,6 +866,7 @@
       // jadi grid menu langsung tampil tanpa menunggu CDN.
       function mulaiSupabase() {
         syncPins();
+        muatMenuPrivateSaya();
         try {
           supabase.channel('portal_pins_changes')
             .on('postgres_changes', { event: '*', schema: 'public', table: PIN_TABLE }, () => {
