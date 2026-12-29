@@ -58,8 +58,6 @@
       .kind{font-size:10px;font-weight:700;color:var(--mori-text-2);text-transform:uppercase;white-space:nowrap}
       .mori-check{width:32px;height:32px;flex:0 0 32px;border:1px solid var(--mori-line);border-radius:8px;background:#fff;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:15px;font-weight:700;line-height:1}
       .mori-check.on{background:var(--mori-text);border-color:var(--mori-text)}
-      .stat{display:inline-flex;align-items:center;gap:8px;font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--mori-text-2)}
-      .stat.on{color:var(--mori-text)}
       .act{width:32px;height:32px;display:flex;align-items:center;justify-content:center;border:1px solid var(--mori-line);border-radius:8px;background:#fff;color:var(--mori-text);font-size:17px;font-weight:700;line-height:1;cursor:pointer;text-decoration:none}
       .act:active{transform:scale(.95)}
       .meta{font-size:8px;font-weight:700;letter-spacing:.4px;color:var(--mori-text-2);margin-top:2px;text-align:center;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -297,7 +295,7 @@
             '<td class="c-no">' + (i + 1) + '</td>' +
             '<td><div class="nm">' + esc(r.nama) + '</div>' + (r.catatan ? '<div class="sub">' + esc(r.catatan) + '</div>' : '') + '</td>' +
             '<td class="c-id"><span class="kind">' + esc(r.id) + '</span></td>' +
-            '<td class="c-status"><span class="stat' + (r.id === pilihan ? ' on' : '') + '"><span class="mori-check' + (r.id === pilihan ? ' on' : '') + '">' + (r.id === pilihan ? '✓' : '') + '</span>' + (r.id === pilihan ? 'Terpilih' : 'Pilih') + '</span></td>' +
+            '<td class="c-status"><span class="mori-check' + (r.id === pilihan ? ' on' : '') + '">' + (r.id === pilihan ? '✓' : '') + '</span></td>' +
           '</tr>'
         ).join('') : '<tr><td colspan="4"><div class="empty">Belum ada akun</div></td></tr>';
         list.querySelectorAll('[data-akun]').forEach((el) => {
@@ -318,7 +316,7 @@
           '<tr data-menu="' + esc(m.label) + '"' + (dipakai.has(m.label) ? ' class="row-pilih"' : '') + '>' +
             '<td class="c-no">' + (i + 1) + '</td>' +
             '<td><div class="nm">' + esc(m.label) + '</div></td>' +
-            '<td class="c-status"><span class="stat' + (dipakai.has(m.label) ? ' on' : '') + '"><span class="mori-check' + (dipakai.has(m.label) ? ' on' : '') + '">' + (dipakai.has(m.label) ? '✓' : '') + '</span>' + (dipakai.has(m.label) ? 'Private' : '—') + '</span></td>' +
+            '<td class="c-status"><span class="mori-check' + (dipakai.has(m.label) ? ' on' : '') + '">' + (dipakai.has(m.label) ? '✓' : '') + '</span></td>' +
           '</tr>'
         ).join('');
         list.querySelectorAll('[data-menu]').forEach((el) => {
