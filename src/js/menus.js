@@ -26,4 +26,5 @@ export const MENU_ITEMS = [
   { label: "STORAGE", href: "storage/storage.html", folder: "storage", ext: "jpg", thumb: "assets/images/storage/1.jpg" },
   { label: "MINUS", href: "minus/minus.html", folder: "blank", ext: "png", thumb: "assets/images/blank.png" },
   { label: "TASK", href: "task/task.html", folder: "blank", ext: "png", thumb: "assets/images/blank.png" },
+  { label: "GAME", href: "game/game.html", folder: "blank", ext: "png", thumb: "assets/images/blank.png" },
 ];
