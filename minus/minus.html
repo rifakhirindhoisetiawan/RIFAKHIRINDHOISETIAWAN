@@ -199,6 +199,46 @@
         return sisa + ' HARI';
       }
 
+      // Baris diceklis (lunas) -> otomatis terhapus setelah 3 hari.
+      const K_LUNAS_AT = 'minus_lunas_at_v1';
+      function bacaLunasAt() {
+        try { return JSON.parse(localStorage.getItem(K_LUNAS_AT) || '{}') || {}; } catch(e) { return {}; }
+      }
+      function simpanLunasAt(id, ts) {
+        const peta = bacaLunasAt();
+        if (ts) peta[id] = ts; else delete peta[id];
+        try { localStorage.setItem(K_LUNAS_AT, JSON.stringify(peta)); } catch(e) {}
+      }
+      function sisaUntukBaris(m) {
+        if (m.lunas) {
+          const ts = bacaLunasAt()[m.id];
+          if (ts) {
+            const sisa = Math.ceil((new Date(ts).getTime() + 3 * 86400000 - Date.now()) / 86400000);
+            if (sisa <= 0) return '<span style="color:#b91c1c;font-weight:700">KEDALUWARSA</span>';
+            return sisa + ' HARI';
+          }
+        }
+        return hitungSisaWaktu(m.tanggal);
+      }
+      async function hapusLunasKedaluwarsa() {
+        const peta = bacaLunasAt();
+        const ids = new Set(semua.map((m) => String(m.id)));
+        let berubah = false;
+        Object.keys(peta).forEach((id) => { if (!ids.has(String(id))) { delete peta[id]; berubah = true; } });
+        const now = Date.now();
+        const expired = semua.filter((m) => m.lunas && peta[m.id] && (now - new Date(peta[m.id]).getTime() >= 3 * 86400000));
+        const sukses = new Set();
+        for (const m of expired) {
+          const { error } = await supabase.from(TABLE).delete().eq('id', m.id);
+          if (!error) { sukses.add(String(m.id)); delete peta[m.id]; berubah = true; }
+        }
+        if (berubah) {
+          try { localStorage.setItem(K_LUNAS_AT, JSON.stringify(peta)); } catch(e) {}
+          if (sukses.size) semua = semua.filter((m) => !sukses.has(String(m.id)));
+        }
+        return sukses.size;
+      }
+
       let loadGen = 0;
       async function loadImagesInOrder(el) {
         const curGen = ++loadGen;
@@ -231,7 +271,7 @@
             '<td class="c-nama"><div class="nama" contenteditable="true" data-edit="nama">' + esc(m.nama) + '</div></td>' +
             '<td class="c-jml"><input class="jml" type="text" inputmode="numeric" value="' + esc(angka(m.jumlah)) + '" data-edit="jumlah" /></td>' +
             '<td class="c-tgl"><input class="tgl" type="date" value="' + esc(m.tanggal) + '" data-edit="tanggal" /></td>' +
-            '<td class="c-ket"><div class="ket">' + hitungSisaWaktu(m.tanggal) + '</div></td>' +
+            '<td class="c-ket"><div class="ket">' + sisaUntukBaris(m) + '</div></td>' +
             '<td class="c-aksi"><div class="acts">' +
               '<button class="bukti' + (m.foto_url ? '' : ' bukti-kosong') + '" type="button" data-foto="' + esc(m.id) + '" title="' + (m.foto_url ? 'Ganti bukti' : 'Upload bukti') + '">' +
                 (m.foto_url ? '<img src="data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'32\' height=\'32\'%3E%3C/svg%3E" data-src="' + esc(thumbUrl(m.foto_url)) + '" alt="bukti" width="32" height="32" decoding="async" />' : '&#128193;') + '</button>' +
@@ -272,8 +312,9 @@
             return;
           }
           semua = data || [];
+          const jmlHapus = await hapusLunasKedaluwarsa();
           render();
-          status.textContent = '';
+          status.textContent = jmlHapus ? jmlHapus + ' catatan selesai terhapus otomatis (3 hari).' : '';
         } catch (err) {
           status.textContent = 'Gagal memuat: ' + err.message;
           listEl.innerHTML = '<tr><td colspan="6"><div class="empty">Gagal memuat data</div></td></tr>';
@@ -350,6 +391,7 @@
           if (error) { status.textContent = 'Gagal update: ' + error.message; cb.checked = !cb.checked; return; }
           const item = semua.find((m) => m.id === id);
           if (item) item.lunas = cb.checked;
+          simpanLunasAt(id, cb.checked ? new Date().toISOString() : null);
           render();
           return;
         }
