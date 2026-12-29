@@ -327,13 +327,28 @@
 
       listEl.addEventListener('change', async (e) => {
         const cb = e.target.closest('[data-lunas]');
-        if (!cb) return;
-        const id = cb.dataset.lunas;
-        const { error } = await supabase.from(TABLE).update({ lunas: cb.checked, updated_at: new Date().toISOString() }).eq('id', id);
-        if (error) { status.textContent = 'Gagal update: ' + error.message; cb.checked = !cb.checked; return; }
-        const item = semua.find((m) => m.id === id);
-        if (item) item.lunas = cb.checked;
-        render();
+        if (cb) {
+          const id = cb.dataset.lunas;
+          const { error } = await supabase.from(TABLE).update({ lunas: cb.checked, updated_at: new Date().toISOString() }).eq('id', id);
+          if (error) { status.textContent = 'Gagal update: ' + error.message; cb.checked = !cb.checked; return; }
+          const item = semua.find((m) => m.id === id);
+          if (item) item.lunas = cb.checked;
+          render();
+          return;
+        }
+        const tglInp = e.target.closest('[data-edit="tanggal"]');
+        if (tglInp) {
+          const tr = tglInp.closest('tr');
+          if (!tr) return;
+          const id = tr.dataset.id;
+          const item = semua.find((m) => m.id === id);
+          if (!item) return;
+          const tanggalBaru = tglInp.value;
+          const { error } = await supabase.from(TABLE).update({ tanggal: tanggalBaru, updated_at: new Date().toISOString() }).eq('id', id);
+          if (error) { status.textContent = 'Gagal update tanggal: ' + error.message; return; }
+          item.tanggal = tanggalBaru;
+          render();
+        }
       });
 
       listEl.addEventListener('blur', async (e) => {
