@@ -546,7 +546,12 @@
   // popup langsung muncul. Hari yang sama -> nggak nambah & nggak popup.
   // Klik ikon api cuma melihat, bukan nambah.
   // EXP +10 HANYA saat jumlah strike bertambah (sekali sehari saat ganti hari).
-  var today = new Date().toISOString().slice(0, 10);
+  // Tanggal LOKAL (bukan UTC) supaya ganti hari benar-benar jam 00.00 waktu HP.
+  function tanggalLokal(d) {
+    var t = d || new Date();
+    return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0');
+  }
+  var today = tanggalLokal();
   var data;
   try { data = JSON.parse(localStorage.getItem('strike_harian') || 'null'); } catch (e) { data = null; }
   if (!data) data = { tanggal: '', jumlah: 0, exp: 0 };
