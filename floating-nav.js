@@ -11,8 +11,17 @@
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
       try {
-        // reg.update(): paksa cek sw.js terbaru (penampil push ada di sana).
-        navigator.serviceWorker.register(new URL('sw.js', script.src)).then(function (reg) { reg.update(); });
+        // updateViaCache:'none' + reg.update(): paksa cek sw.js terbaru,
+        // jangan sampai versi lama tertahan cache browser.
+        navigator.serviceWorker.register(new URL('sw.js', script.src), { updateViaCache: 'none' }).then(function (reg) {
+          reg.update();
+          // Cek update tiap 60 detik & tiap kembali ke tab/app supaya
+          // versi terbaru langsung terpasang tanpa perlu reload manual.
+          setInterval(function () { reg.update().catch(function () {}); }, 60000);
+          document.addEventListener('visibilitychange', function () {
+            if (document.visibilityState === 'visible') reg.update().catch(function () {});
+          });
+        });
       } catch (e) {}
     });
     // Kalau service worker baru mengambil alih, muat ulang SEKALI supaya

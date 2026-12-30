@@ -2,7 +2,7 @@
    HTML pakai jaringan dulu (biar update langsung kelihatan), aset lain cache dulu. */
 /* Service worker: Cache aset statis untuk performa optimal & mode offline.
    HTML menggunakan strategi network-first untuk menjamin pembaruan instan. */
-const CACHE = 'mylove-v189';
+const CACHE = 'mylove-v190';
 
 self.addEventListener('install', () => self.skipWaiting());
 
@@ -66,7 +66,9 @@ self.addEventListener('fetch', (event) => {
       const cache = await caches.open(CACHE);
       const cached = await cache.match(req);
       try {
-        const res = await fetch(req);
+        // bypass cache HTTP browser (GitHub Pages max-age 10 menit) supaya
+        // HTML selalu versi terbaru saat online.
+        const res = await fetch(req, { cache: 'no-store' });
         if (res && res.ok) {
           cache.put(req, res.clone()).catch(() => {});
         }
