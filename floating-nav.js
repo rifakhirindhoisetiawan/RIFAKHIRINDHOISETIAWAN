@@ -122,13 +122,14 @@
     '.icon-box:has(img.loaded){animation:none !important}',
     // Latar solid (tanpa backdrop-filter blur) - blur di elemen fixed bikin
     // scroll berat di HP.
-    // Navbar menempel di bawah penuh (bukan melayang) supaya tidak menutupi konten.
-    '#floatingNav{position:fixed;left:0;right:0;bottom:0;z-index:9999;',
-    'display:flex;align-items:center;justify-content:space-around;gap:4px;padding:6px 8px;',
-    'padding-bottom:calc(6px + env(safe-area-inset-bottom,0px));background:#ffffff;',
-    'border-top:1.5px solid rgba(26,25,23,.3);box-shadow:0 -4px 16px rgba(26,25,23,.10)}',
-    'body{padding-bottom:64px !important;padding-bottom:calc(58px + env(safe-area-inset-bottom,0px)) !important}',
-    '#floatingNav button{width:38px;height:38px;padding:0;border:1px solid transparent;border-radius:8px;background:transparent;',
+    // Navbar melayang ala pill di tengah bawah seperti desain awal.
+    // Fallback bottom:18px untuk browser yang tidak mendukung env().
+    '#floatingNav{position:fixed;left:50%;bottom:18px;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;',
+    'display:flex;align-items:center;gap:4px;padding:5px;background:#ffffff;',
+    'border:1.5px solid rgba(26,25,23,.3);border-radius:16px;box-shadow:0 6px 20px rgba(26,25,23,.16)}',
+    // Ruang bawah body supaya konten paling bawah tidak tertutup pill yang melayang.
+    'body{padding-bottom:78px !important;padding-bottom:calc(78px + env(safe-area-inset-bottom,0px)) !important}',
+    '#floatingNav button{width:32px;height:32px;padding:0;border:1px solid transparent;border-radius:8px;background:transparent;',
     'color:#1E293B;font-family:Inter, "Segoe UI", system-ui, -apple-system, sans-serif;font-size:16px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer}',
     '#floatingNav button:active{background:rgba(26,25,23,.08)}',
     // Ikon panah pakai SVG (bukan teks ‹ ›) supaya bentuknya identik di semua halaman,
