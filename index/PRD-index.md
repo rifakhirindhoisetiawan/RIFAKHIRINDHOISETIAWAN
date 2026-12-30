@@ -5,7 +5,7 @@ acuan agar keputusan UI tidak hilang / berubah tanpa sengaja.
 
 ---
 
-## 1. Bar Header Atas (tanggal · jam · lonceng · pin)
+## 1. Bar Header Atas (profil · lonceng · pin)
 
 Tema: **kotak tabel Admin Stok Opname** (`stok-opname/stock-admin.html`,
 rule `.table-wrap` ± baris 788–792).
@@ -13,10 +13,10 @@ rule `.table-wrap` ± baris 788–792).
 | Elemen | Kelas / ID | Gaya final |
 |---|---|---|
 | Pembungkus bar | `.search-wrapper` | flex, `gap:10px`, kotak **terpisah** (tanpa bingkai) |
-| Kotak tanggal/jam | `.search-box` (tanpa input) | bingkai **1.5px** `rgba(26,25,23,.3)`, radius **10px**, latar thead krem `--mori-surface`, teks **JetBrains Mono** tebal, tinggi 46px |
-| Tombol lonceng | `#notifBtn.notif-btn` | **sama dengan kotak tanggal**: 1.5px gelap + radius 10px + krem, 46×46 |
+| Kotak profil | `#profilAkun.search-box` (tanpa input, bisa diklik) | bingkai **1.5px** `rgba(26,25,23,.3)`, radius **10px**, latar thead krem `--mori-surface`, teks **JetBrains Mono** tebal, tinggi 46px; ikon user; klik → `profil/profil.html` |
+| Tombol lonceng | `#notifBtn.notif-btn` | **sama dengan kotak profil**: 1.5px gelap + radius 10px + krem, 46×46 |
 | Tombol pin | `#headerPinBtn.notif-btn` | sama seperti lonceng; saat aktif (`aria-pressed="true"`) membalik: latar `--mori-text`, teks `--mori-bg` |
-| Tanggal & jam | `#dateTime` (render JS) | dua span mono tebal: tanggal kiri (uppercase), jam kanan (`Space Mono`/mono) |
+| Profil & nama akun | `#profilAkunTeks` (render JS) | dua span: label **PROFIL** kiri (uppercase, `--mori-text`), nama akun kanan (uppercase, `--mori-accent`); belum login → **Belum Login** (`--mori-text-2`). Nama diambil dari RPC `profil_masuk` sesi `mylove_profil_v1`, di-cache di `mylove_profil_nama_v1` |
 
 Ketiga kotak **dipisah** dengan jarak 10px — bukan satu bar menyatu.
 Jangan kembalikan ke garis tipis `--mori-line` 8px; user sudah konfirmasi.
