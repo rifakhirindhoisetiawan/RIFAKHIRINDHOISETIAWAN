@@ -27,7 +27,14 @@ Dibuat lewat JS (`#notifPopup`, di-append ke `body`, `position:absolute`),
 isi berupa tabel bertema admin SO.
 
 ### Struktur
-- Tabel `.notif-tbl`: thead `INFO | AKSI` (krem `--mori-surface`, mono 11px uppercase).
+- Tabel `.notif-tbl`: thead `INFO | AKSI` (`--mori-surface`, Inter 9px uppercase
+  tebal, tinggi 34px, warna `--mori-text`, garis bawah `--mori-line` seperti th
+  tabel Admin/STORAGE).
+- Badge jumlah `.notif-cnt` & tombol panah `.notif-buka`: kotak 32px putih
+  `#fff`, garis **1.5px** `rgba(26,25,23,.3)`, radius 8px (pola `.btn-ico`
+  STORAGE) — bukan garis tipis `--mori-line`.
+- Tombol lonceng tetap putih (tidak membalik gelap) saat popup terbuka;
+  hanya tombol pin yang membalik saat mode semat aktif.
 - Tiap baris (52px), semuanya rata tengah vertikal (`.notif-sel` align center):
   tile ikon/foto **32px** (radius 8px + garis `--mori-line`) → blok teks
   `.notif-info` (judul mono + sub-keterangan `.notif-sub`) → **badge jumlah**

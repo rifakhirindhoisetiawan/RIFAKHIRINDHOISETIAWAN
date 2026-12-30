@@ -463,15 +463,16 @@
       }
       .notif-tbl thead th {
         background: var(--mori-surface);
-        color: var(--mori-text-2);
+        color: var(--mori-text);
         font-family: Inter, Segoe UI, system-ui, -apple-system, sans-serif;
-        font-size: 11px;
+        font-size: 9px;
         font-weight: 700;
-        letter-spacing: .5px;
+        letter-spacing: .6px;
         text-transform: uppercase;
-        height: 30px;
+        height: 34px;
         padding: 0 10px;
         white-space: nowrap;
+        border-bottom: 1px solid var(--mori-line);
       }
       .notif-tbl tbody td {
         height: 48px;
@@ -542,8 +543,8 @@
         line-height: 1;
         font-variant-numeric: tabular-nums;
         color: var(--mori-text);
-        background: var(--mori-surface);
-        border: 1px solid var(--mori-line);
+        background: #ffffff;
+        border: 1.5px solid rgba(26, 25, 23, 0.3);
         border-radius: 8px;
         box-shadow: none;
       }
@@ -563,9 +564,9 @@
         width: 32px;
         height: 32px;
         padding: 0;
-        background: var(--mori-surface);
+        background: #ffffff;
         color: var(--mori-text);
-        border: 1px solid var(--mori-line);
+        border: 1.5px solid rgba(26, 25, 23, 0.3);
         border-radius: 8px;
         cursor: pointer;
         font-size: 0;
@@ -620,7 +621,10 @@
         border: 1px dashed var(--mori-text-2) !important;
         cursor: pointer;
       }
-      .notif-btn[aria-pressed="true"], .header-pin-btn[aria-pressed="true"], #headerPinBtn[aria-pressed="true"] {
+      /* Tombol pin saat mode semat aktif membalik warna (indikator mode).
+         Tombol lonceng TIDAK ikut membalik saat popup terbuka — tetap putih
+         seperti kotak profil & tombol pin. */
+      .header-pin-btn[aria-pressed="true"], #headerPinBtn[aria-pressed="true"] {
         background: var(--mori-text);
         color: var(--mori-bg);
         border-color: var(--mori-text);
@@ -684,7 +688,7 @@
       // (aturan di AGENTS.md) supaya gampang cek versi di HP.
       // Format versi seperti APK (semver), bukan "v1/v2".
 // Versi Aplikasi Portofolio & Portal Modul (Semantic Versioning)
-      const VERSI_APP = "1.0.258";
+      const VERSI_APP = "1.0.259";
       const versiEl = document.getElementById("appVersi");
       if (versiEl) versiEl.textContent = "MyLove " + VERSI_APP;
 
