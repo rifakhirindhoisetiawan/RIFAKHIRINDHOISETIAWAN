@@ -438,9 +438,10 @@
         transform: translate(2px, 2px);
       }
       .header-pin-btn[aria-pressed="true"] {
-        background: var(--mori-text);
-        color: var(--mori-bg);
+        background: #ffffff;
+        color: var(--mori-text);
         border-color: var(--mori-text);
+        box-shadow: inset 0 0 0 1px var(--mori-text);
       }
       .notif-btn svg {
         width: 20px;
@@ -607,9 +608,10 @@
         transform: scale(0.92);
       }
       .btn-pin[aria-pressed="true"] {
-        background: var(--mori-text);
-        color: var(--mori-bg);
+        background: #ffffff;
+        color: var(--mori-text);
         border-color: var(--mori-text);
+        box-shadow: inset 0 0 0 1px var(--mori-text);
       }
       .btn-pin svg {
         width: 14px;
@@ -625,9 +627,10 @@
          Tombol lonceng TIDAK ikut membalik saat popup terbuka — tetap putih
          seperti kotak profil & tombol pin. */
       .header-pin-btn[aria-pressed="true"], #headerPinBtn[aria-pressed="true"] {
-        background: var(--mori-text);
-        color: var(--mori-bg);
+        background: #ffffff;
+        color: var(--mori-text);
         border-color: var(--mori-text);
+        box-shadow: inset 0 0 0 1px var(--mori-text);
       }
       @media (min-width: 440px) {
         body {
@@ -688,7 +691,7 @@
       // (aturan di AGENTS.md) supaya gampang cek versi di HP.
       // Format versi seperti APK (semver), bukan "v1/v2".
 // Versi Aplikasi Portofolio & Portal Modul (Semantic Versioning)
-      const VERSI_APP = "1.0.259";
+      const VERSI_APP = "1.0.260";
       const versiEl = document.getElementById("appVersi");
       if (versiEl) versiEl.textContent = "MyLove " + VERSI_APP;
 

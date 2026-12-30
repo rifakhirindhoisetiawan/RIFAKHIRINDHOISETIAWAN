@@ -15,7 +15,7 @@ rule `.table-wrap` ± baris 788–792).
 | Pembungkus bar | `.search-wrapper` | flex, `gap:10px`, kotak **terpisah** (tanpa bingkai) |
 | Kotak profil | `#profilAkun.search-box` (tanpa input, bisa diklik) | bingkai **1.5px** `rgba(26,25,23,.3)`, radius **10px**, latar thead krem `--mori-surface`, teks **JetBrains Mono** tebal, tinggi 46px; ikon user; klik → `profil/profil.html` |
 | Tombol lonceng | `#notifBtn.notif-btn` | **sama dengan kotak profil**: 1.5px gelap + radius 10px + krem, 46×46 |
-| Tombol pin | `#headerPinBtn.notif-btn` | sama seperti lonceng; saat aktif (`aria-pressed="true"`) membalik: latar `--mori-text`, teks `--mori-bg` |
+| Tombol pin | `#headerPinBtn.notif-btn` | sama seperti lonceng (putih); saat aktif (`aria-pressed="true"`) TETAP putih dengan border gelap `--mori-text` + inner ring 1px (tidak lagi membalik gelap) |
 | Profil & nama akun | `#profilAkunTeks` (render JS) | dua kolom: label **PROFIL** kiri (uppercase, `--mori-text`); kanan bertumpuk: nama akun (uppercase, `--mori-accent`) + **LV x · y EXP** kecil (`--mori-text-2`) dari `localStorage.strike_harian.exp` (level = `floor(exp/100)+1`). Belum login → **Belum Login** (`--mori-text-2`) tanpa LV/EXP. Nama dari RPC `profil_masuk` sesi `mylove_profil_v1`, di-cache di `mylove_profil_nama_v1` |
 
 Ketiga kotak **dipisah** dengan jarak 10px — bukan satu bar menyatu.
@@ -34,7 +34,7 @@ isi berupa tabel bertema admin SO.
   `#fff`, garis **1.5px** `rgba(26,25,23,.3)`, radius 8px (pola `.btn-ico`
   STORAGE) — bukan garis tipis `--mori-line`.
 - Tombol lonceng tetap putih (tidak membalik gelap) saat popup terbuka;
-  hanya tombol pin yang membalik saat mode semat aktif.
+  tombol pin saat mode semat aktif juga tetap putih (border gelap + inner ring).
 - Tiap baris (52px), semuanya rata tengah vertikal (`.notif-sel` align center):
   tile ikon/foto **32px** (radius 8px + garis `--mori-line`) → blok teks
   `.notif-info` (judul mono + sub-keterangan `.notif-sub`) → **badge jumlah**
