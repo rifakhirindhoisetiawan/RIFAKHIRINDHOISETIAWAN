@@ -129,7 +129,9 @@ tetap di folder landing tersebut.
   - **Skip lebih dari sehari → strike padam**: `jumlah` reset ke 1, angka lama
     disimpan di kolom `pulih`. Popup muncul dengan tombol **PULIHKAN** untuk
     balik ke angka sebelumnya (upsert `jumlah = pulih`, `pulih = 0`).
-  - Klik ikon api cuma melihat popup (bukan nambah).
+  - Klik ikon api membuka popup dan **menambah 10 EXP** (hanya saat sudah
+    login lewat ID PROFIL). EXP disimpan di `strike_harian.exp` (lokal),
+    naik level tiap 100 EXP.
   - `localStorage` (`strike_harian`) cuma fallback kalau IP/Supabase gagal.
   - **Performa:** kalau `strike_harian.tanggal === hari ini`, **nol request**
     (langsung pakai lokal). Config Supabase & IP di-cache di `fn_supa_cfg` /

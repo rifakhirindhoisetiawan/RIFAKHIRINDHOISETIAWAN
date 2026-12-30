@@ -544,7 +544,7 @@
   // Strike harian TERSINKRON KE SUPABASE, identitas = alamat IP.
   // Nambah SEKALI sehari saat halaman pertama dibuka setelah lewat 00.00,
   // popup langsung muncul. Hari yang sama -> nggak nambah & nggak popup.
-  // Klik ikon api cuma melihat, bukan nambah.
+  // Klik ikon api membuka popup + menambah 10 EXP (lihat handler nav).
   var today = new Date().toISOString().slice(0, 10);
   var data;
   try { data = JSON.parse(localStorage.getItem('strike_harian') || 'null'); } catch (e) { data = null; }
@@ -678,7 +678,13 @@
     if (a === 'back') { if (history.length > 1) history.back(); else location.href = homeUrl; }
     else if (a === 'next') { history.forward(); }
     else if (a === 'home') { location.href = homeUrl; }
-    else if (a === 'strike') { bukaStrike(); }
+    else if (a === 'strike') {
+      // Tiap klik ikon api (hanya saat sudah login): +10 EXP.
+      if (sudahLoginId()) {
+        simpanLokal(Object.assign({}, data, { exp: (Number(data.exp) || 0) + 10 }));
+      }
+      bukaStrike();
+    }
     else if (a === 'profil') { location.href = new URL('profil/profil.html', script.src).href; }
     else if (a === 'telegram') {
       // Di menu GRID tombol ini membuka halaman khusus GRID -> Telegram.
