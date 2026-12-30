@@ -1,5 +1,74 @@
+/* floating-nav.js — nav bawah melayang ala Instagram (tidak nempel ke bawah).
+   Dipasang di semua halaman modul lewat <script defer src=".../floating-nav.js">. */
 (function () {
-  var css = [
+  var script = document.currentScript;
+  if (!script || document.getElementById('floatingNav')) return;
+
+  var homeUrl = new URL('index.html', script.src).href;
+
+  // Pasang service worker (sw.js di root) supaya aset di-cache di HP:
+  // buka berikutnya jauh lebih cepat dan tetap jalan saat offline.
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      try {
+        // reg.update(): paksa cek sw.js terbaru (penampil push ada di sana).
+        navigator.serviceWorker.register(new URL('sw.js', script.src)).then(function (reg) { reg.update(); });
+      } catch (e) {}
+    });
+    // Kalau service worker baru mengambil alih, muat ulang SEKALI supaya
+    // halaman tidak terus menampilkan versi lama dari cache.
+    if (navigator.serviceWorker.controller) {
+      var sudahReload = false;
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        if (sudahReload) return;
+        sudahReload = true;
+        location.reload();
+      });
+    }
+    // Kalau halaman ini dari cache dan ada versi baru: reload OTOMATIS sekali
+    // per halaman (kalau masih beda setelah reload, baru tampilkan banner).
+    function tampilBannerVersi() {
+      if (document.getElementById('fnVersiBar')) return;
+      var bar = document.createElement('div');
+      bar.id = 'fnVersiBar';
+      bar.innerHTML = '<span class="t">Versi baru tersedia</span><button type="button">Muat ulang</button>';
+      bar.querySelector('button').addEventListener('click', function () { location.reload(); });
+      document.body.appendChild(bar);
+    }
+    navigator.serviceWorker.addEventListener('message', function (e) {
+      if (!e.data || e.data.tipe !== 'versi-baru') return;
+      var kunci;
+      try {
+        kunci = 'fn_reload_' + location.pathname;
+        if (sessionStorage.getItem(kunci)) { tampilBannerVersi(); return; }
+        sessionStorage.setItem(kunci, '1');
+      } catch (err) {
+        tampilBannerVersi();
+        return;
+      }
+      location.reload();
+    });
+  }
+
+  var css = document.createElement('style');
+  css.textContent = [
+    // Kotak biru/abu saat tap di HP = highlight bawaan browser: matikan.
+    // touch-action:manipulation buang jeda 300ms sebelum klik.
+    '*{-webkit-tap-highlight-color:transparent}',
+    'a,button,[role="button"],input,label,select{touch-action:manipulation}',
+    // Atribut hidden harus menang dari display:flex/grid milik halaman.
+    '[hidden]{display:none !important}',
+    // Toast SERAGAM di semua menu: bentuk & warna sama, posisi tetap
+    // milik halaman masing-masing.
+    // .custom-toast sengaja TIDAK diikutkan: itu gaya toast menu GRID (krem).
+    '.toast, #toast{background:#1E293B !important;color:#ffffff !important;border:1px solid rgba(255,255,255,.22) !important;border-radius:999px !important;box-shadow:0 6px 20px rgba(26,25,23,.22) !important;font-family:Inter,"Segoe UI",system-ui,sans-serif !important;font-size:10px !important;font-weight:700 !important;letter-spacing:.6px !important;text-transform:uppercase !important;padding:10px 16px !important;line-height:1.4 !important;text-align:center !important;max-width:88vw !important}',
+    '.custom-toast.err{background:#fdf1f1 !important;color:#b91c1c !important;border-color:#b91c1c !important}',
+    // Animasi shimmer di tile menu berhenti setelah gambarnya termuat
+    // (kalau dibiarkan terus, HP repaint tanpa henti).
+    '.icon-box:has(img.loaded){animation:none !important}',
+    // Latar solid (tanpa backdrop-filter blur) - blur di elemen fixed bikin
+    // scroll berat di HP.
+    // Fallback bottom:18px untuk browser yang tidak mendukung env().
     '#floatingNav{position:fixed;left:50%;bottom:18px;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;',
     'display:flex;align-items:center;gap:4px;padding:5px;background:#ffffff;',
     'border:1.5px solid rgba(26,25,23,.3);border-radius:16px;box-shadow:0 6px 20px rgba(26,25,23,.16)}',
@@ -12,32 +81,61 @@
     '#floatingNav .fn-back svg,#floatingNav .fn-next svg{width:18px;height:18px;display:block}',
     '#floatingNav .fn-home{background:transparent;color:#1E293B;border-color:transparent}',
     '#floatingNav .fn-home svg{width:18px;height:18px;display:block}',
-    '#floatingNav .fn-strike{background:transparent;border-color:transparent;position:relative}',
+    '#floatingNav .fn-strike{position:relative;font-size:16px}',
     '#floatingNav .fn-strike svg{width:18px;height:18px;display:block}',
     '#floatingNav .fn-profil svg{width:18px;height:18px;display:block}',
     '#floatingNav .fn-telegram svg{width:18px;height:18px;display:block}',
+    '#floatingNav .fn-strike .fn-count{display:none;position:absolute;right:-5px;top:-5px;min-width:15px;height:15px;padding:0 3px;',
+    'border-radius:999px;background:#1E293B;color:#fff;font-size:9px;font-weight:800;line-height:1;',
+    'display:flex;align-items:center;justify-content:center;border:1.5px solid rgba(255,255,255,1)}',
+    '#fnStrikeBg{position:fixed;inset:0;z-index:10001;background:rgba(26,25,23,.5);display:none;align-items:center;justify-content:center;padding:18px}',
+    '#fnStrikeBg.open{display:flex}',
+    '#fnStrikeCard{width:min(320px,100%);background:#ffffff;border:1.5px solid rgba(26,25,23,.3);border-radius:10px;overflow:hidden;text-align:center}',
+    '#fnStrikeCard .fnHead{background:#ffffff;border-bottom:1px solid rgba(26,25,23,.14);padding:10px 12px;font:700 10px/1.2 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.6px;text-transform:uppercase;color:#1E293B}',
+    '#fnStrikeCard .fnBody{padding:16px 14px}',
+    '#fnStrikeCard .fnApi{width:40px;height:40px;margin:0 auto 8px}',
+    '#fnStrikeCard .fnAngka{font:700 22px/1 "JetBrains Mono",ui-monospace,monospace;color:#0284c7}',
+    '#fnStrikeCard .fnExpBar{height:8px;border-radius:999px;background:rgba(26,25,23,.12);overflow:hidden;margin:12px 4px 0}',
+    '#fnStrikeCard .fnExpFill{height:100%;width:0;background:#0284c7;border-radius:999px;transition:width .4s ease}',
+    '#fnStrikeCard .fnExpTxt{font:700 9px/1.4 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.4px;text-transform:uppercase;color:#6e6a64;margin-top:6px}',
+    '#fnStrikeCard .fnSub{font:700 9px/1.4 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.6px;text-transform:uppercase;color:#6e6a64;margin-top:6px}',
+    '#fnStrikeCard .fnTgl{font:700 9px/1.4 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.4px;text-transform:uppercase;color:#6e6a64;margin-top:6px}',
+    '#fnStrikeCard .fnOk{width:100%;height:34px;margin-top:14px;border:1px solid rgba(26,25,23,.14);border-radius:8px;background:#fff;color:#1E293B;font:700 10px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.6px;text-transform:uppercase;cursor:pointer}',
+    '#fnStrikeCard .fnPulih{width:100%;height:34px;margin-top:8px;border:1px solid #1E293B;border-radius:8px;background:#1E293B;color:#fff;font:700 10px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.6px;text-transform:uppercase;cursor:pointer}',
+    '#fnStrikeCard .fnPulih[hidden]{display:none}',
 
-    // Pop-up Strike Harian (desain card modern, konsisten dg portal)
-    '#fnStrikeBg{position:fixed;inset:0;background:rgba(26,25,23,.5);backdrop-filter:blur(4px);z-index:10000;display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;pointer-events:none;transition:opacity .2s ease}',
-    '#fnStrikeBg.show{opacity:1;pointer-events:auto}',
-    '#fnStrikeCard{width:100%;max-width:320px;background:#ffffff;border:1.5px solid rgba(26,25,23,.3);border-radius:16px;box-shadow:0 12px 32px rgba(26,25,23,.24);overflow:hidden;transform:translateY(12px);transition:transform .2s ease}',
-    '#fnStrikeBg.show #fnStrikeCard{transform:translateY(0)}',
-    '#fnStrikeCard .fnHead{padding:16px 20px;font-size:16px;font-weight:700;color:#1a1917;border-bottom:1px solid rgba(26,25,23,.1);background:#faf9f5}',
-    '#fnStrikeCard .fnBody{padding:20px;text-align:center}',
-    '#fnStrikeCard .fnApi{width:48px;height:48px;margin:0 auto 12px;display:block}',
-    '#fnStrikeCard .fnAngka{font-size:36px;font-weight:800;color:#0284c7;line-height:1;margin-bottom:4px}',
-    '#fnStrikeCard .fnSub{font-size:13px;font-weight:700;color:#6e6a64;margin-bottom:16px}',
-    '#fnStrikeCard .fnTgl{font-size:12px;font-weight:600;color:#6e6a64;background:#f4f3ef;padding:6px 10px;border-radius:8px;margin-bottom:16px}',
-    '#fnStrikeCard .fnExpBar{width:100%;height:8px;background:#f4f3ef;border-radius:4px;overflow:hidden;margin-bottom:6px}',
-    '#fnStrikeCard .fnExpFill{height:100%;background:#0284c7;border-radius:4px;width:0%;transition:width .4s ease}',
-    '#fnStrikeCard .fnExpTxt{font-size:11px;font-weight:700;color:#6e6a64;margin-bottom:20px}',
-    '#fnStrikeCard .fnPulih{width:100%;background:#e0f2fe;color:#0369a1;border:1.5px solid #bae6fd;padding:10px;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer;margin-bottom:8px}',
-    '#fnStrikeCard .fnPulih:active{background:#bae6fd}',
-    '#fnStrikeCard .fnOk{width:100%;background:#1a1917;color:#ffffff;border:none;padding:10px;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer}',
-    '#fnStrikeCard .fnOk:active{opacity:.9}',
+    // ==== POP-UP KONFIRMASI HAPUS (dipakai semua halaman) ====
+    '.fnModalBg{position:fixed;inset:0;z-index:10002;background:rgba(26,25,23,.5);display:none;align-items:center;justify-content:center;padding:18px}',
+    '.fnModalBg.open{display:flex}',
+    '.fnModalCard{width:min(300px,100%);background:#ffffff;border:1.5px solid rgba(26,25,23,.3);border-radius:10px;overflow:hidden;text-align:center}',
+    '.fnModalCard .fnHead{background:#ffffff;border-bottom:1px solid rgba(26,25,23,.14);padding:10px 12px;font:700 10px/1.2 Inter,"Segoe UI",system-ui,sans-serif;letter-spacing:.6px;text-transform:uppercase;color:#1E293B}',
+    '.fnModalCard .fnBody{padding:16px 14px}',
+    '.fnModalCard .fnTeks{font:700 11px/1.6 Inter,"Segoe UI",system-ui,sans-serif;color:#1E293B;word-break:break-word}',
+    '.fnModalCard .fnAksi{display:flex;gap:8px;margin-top:14px}',
+    '.fnModalCard .fnAksi button{flex:1;height:34px;border-radius:8px;font:700 10px/1 Inter,"Segoe UI",system-ui,sans-serif;letter-spacing:.6px;text-transform:uppercase;cursor:pointer}',
+    '.fnModalCard .fnBatal{border:1px solid rgba(26,25,23,.14);background:#fff;color:#1E293B}',
+    '.fnModalCard .fnYa{border:1px solid #1E293B;background:#1E293B;color:#fff}',
+    '.fnModalCard .fnUtama{border:1px solid #1E293B;background:#1E293B;color:#ffffff}',
 
-    // Penyelarasan search bar (kalau ada di halaman tertentu)
-    'body .search-row,body .search{display:flex;align-items:center;background:#ffffff;border:1.5px solid rgba(26,25,23,.3);border-radius:12px;padding:8px 12px;gap:8px;box-shadow:0 2px 8px rgba(26,25,23,.06);margin-bottom:16px}',
+    // Menu aksi titik tiga bersama (dipakai semua admin).
+    '.btn-dots{width:32px;height:32px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:1px solid rgba(26,25,23,.14);border-radius:8px;background:#ffffff;color:#1E293B;font-size:17px;font-weight:700;line-height:1;cursor:pointer}',
+    '.aksi-pop{position:fixed;z-index:10003;display:flex;flex-direction:row-reverse;align-items:center;gap:4px}',
+    '.aksi-pop[hidden]{display:none !important}',
+    '.aksi-pop button{width:32px;height:32px;padding:0;display:flex;align-items:center;justify-content:center;border:1px solid rgba(26,25,23,.14);border-radius:8px;background:#ffffff;color:#1E293B;font-size:15px;font-weight:700;line-height:1;cursor:pointer}',
+    '.aksi-pop button.danger{background:#1E293B;color:#fff;border-color:#1E293B}',
+    '.aksi-pop button svg{width:15px;height:15px;display:block}',
+
+    // Banner "versi baru" (dikirim service worker kalau halaman dari cache).
+    '#fnVersiBar{position:fixed;left:50%;transform:translateX(-50%);top:calc(8px + env(safe-area-inset-top));z-index:10005;width:min(340px,calc(100% - 28px));background:#1E293B;color:#ffffff;border-radius:10px;padding:9px 12px;display:flex;align-items:center;gap:8px;font-family:Inter,"Segoe UI",system-ui,sans-serif;box-shadow:0 6px 20px rgba(26,25,23,.25)}',
+    '#fnVersiBar .t{flex:1;min-width:0;font-size:10px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;line-height:1.4}',
+    '#fnVersiBar button{height:26px;padding:0 10px;border:1px solid rgba(255,255,255,.35);border-radius:8px;background:transparent;color:#ffffff;font:700 9px Inter,"Segoe UI",sans-serif;letter-spacing:.6px;text-transform:uppercase;cursor:pointer;flex-shrink:0}',
+
+    // ==== SEARCH BAR SERAGAM DI SEMUA MENU ====
+    // Satu bentuk untuk semua: kotak krem, garis 1.5px, radius 10,
+    // tinggi 46, font Inter tebal. Selector "body ..." supaya menang
+    // dari CSS bawaan tiap halaman (tanpa mengganggu search band di
+    // dalam tabel admin yang selector-nya lebih spesifik).
+    'body .search-row .search-box,body .search{flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:46px;box-sizing:border-box;border:1.5px solid rgba(26,25,23,.3);border-radius:10px;padding:0 14px;color:#1E293B;font-family:Inter,"Segoe UI",system-ui,-apple-system,sans-serif;font-size:12px;font-weight:700;background:#ffffff;transition:background .2s ease}',
     'body .search-row .search-box:focus-within,body .search:focus-within{background:#ffffff;border-color:rgba(26,25,23,.4)}',
     'body .search-row .search-box svg,body .search svg{flex-shrink:0;width:18px;height:18px;color:#6e6a64}',
     // Tulisan search SERAGAM: huruf besar, Inter tebal, abu sama.
@@ -63,7 +161,6 @@
     '<button type="button" class="fn-strike" data-fn="strike" title="Strike harian" aria-label="Strike harian">' +
     '<svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c4.4 0 7-3 7-7 0-3-1.8-5.2-3.5-7-.3 2-1.3 3-2.3 3.4C13.8 8.7 12.7 6 11 3.5 10.7 7 9 8.5 7.7 10.2 6.2 12 5 13.8 5 16c0 3.8 2.6 6 7 6z" fill="#38bdf8" stroke="#0284c7" stroke-width="1.4"/><path d="M12 22c2.2 0 3.5-1.5 3.5-3.5 0-1.6-1.1-2.8-2.3-3.8-.2 1.2-1 1.8-1.8 2.1-.4-1.2-1.2-2.4-2.2-3.4-.2 1.8-1 2.8-1.7 3.7-.6.8-1 1.7-1 2.7 0 2.1 1.3 3.2 4.5 3.2z" fill="#bae6fd" stroke="#0ea5e9" stroke-width="1"/></svg>' +
     '</button>' +
-    '<div class="fn-divider"></div>' +
     '<button type="button" class="fn-profil" data-fn="profil" title="Profil" aria-label="Profil">' +
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>' +
     '</button>' +
@@ -92,123 +189,455 @@
   document.body.appendChild(strikeBg);
   // EXP strike: +10 EXP tiap hari strike baru, naik level tiap 100 EXP.
   function infoExp(exp) {
-    var lvl = Math.floor(exp / 100) + 1;
-    var rem = exp % 100;
-    return 'Level ' + lvl + ' (' + rem + '/100 EXP)';
+    var e = Math.max(0, Number(exp) || 0);
+    return { exp: e, level: Math.floor(e / 100) + 1, persen: e % 100 };
+  }
+  function tampilExp() {
+    var info = infoExp(data.exp);
+    document.getElementById('fnExpFill').style.width = info.persen + '%';
+    document.getElementById('fnExpTxt').textContent = 'LV ' + info.level + ' · ' + info.exp + ' EXP';
   }
 
-  function formatTglindo(date) {
-    var d = date.getDate();
-    var bln = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
-    var m = bln[date.getMonth()];
-    var y = date.getFullYear();
-    return d + ' ' + m + ' ' + y;
+  function bukaStrike() {
+    if (!sudahLoginId()) {
+      document.getElementById('fnAngka').textContent = '—';
+      document.getElementById('fnSub').textContent = 'Login pakai ID dulu di menu Profil';
+      document.getElementById('fnTgl').textContent = '';
+      document.getElementById('fnExpFill').style.width = '0%';
+      document.getElementById('fnExpTxt').textContent = '— EXP';
+      document.getElementById('fnPulih').hidden = true;
+      strikeBg.classList.add('open');
+      return;
+    }
+    document.getElementById('fnAngka').textContent = data.jumlah;
+    document.getElementById('fnSub').textContent = data.pulih ? 'Strike padam — pulihkan?' : 'Hari berturut-turut';
+    document.getElementById('fnTgl').textContent = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    tampilExp();
+    document.getElementById('fnPulih').hidden = !data.pulih;
+    strikeBg.classList.add('open');
   }
+  function tutupStrike() { strikeBg.classList.remove('open'); }
+  document.getElementById('fnOk').addEventListener('click', tutupStrike);
+  document.getElementById('fnPulih').addEventListener('click', function () {
+    if (!data.pulih) return;
+    var lama = data.pulih;
+    simpanStrike({ jumlah: lama, tanggal: data.tanggal, pulih: 0, exp: Number(data.exp) || 0 });
+    bukaStrike();
+  });
+  strikeBg.addEventListener('click', function (e) { if (e.target === strikeBg) tutupStrike(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') tutupStrike(); });
 
-  function getTodayKey() {
-    var d = new Date();
-    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-  }
+  // Pop-up konfirmasi hapus bersama. Pakai di setiap aksi hapus:
+  //   if (!(await konfirmasiHapus('Hapus item ini?'))) return;
+  window.konfirmasiHapus = function (pesan) {
+    return new Promise(function (resolve) {
+      var bg = document.createElement('div');
+      bg.className = 'fnModalBg';
+      bg.innerHTML =
+        '<div class="fnModalCard" role="dialog" aria-modal="true">' +
+          '<div class="fnHead">Konfirmasi Hapus</div>' +
+          '<div class="fnBody">' +
+            '<div class="fnTeks"></div>' +
+            '<div class="fnAksi">' +
+              '<button type="button" class="fnBatal">Batal</button>' +
+              '<button type="button" class="fnYa">Hapus</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      bg.querySelector('.fnTeks').textContent = pesan || 'Yakin hapus ini?';
+      function tutup(hasil) {
+        bg.remove();
+        document.removeEventListener('keydown', esc);
+        resolve(hasil);
+      }
+      function esc(e) { if (e.key === 'Escape') tutup(false); }
+      bg.querySelector('.fnBatal').addEventListener('click', function () { tutup(false); });
+      bg.querySelector('.fnYa').addEventListener('click', function () { tutup(true); });
+      bg.addEventListener('click', function (e) { if (e.target === bg) tutup(false); });
+      document.addEventListener('keydown', esc);
+      document.body.appendChild(bg);
+      bg.classList.add('open');
+      bg.querySelector('.fnYa').focus();
+    });
+  };
 
-  function getYesterdayKey() {
-    var d = new Date();
-    d.setDate(d.getDate() - 1);
-    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-  }
-
-  function cekAndUpdateStrike() {
+  // Notifikasi ke HP (butuh izin sekali). Dipakai semua halaman:
+  //   await kirimNotif('Judul', 'Isi pesan');
+  window.kirimNotif = async function (judul, teks, url) {
+    if (!('Notification' in window)) return false;
+    var izin = Notification.permission;
+    if (izin === 'default') {
+      try { izin = await Notification.requestPermission(); } catch (e) { return false; }
+    }
+    if (izin !== 'granted') return false;
+    var opsi = {
+      body: teks || '',
+      icon: new URL('assets/images/logo/icon-192x192.png', script.src).href,
+      badge: new URL('assets/images/logo/badge.png', script.src).href,
+      // Tag unik per notifikasi: kalau sama, notifikasi lama DIGANTI
+      // (itu sebabnya dulu cuma muncul sekali walau diklik berkali-kali).
+      tag: 'mylove-' + Date.now(),
+      renotify: true,
+      lang: 'id',
+      dir: 'ltr',
+      timestamp: Date.now(),
+      vibrate: [180, 80, 180],
+      actions: [{ action: 'buka', title: 'Buka' }],
+      data: { url: url || homeUrl },
+    };
     try {
-      var raw = localStorage.getItem('mylove_strike');
-      var data = raw ? JSON.parse(raw) : { count: 0, lastDate: '', exp: 0, freezeUntil: '' };
-      var today = getTodayKey();
-      var yesterday = getYesterdayKey();
+      var reg = null;
+      if ('serviceWorker' in navigator) {
+        // Jangan tunggu selamanya kalau service worker belum aktif.
+        reg = await Promise.race([
+          navigator.serviceWorker.ready,
+          new Promise(function (r) { setTimeout(function () { r(null); }, 2500); }),
+        ]);
+      }
+      if (reg) await reg.showNotification(judul, opsi);
+      else new Notification(judul, opsi);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  };
 
-      if (data.lastDate === today) {
-        // Sudah absen hari ini
-      } else if (data.lastDate === yesterday) {
-        // Strike lanjut!
-        data.count += 1;
-        data.lastDate = today;
-        data.exp = (data.exp || 0) + 10;
-        localStorage.setItem('mylove_strike', JSON.stringify(data));
-      } else if (!data.lastDate) {
-        // Pertama kali
-        data.count = 1;
-        data.lastDate = today;
-        data.exp = (data.exp || 0) + 10;
-        localStorage.setItem('mylove_strike', JSON.stringify(data));
+  // Pengingat menu (diatur di menu NOTIFIKASI, kunci 'mylove_notif_v1').
+  // Tiap item: tiap N jam atau jam tertentu tiap hari. Jalan selama
+  // aplikasi terbuka / di background.
+  var NOTIF_KEY = 'mylove_notif_v1';
+  function cekNotif() {
+    var arr = [];
+    try { arr = JSON.parse(localStorage.getItem(NOTIF_KEY) || '[]'); } catch (e) {}
+    if (!Array.isArray(arr) || !arr.length) return;
+    var sekarang = Date.now();
+    var berubah = false;
+    arr.forEach(function (n) {
+      if (!n || !n.aktif || !n.menu) return;
+      var target = 0;
+      if (n.mode === 'harian') {
+        var d = new Date();
+        var b = String(n.waktu || '08:00').split(':');
+        target = new Date(d.getFullYear(), d.getMonth(), d.getDate(), Number(b[0]) || 0, Number(b[1]) || 0, 0, 0).getTime();
       } else {
-        // Terlewat lebih dari 1 hari, cek freeze atau reset
-        if (data.freezeUntil && data.freezeUntil >= today) {
-          // Terlindung freeze! Tetap lanjut
-          data.lastDate = today;
-          localStorage.setItem('mylove_strike', JSON.stringify(data));
-        } else {
-          // Reset strike jadi 1 hari ini, tapi EXP tetap aman
-          data.count = 1;
-          data.lastDate = today;
-          data.exp = (data.exp || 0) + 10;
-          localStorage.setItem('mylove_strike', JSON.stringify(data));
+        target = (Number(n.terakhir) || sekarang) + (Number(n.jam) || 1) * 3600000;
+      }
+      if (sekarang < target || (Number(n.terakhir) || 0) >= target) return;
+      n.terakhir = sekarang;
+      berubah = true;
+      var urlMenu = new URL(n.href || 'index.html', script.src).href;
+      // Kalau notifikasi HP diblokir/ditolak, tampilkan pop-up di aplikasi.
+      Promise.resolve(window.kirimNotif('Pengingat ' + n.menu, 'Waktunya buka ' + n.menu + '.', urlMenu))
+        .then(function (terkirim) { if (!terkirim) popupPengingat('Waktunya buka ' + n.menu + '.', urlMenu); });
+    });
+    if (berubah) { try { localStorage.setItem(NOTIF_KEY, JSON.stringify(arr)); } catch (e) {} }
+  }
+  // Push: setelah izin notifikasi diberikan, HP ini otomatis didaftarkan
+  // sebagai penerima push (tanpa perlu buka menu NOTIFIKASI lagi).
+  var VAPID_PUBLIC = 'BJWqwkvkyzP5KlRHKnGd0IVHLQnhrc4r4u0EMDJFg4utsr47HAlID265e0iATN_utQmrPRT1ZlBPrnU0mu_N09k';
+  function b64Uint8(b64) {
+    var pad = '='.repeat((4 - (b64.length % 4)) % 4);
+    var raw = atob((b64 + pad).replace(/-/g, '+').replace(/_/g, '/'));
+    return Uint8Array.from(raw, function (c) { return c.charCodeAt(0); });
+  }
+  function daftarPush() {
+    if (!('serviceWorker' in navigator) || !('PushManager' in window)) return;
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    navigator.serviceWorker.ready.then(function (reg) {
+      return reg.pushManager.getSubscription().then(function (sub) {
+        if (sub) return null;
+        return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64Uint8(VAPID_PUBLIC) })
+          .then(function (s) {
+            var j = s.toJSON();
+            return fetch(SIARAN_API + '/rest/v1/push_subscriptions', {
+              method: 'POST',
+              headers: {
+                apikey: SIARAN_ANON,
+                Authorization: 'Bearer ' + SIARAN_ANON,
+                'Content-Type': 'application/json',
+                Prefer: 'resolution=merge-duplicates',
+              },
+              body: JSON.stringify({ endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth }),
+            });
+          });
+      });
+    }).catch(function () {});
+  }
+
+  window.addEventListener('load', function () {
+    cekNotif();
+    setInterval(cekNotif, 30000);
+    cekSiaran();
+    setInterval(cekSiaran, 300000);
+    daftarPush();
+  });
+
+  // Menu aksi titik tiga bersama:
+  //   menuAksi(tombolEl, [{ t: 'Edit', i: '✎', f: fn }, { t: 'Hapus', i: '×', d: true, f: fn }])
+  var popAksi = null;
+  window.menuAksi = function (el, aksi) {
+    if (!popAksi) {
+      popAksi = document.createElement('div');
+      popAksi.className = 'aksi-pop';
+      popAksi.hidden = true;
+      document.body.appendChild(popAksi);
+      var tutup = function () { popAksi.hidden = true; };
+      document.addEventListener('click', function (e) {
+        if (popAksi.hidden) return;
+        if (!popAksi.contains(e.target) && !e.target.closest('[data-menu]')) tutup();
+      });
+      window.addEventListener('scroll', tutup, true);
+      window.addEventListener('resize', tutup);
+    }
+    popAksi.innerHTML = '';
+    aksi.forEach(function (a) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      if (a.d) b.className = 'danger';
+      b.title = a.t || '';
+      b.setAttribute('aria-label', a.t || '');
+      b.innerHTML = a.i || '';
+      b.addEventListener('click', function () {
+        popAksi.hidden = true;
+        if (a.f) a.f();
+      });
+      popAksi.appendChild(b);
+    });
+    var r = el.getBoundingClientRect();
+    popAksi.hidden = false;
+    var w = popAksi.offsetWidth;
+    var h = popAksi.offsetHeight;
+    popAksi.style.top = Math.max(8, Math.min(window.innerHeight - h - 8, r.top + r.height / 2 - h / 2)) + 'px';
+    popAksi.style.left = Math.max(8, r.left - w - 6) + 'px';
+  };
+
+  // Pengingat di dalam aplikasi: dipakai kalau notifikasi HP diblokir,
+  // supaya pengingat tetap muncul tanpa harus ubah setelan browser.
+  function popupPengingat(teks, url, judul) {
+    var bg = document.createElement('div');
+    bg.className = 'fnModalBg';
+    bg.innerHTML =
+      '<div class="fnModalCard" role="dialog" aria-modal="true">' +
+        '<div class="fnHead"></div>' +
+        '<div class="fnBody">' +
+          '<div class="fnTeks"></div>' +
+          '<div class="fnAksi">' +
+            '<button type="button" class="fnBatal">Nanti</button>' +
+            '<button type="button" class="fnYa fnUtama">Buka</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    bg.querySelector('.fnHead').textContent = judul || 'Pengingat';
+    bg.querySelector('.fnTeks').textContent = teks;
+    function tutup() {
+      bg.remove();
+      document.removeEventListener('keydown', saatEsc);
+    }
+    function saatEsc(e) { if (e.key === 'Escape') tutup(); }
+    bg.querySelector('.fnBatal').addEventListener('click', tutup);
+    bg.querySelector('.fnUtama').addEventListener('click', function () { tutup(); location.href = url; });
+    bg.addEventListener('click', function (e) { if (e.target === bg) tutup(); });
+    document.addEventListener('keydown', saatEsc);
+    document.body.appendChild(bg);
+    bg.classList.add('open');
+    bg.querySelector('.fnUtama').focus();
+  }
+
+  // SIARAN: pesan dari admin yang diterima SEMUA HP yang membuka app.
+  // Tabelnya di Supabase; yang dibaca hanya baris terbaru.
+  var SIARAN_KEY = 'mylove_siaran_v1';
+  var SIARAN_API = 'https://xsacwgxxoptdrgbbzzib.supabase.co';
+  var SIARAN_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhzYWN3Z3h4b3B0ZHJnYmJ6emliIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU2NTQ1MjksImV4cCI6MjEwMTIzMDUyOX0.aLLM-4TECEm4GDIXy82zhF8Nk8_9ROXFjlUaSgoKCT0';
+  function cekSiaran() {
+    fetch(SIARAN_API + '/rest/v1/siaran?select=id,judul,isi&order=id.desc&limit=1', {
+      headers: { apikey: SIARAN_ANON, Authorization: 'Bearer ' + SIARAN_ANON },
+    }).then(function (r) {
+      if (!r.ok) throw new Error(r.status);
+      return r.json();
+    }).then(function (rows) {
+      var s = rows && rows[0];
+      if (!s) return;
+      var terakhir = Number(baca(SIARAN_KEY) || 0);
+      if (Number(s.id) <= terakhir) return;
+      tulis(SIARAN_KEY, String(s.id));
+      var teks = s.judul + (s.isi ? ' - ' + s.isi : '');
+      Promise.resolve(window.kirimNotif('Siaran', teks, homeUrl)).then(function (ok) {
+        if (!ok) popupPengingat(teks, homeUrl, 'Siaran');
+      });
+    }).catch(function () {});
+  }
+
+  // Nama kolom pencarian SERAGAM: semua placeholder jadi "CARI".
+  // Satu tempat untuk semua halaman; jangan tulis placeholder lain di modul.
+  function samakanPlaceholder() {
+    var inputs = document.querySelectorAll(
+      'input[type="search"],.search-box input,.search input,.search-row input,' +
+      '.search-wrapper input,.mt-cari input,th.search-th input'
+    );
+    for (var i = 0; i < inputs.length; i++) inputs[i].setAttribute('placeholder', 'CARI');
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', samakanPlaceholder);
+  else samakanPlaceholder();
+
+  // Fitur api (strike) khusus yang sudah login pakai ID PROFIL
+  // (sesi 'mylove_profil_v1' dari halaman PROFIL, pola sama seperti NOTIF).
+  function sudahLoginId() {
+    try {
+      var s = JSON.parse(localStorage.getItem('mylove_profil_v1') || 'null');
+      return !!(s && s.id && s.pin);
+    } catch (e) { return false; }
+  }
+
+  // Strike harian TERSINKRON KE SUPABASE, identitas = alamat IP.
+  // Nambah SEKALI sehari saat halaman pertama dibuka setelah lewat 00.00,
+  // popup langsung muncul. Hari yang sama -> nggak nambah & nggak popup.
+  // Klik ikon api cuma melihat, bukan nambah.
+  var today = new Date().toISOString().slice(0, 10);
+  var data;
+  try { data = JSON.parse(localStorage.getItem('strike_harian') || 'null'); } catch (e) { data = null; }
+  if (!data) data = { tanggal: '', jumlah: 0, exp: 0 };
+
+  function baca(nama) { try { return localStorage.getItem(nama); } catch (e) { return null; } }
+  function tulis(nama, nilai) { try { localStorage.setItem(nama, nilai); } catch (e) {} }
+
+  function simpanLokal(baru) {
+    data = baru;
+    tulis('strike_harian', JSON.stringify(baru));
+  }
+
+  var simpanInfo = { ip: null, url: null, key: null };
+
+  // Config & IP di-cache — nggak di-fetch ulang tiap buka halaman.
+  function ambilConfig() {
+    var cached;
+    try { cached = JSON.parse(baca('fn_supa_cfg') || 'null'); } catch (e) { cached = null; }
+    if (cached && cached.url && cached.key) {
+      simpanInfo.url = cached.url; simpanInfo.key = cached.key;
+      return Promise.resolve(cached);
+    }
+    return fetch(new URL('src/js/supabase-config.js', script.src))
+      .then(function (r) { return r.text(); })
+      .then(function (txt) {
+        var u = txt.match(/SUPABASE_URL\s*=\s*["']([^"']+)/);
+        var k = txt.match(/SUPABASE_KEY\s*=\s*["']([^"']+)/);
+        var cfg = { url: u && u[1], key: k && k[1] };
+        if (cfg.url && cfg.key) tulis('fn_supa_cfg', JSON.stringify(cfg));
+        simpanInfo.url = cfg.url; simpanInfo.key = cfg.key;
+        return cfg;
+      });
+  }
+
+  function ambilIp() {
+    var ip = baca('fn_ip');
+    if (ip) { simpanInfo.ip = ip; return Promise.resolve(ip); }
+    return fetch('https://api.ipify.org?format=json')
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        var ip2 = j && j.ip;
+        if (ip2) tulis('fn_ip', ip2);
+        simpanInfo.ip = ip2;
+        return ip2;
+      });
+  }
+
+  // Tulis ke Supabase + lokal (dipakai harian & saat pulihkan).
+  function simpanStrike(isi) {
+    simpanLokal(isi);
+    function tulisServer() {
+      var ip = simpanInfo.ip, url = simpanInfo.url, key = simpanInfo.key;
+      if (!ip || !url || !key) return Promise.resolve();
+      var headers = { apikey: key, Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' };
+      var payload = { ip: ip, jumlah: isi.jumlah, tanggal: isi.tanggal || today, pulih: isi.pulih || 0, updated_at: new Date().toISOString() };
+      return fetch(url + '/rest/v1/strike', {
+        method: 'POST',
+        headers: Object.assign({ Prefer: 'resolution=merge-duplicates' }, headers),
+        body: JSON.stringify(payload),
+      });
+    }
+    if (simpanInfo.ip && simpanInfo.url && simpanInfo.key) return tulisServer();
+    return Promise.all([ambilConfig(), ambilIp()]).then(tulisServer).catch(function () {});
+  }
+
+  // FAST PATH: hari yang sama sudah tercatat di localStorage -> NGGAK ada
+  // fetch IP / config / Supabase. Ini yang bikin aplikasi nggak lemot.
+  if (data.tanggal === today) {
+    // pakai data lokal, tanpa kerjaan jaringan.
+  } else {
+    var jalankanStrike = function () {
+      Promise.all([ambilConfig(), ambilIp()]).then(function (hasil) {
+        var supaUrl = hasil[0] && hasil[0].url;
+        var supaKey = hasil[0] && hasil[0].key;
+        var ip = hasil[1];
+        if (!ip || !supaUrl || !supaKey) throw new Error('ip/config');
+        var headers = { apikey: supaKey, Authorization: 'Bearer ' + supaKey, 'Content-Type': 'application/json' };
+        return fetch(supaUrl + '/rest/v1/strike?ip=eq.' + encodeURIComponent(ip) + '&select=*', { headers: headers })
+          .then(function (r) { return r.json(); })
+          .then(function (rows) {
+            var row = rows && rows[0];
+            var hariBaru = !row || row.tanggal !== today;
+            var jumlah, pulih = 0;
+            if (!hariBaru) {
+              jumlah = Number(row.jumlah);
+              pulih = Number(row.pulih) || 0;
+            } else {
+              var terakhir = row ? new Date(row.tanggal + 'T00:00:00') : null;
+              var selisih = terakhir ? Math.round((new Date(today + 'T00:00:00') - terakhir) / 86400000) : 999;
+              if (selisih === 1) {
+                jumlah = (Number(row.jumlah) || 0) + 1;
+              } else {
+                pulih = Number(row.jumlah) || 0;
+                jumlah = 1;
+              }
+            }
+            var expBaru = (Number(data.exp) || 0) + (hariBaru ? 10 : 0);
+            return simpanStrike({ jumlah: jumlah, tanggal: today, pulih: pulih, exp: expBaru }).then(function () {
+              if (hariBaru) setTimeout(bukaStrike, 400);
+            });
+          });
+      }).catch(function () {
+        // Fallback lokal kalau IP/Supabase gagal.
+        if (data.tanggal !== today) {
+          var terakhir = data.tanggal ? new Date(data.tanggal + 'T00:00:00') : null;
+          var selisih = terakhir ? Math.round((new Date(today + 'T00:00:00') - terakhir) / 86400000) : 999;
+          var lama = Number(data.jumlah) || 0;
+          simpanLokal({
+            tanggal: today,
+            jumlah: selisih === 1 ? lama + 1 : 1,
+            pulih: selisih === 1 ? 0 : lama,
+            exp: (Number(data.exp) || 0) + 10,
+          });
+          setTimeout(bukaStrike, 400);
         }
-      }
-      return data;
-    } catch(e) {
-      var fallback = { count: 1, lastDate: getTodayKey(), exp: 10 };
-      localStorage.setItem('mylove_strike', JSON.stringify(fallback));
-      return fallback;
+      });
+    };
+    // Jalan setelah halaman selesai render, bukan di awal (biar nggak nahan UI).
+    // Khusus yang sudah login pakai ID PROFIL (lihat sudahLoginId).
+    if (sudahLoginId()) {
+      if ('requestIdleCallback' in window) requestIdleCallback(jalankanStrike, { timeout: 1200 });
+      else setTimeout(jalankanStrike, 350);
     }
   }
 
-  function renderStrikeModal() {
-    var data = cekAndUpdateStrike();
-    document.getElementById('fnAngka').textContent = data.count || 1;
-    document.getElementById('fnTgl').textContent = 'Aktif hari ini: ' + formatTglindo(new Date());
-    var exp = data.exp || 0;
-    var rem = exp % 100;
-    document.getElementById('fnExpFill').style.width = rem + '%';
-    document.getElementById('fnExpTxt').textContent = infoExp(exp);
-  }
-
-  // Event handler navigasi
   nav.addEventListener('click', function (e) {
-    var btn = e.target.closest('button[data-fn]');
-    if (!btn) return;
-    var action = btn.getAttribute('data-fn');
-    if (action === 'back') {
-      if (window.history.length > 1) {
-        window.history.back();
-      } else {
-        window.location.href = '/index.html';
+    var b = e.target.closest('button[data-fn]');
+    if (!b) return;
+    var a = b.dataset.fn;
+    if (a === 'back') { if (history.length > 1) history.back(); else location.href = homeUrl; }
+    else if (a === 'next') { history.forward(); }
+    else if (a === 'home') { location.href = homeUrl; }
+    else if (a === 'strike') { bukaStrike(); }
+    else if (a === 'profil') { location.href = new URL('profil/profil.html', script.src).href; }
+    else if (a === 'telegram') {
+      // Di menu GRID tombol ini membuka halaman khusus GRID -> Telegram.
+      var diGrid = /\/grid\//.test(location.pathname);
+      if (diGrid) {
+        // Biarkan halaman GRID menyiapkan hasil terbaru dulu; kalau ia
+        // membatalkan event, pindah halaman diurus grid.html sendiri.
+        var ev = new CustomEvent('fn-telegram', { cancelable: true });
+        document.dispatchEvent(ev);
+        if (ev.defaultPrevented) return;
       }
-    } else if (action === 'next') {
-      window.history.forward();
-    } else if (action === 'home') {
-      window.location.href = '/index.html';
-    } else if (action === 'strike') {
-      renderStrikeModal();
-      strikeBg.classList.add('show');
-    } else if (action === 'profil') {
-      window.location.href = '/profil/profil.html';
-    } else if (action === 'telegram') {
-      window.open('https://t.me/rifaa_id', '_blank');
+      location.href = new URL(diGrid ? 'grid/telegram.html' : 'telegram/telegram.html', script.src).href;
     }
   });
-
-  document.getElementById('fnOk').addEventListener('click', function() {
-    strikeBg.classList.remove('show');
-  });
-
-  strikeBg.addEventListener('click', function(e) {
-    if (e.target === strikeBg) {
-      strikeBg.classList.remove('show');
-    }
-  });
-
-  // Tambahkan padding bawah ke body supaya konten tidak tertutup floating nav
-  if (!document.getElementById('fnStyleSpacer')) {
-    var sp = document.createElement('style');
-    sp.id = 'fnStyleSpacer';
-    sp.innerHTML = 'body{padding-bottom:80px !important}';
-    document.head.appendChild(sp);
-  }
 })();
