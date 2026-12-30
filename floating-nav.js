@@ -122,12 +122,13 @@
     '.icon-box:has(img.loaded){animation:none !important}',
     // Latar solid (tanpa backdrop-filter blur) - blur di elemen fixed bikin
     // scroll berat di HP.
-    // Fallback bottom:18px untuk browser yang tidak mendukung env().
-    '#floatingNav{position:fixed;left:50%;bottom:18px;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;',
-    'display:flex;align-items:center;gap:4px;padding:5px;background:#ffffff;',
-    'border:1.5px solid rgba(26,25,23,.3);border-radius:16px;box-shadow:0 6px 20px rgba(26,25,23,.16)}',
-    '#floatingNav .fn-divider{width:1px;height:24px;background:rgba(26,25,23,.2);margin:0 4px;align-self:center}',
-    '#floatingNav button{width:32px;height:32px;padding:0;border:1px solid transparent;border-radius:8px;background:transparent;',
+    // Navbar menempel di bawah penuh (bukan melayang) supaya tidak menutupi konten.
+    '#floatingNav{position:fixed;left:0;right:0;bottom:0;z-index:9999;',
+    'display:flex;align-items:center;justify-content:space-around;gap:4px;padding:6px 8px;',
+    'padding-bottom:calc(6px + env(safe-area-inset-bottom,0px));background:#ffffff;',
+    'border-top:1.5px solid rgba(26,25,23,.3);box-shadow:0 -4px 16px rgba(26,25,23,.10)}',
+    'body{padding-bottom:64px !important;padding-bottom:calc(58px + env(safe-area-inset-bottom,0px)) !important}',
+    '#floatingNav button{width:38px;height:38px;padding:0;border:1px solid transparent;border-radius:8px;background:transparent;',
     'color:#1E293B;font-family:Inter, "Segoe UI", system-ui, -apple-system, sans-serif;font-size:16px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer}',
     '#floatingNav button:active{background:rgba(26,25,23,.08)}',
     // Ikon panah pakai SVG (bukan teks ‹ ›) supaya bentuknya identik di semua halaman,
@@ -208,17 +209,14 @@
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 8 12l7 7"/></svg></button>' +
     '<button type="button" class="fn-next" data-fn="next" title="Berikutnya" aria-label="Berikutnya">' +
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>' +
-    '<div class="fn-divider"></div>' +
     '<button type="button" class="fn-home" data-fn="home" title="Home" aria-label="Home">' +
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7"/><path d="M5.5 9.5V20h13V9.5"/></svg></button>' +
-    '<div class="fn-divider"></div>' +
     '<button type="button" class="fn-strike" data-fn="strike" title="Strike harian" aria-label="Strike harian">' +
     '<svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c4.4 0 7-3 7-7 0-3-1.8-5.2-3.5-7-.3 2-1.3 3-2.3 3.4C13.8 8.7 12.7 6 11 3.5 10.7 7 9 8.5 7.7 10.2 6.2 12 5 13.8 5 16c0 3.8 2.6 6 7 6z" fill="#38bdf8" stroke="#0284c7" stroke-width="1.4"/><path d="M12 22c2.2 0 3.5-1.5 3.5-3.5 0-1.6-1.1-2.8-2.3-3.8-.2 1.2-1 1.8-1.8 2.1-.4-1.2-1.2-2.4-2.2-3.4-.2 1.8-1 2.8-1.7 3.7-.6.8-1 1.7-1 2.7 0 2.1 1.3 3.2 4.5 3.2z" fill="#bae6fd" stroke="#0ea5e9" stroke-width="1"/></svg>' +
     '</button>' +
     '<button type="button" class="fn-profil" data-fn="profil" title="Profil" aria-label="Profil">' +
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>' +
     '</button>' +
-    '<div class="fn-divider"></div>' +
     '<button type="button" class="fn-telegram" data-fn="telegram" title="Telegram" aria-label="Telegram">' +
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg>' +
     '</button>';
