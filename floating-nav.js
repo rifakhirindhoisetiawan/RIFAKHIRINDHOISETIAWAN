@@ -59,6 +59,51 @@
     });
   }
 
+  // Auto-cek versi terbaru (juga untuk webview/ekstensi yang tidak pakai
+  // service worker): bandingkan VERSI_APP halaman ini dengan index.html
+  // terbaru; kalau beda, muat ulang sekali dengan URL anti-cache.
+  (function () {
+    var cocok = (document.documentElement.innerHTML || '').match(/VERSI_APP\s*=\s*["']([^"']+)["']/);
+    if (!cocok) return;
+    var versiLokal = cocok[1];
+    var sedangCek = false;
+    function cek() {
+      if (sedangCek) return;
+      sedangCek = true;
+      fetch(homeUrl + '?cb=' + Date.now(), { cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.text() : ''; })
+        .then(function (txt) {
+          sedangCek = false;
+          var m = txt.match(/VERSI_APP\s*=\s*["']([^"']+)["']/);
+          if (!m || m[1] === versiLokal) return;
+          var kunci = 'fn_versi_auto_' + m[1];
+          var sudah = null;
+          try { sudah = sessionStorage.getItem(kunci); } catch (e) {}
+          if (!sudah) {
+            try { sessionStorage.setItem(kunci, '1'); } catch (e) {}
+            location.replace(location.pathname + '?u=' + encodeURIComponent(m[1]) + (location.hash || ''));
+            return;
+          }
+          // Masih versi lama setelah reload (cache keras) -> tampilkan banner.
+          if (!document.getElementById('fnVersiBar')) {
+            var bar = document.createElement('div');
+            bar.id = 'fnVersiBar';
+            bar.innerHTML = '<span class="t">Versi ' + m[1] + ' tersedia</span><button type="button">Muat ulang</button>';
+            bar.querySelector('button').addEventListener('click', function () {
+              location.replace(location.pathname + '?u=' + encodeURIComponent(m[1]) + '&t=' + Date.now() + (location.hash || ''));
+            });
+            document.body.appendChild(bar);
+          }
+        })
+        .catch(function () { sedangCek = false; });
+    }
+    window.addEventListener('load', function () { setTimeout(cek, 1500); });
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible') cek();
+    });
+    setInterval(cek, 60000);
+  })();
+
   var css = document.createElement('style');
   css.textContent = [
     // Kotak biru/abu saat tap di HP = highlight bawaan browser: matikan.
