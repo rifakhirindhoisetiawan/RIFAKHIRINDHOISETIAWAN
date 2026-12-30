@@ -1,0 +1,10 @@
+{
+  "livePreview.openPreviewTarget": "Embedded",
+  "liveServer.settings.NoBrowser": true,
+  "editor.wordWrap": "on",
+  "css.validate": true,
+  "mobile-preview.device": "iPhone 17",
+  "htmlPreviewPro.defaultDevice": "Samsung Galaxy S23",
+  "htmlPreviewPro.autoReload": true,
+  "htmlPreviewPro.showConsole": false
+}

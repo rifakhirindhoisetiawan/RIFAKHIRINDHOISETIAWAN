@@ -134,7 +134,7 @@
 
       .container {
         width: 100%;
-        max-width: 800px;
+        max-width: 390px;
         min-height: 100vh;
         min-height: 100dvh;
         background: var(--mori-bg);
@@ -618,6 +618,24 @@
         color: var(--mori-bg);
         border-color: var(--mori-text);
       }
+      @media (min-width: 440px) {
+        body {
+          background: #e5e7eb !important;
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          min-height: 100dvh;
+        }
+        .container {
+          width: 390px;
+          max-width: 390px;
+          height: min(92dvh, 844px);
+          min-height: 0;
+          border-radius: 28px;
+          box-shadow: 0 20px 50px rgba(0, 0, 0, 0.18);
+          border: 6px solid #111827;
+        }
+      }
     </style>
   </head>
   <body>
@@ -659,7 +677,7 @@
       // (aturan di AGENTS.md) supaya gampang cek versi di HP.
       // Format versi seperti APK (semver), bukan "v1/v2".
 // Versi Aplikasi Portofolio & Portal Modul (Semantic Versioning)
-      const VERSI_APP = "1.0.243";
+      const VERSI_APP = "1.0.244";
       const versiEl = document.getElementById("appVersi");
       if (versiEl) versiEl.textContent = "MyLove " + VERSI_APP;
 

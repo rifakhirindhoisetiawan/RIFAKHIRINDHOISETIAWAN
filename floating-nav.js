@@ -72,6 +72,8 @@
     '#floatingNav{position:fixed;left:50%;bottom:18px;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;',
     'display:flex;align-items:center;gap:4px;padding:5px;background:#ffffff;',
     'border:1.5px solid rgba(26,25,23,.3);border-radius:16px;box-shadow:0 6px 20px rgba(26,25,23,.16)}',
+    '#floatingNav .fn-divider{width:1px;height:16px;background:rgba(26,25,23,.2);margin:0 2px}',
+    '#floatingNav .fn-divider{width:1px;height:16px;background:rgba(26,25,23,.2);margin:0 2px}',
     '#floatingNav button{width:32px;height:32px;padding:0;border:1px solid transparent;border-radius:8px;background:transparent;',
     'color:#1E293B;font-family:Inter, "Segoe UI", system-ui, -apple-system, sans-serif;font-size:16px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer}',
     '#floatingNav button:active{background:rgba(26,25,23,.08)}',
