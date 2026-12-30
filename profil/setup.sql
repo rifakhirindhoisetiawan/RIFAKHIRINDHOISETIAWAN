@@ -172,3 +172,59 @@ begin
   if not cek_admin(p_id, p_pin) then raise exception 'Bukan admin'; end if;
   insert into siaran (judul, isi) values (p_judul, p_isi);
 end $$;
+
+-- ===== EXP PER AKUN (sinkron semua device) =====
+alter table public.profil add column if not exists exp integer not null default 0;
+alter table public.profil add column if not exists exp_tanggal date;
+
+create or replace function public.profil_exp_ambil(p_id text, p_pin text)
+returns integer language sql security definer set search_path = public as $$
+  select coalesce((select exp from profil
+    where upper(id) = upper(p_id) and pin = p_pin and coalesce(aktif, true)), 0)
+$$;
+
+-- +10 EXP sekali per tanggal (p_tanggal = tanggal lokal 'YYYY-MM-DD' dari klien).
+create or replace function public.profil_exp_harian(p_id text, p_pin text, p_tanggal date)
+returns integer language plpgsql security definer set search_path = public as $$
+declare
+  v_exp integer;
+begin
+  select exp into v_exp from profil
+   where upper(id) = upper(p_id) and pin = p_pin and coalesce(aktif, true)
+   for update;
+  if not found then return null; end if;
+  update profil
+     set exp = coalesce(exp, 0) + 10,
+         exp_tanggal = p_tanggal,
+         updated_at = now()
+   where upper(id) = upper(p_id) and pin = p_pin and coalesce(aktif, true)
+     and (exp_tanggal is null or exp_tanggal < p_tanggal);
+  select exp into v_exp from profil
+   where upper(id) = upper(p_id) and pin = p_pin and coalesce(aktif, true);
+  return coalesce(v_exp, 0);
+end $$;
+
+-- Merge EXP (ambil yang terbesar) untuk sinkron dari lokal/offline.
+create or replace function public.profil_exp_simpan(p_id text, p_pin text, p_exp integer)
+returns integer language plpgsql security definer set search_path = public as $$
+declare
+  v_exp integer;
+begin
+  update profil
+     set exp = greatest(coalesce(exp, 0), greatest(0, coalesce(p_exp, 0))),
+         updated_at = now()
+   where upper(id) = upper(p_id) and pin = p_pin and coalesce(aktif, true);
+  select exp into v_exp from profil
+   where upper(id) = upper(p_id) and pin = p_pin and coalesce(aktif, true);
+  return coalesce(v_exp, 0);
+end $$;
+
+-- Lihat EXP akun lain (khusus admin, untuk halaman profil/detail.html).
+create or replace function public.profil_exp_lihat(p_id text, p_pin text, p_target text)
+returns integer language sql security definer set search_path = public as $$
+  select coalesce((select exp from profil
+    where upper(id) = upper(p_target)
+      and exists (select 1 from profil a
+        where upper(a.id) = upper(p_id) and a.pin = p_pin
+          and a.peran = 'admin' and coalesce(a.aktif, true))), 0)
+$$;

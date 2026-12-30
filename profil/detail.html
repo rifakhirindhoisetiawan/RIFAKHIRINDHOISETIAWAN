@@ -147,8 +147,14 @@
           return { exp: e, level: Math.floor(e / 100) + 1, persen: e % 100 };
         }
         try {
-          const strikeData = JSON.parse(localStorage.getItem('strike_harian') || 'null');
-          const expVal = strikeData ? Number(strikeData.exp) || 0 : 0;
+          let expVal = 0;
+          try {
+            const hasilExp = await rpc('profil_exp_lihat', { p_id: adminAkun.id, p_pin: adminAkun.pin, p_target: targetId });
+            expVal = Math.max(0, Number(hasilExp) || 0);
+          } catch (err) {
+            const strikeData = JSON.parse(localStorage.getItem('strike_harian') || 'null');
+            expVal = strikeData ? Number(strikeData.exp) || 0 : 0;
+          }
           const inf = infoExp(expVal);
           document.getElementById('statLevel').textContent = 'LV ' + inf.level;
           document.getElementById('statExp').textContent = expVal + ' EXP';
@@ -207,6 +213,6 @@
 
       init();
     </script>
-    <script src="../floating-nav.js?v=63" defer></script>
+    <script src="../floating-nav.js?v=64" defer></script>
   </body>
 </html>

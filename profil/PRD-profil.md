@@ -16,6 +16,8 @@ Tabel `public.profil` — jalankan `profil/setup.sql`:
 | `pin` text | PIN rahasia akun |
 | `catatan` text | catatan opsional |
 | `aktif` boolean | kalau `false`, ID tidak bisa dipakai |
+| `exp` integer | total EXP akun (default 0), tampil `LV x · y EXP` di header index |
+| `exp_tanggal` date | tanggal terakhir EXP harian (+10) diberikan |
 | `dibuat`, `updated_at` | audit |
 
 **Privasi:** RLS aktif dan **tidak ada policy** → anon tidak bisa membaca,
@@ -27,6 +29,11 @@ menulis, atau mendaftar ID lewat API. Semua akses lewat fungsi
 - `profil_daftar(p_id, p_pin)` → daftar akun (admin saja).
 - `profil_buat(p_id, p_pin, p_nama, p_catatan)` → ID + PIN baru (admin saja).
 - `profil_hapus(p_id, p_pin, p_target)` → hapus akun (admin saja).
+- `profil_exp_ambil(p_id, p_pin)` → EXP akun yang login.
+- `profil_exp_harian(p_id, p_pin, p_tanggal)` → +10 EXP sekali per tanggal
+  (server yang menentukan, biar konsisten antar-device).
+- `profil_exp_simpan(p_id, p_pin, p_exp)` → merge EXP (ambil terbesar).
+- `profil_exp_lihat(p_id, p_pin, p_target)` → EXP akun lain (admin saja).
 
 ID admin pertama diisi lewat `setup.sql` (ID/PIN-nya tidak disimpan di repo).
 

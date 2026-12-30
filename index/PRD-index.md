@@ -131,12 +131,17 @@ tetap di folder landing tersebut.
     balik ke angka sebelumnya (upsert `jumlah = pulih`, `pulih = 0`).
   - Klik ikon api cuma melihat popup (bukan nambah).
   - **EXP +10** hanya saat jumlah strike bertambah — sekali sehari saat
-    ganti hari (bukan tiap klik). EXP disimpan di `strike_harian.exp`
-    (lokal), naik level tiap 100 EXP.
+    ganti hari (bukan tiap klik), naik level tiap 100 EXP. EXP disimpan
+    per akun di tabel `profil.exp` lewat RPC `profil_exp_ambil` /
+    `profil_exp_harian` / `profil_exp_simpan` (lihat `profil/setup.sql`),
+    dicache di `strike_harian.exp` (tidak pernah turun, merge max); tidak
+    ada EXP di tabel `strike`.
   - `localStorage` (`strike_harian`) cuma fallback kalau IP/Supabase gagal.
-  - **Performa:** kalau `strike_harian.tanggal === hari ini`, **nol request**
-    (langsung pakai lokal). Config Supabase & IP di-cache di `fn_supa_cfg` /
-    `fn_ip`. Kerjaan jaringan cuma saat hari berganti, dan dijalankan lewat
+  - **Performa:** kalau `strike_harian.tanggal === hari ini`, tidak fetch
+    IP/config/strike (langsung pakai lokal); cuma sinkron EXP via
+    `profil_exp_ambil` (di-throttle 30 detik, `requestIdleCallback`).
+    Config Supabase & IP di-cache di `fn_supa_cfg` / `fn_ip`. Kerjaan
+    jaringan strike cuma saat hari berganti, dijalankan lewat
     `requestIdleCallback` supaya nggak nahan render halaman.
 - **Elemen angka badge dihapus total** (bukan cuma
   `display:none`) — saat tombol api diklik muncul **pop-up kartu STRIKE**

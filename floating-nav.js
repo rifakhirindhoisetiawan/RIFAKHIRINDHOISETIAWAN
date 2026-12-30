@@ -534,11 +534,12 @@
 
   // Fitur api (strike) khusus yang sudah login pakai ID PROFIL
   // (sesi 'mylove_profil_v1' dari halaman PROFIL, pola sama seperti NOTIF).
+  function ambilSesiProfil() {
+    try { return JSON.parse(localStorage.getItem('mylove_profil_v1') || 'null'); } catch (e) { return null; }
+  }
   function sudahLoginId() {
-    try {
-      var s = JSON.parse(localStorage.getItem('mylove_profil_v1') || 'null');
-      return !!(s && s.id && s.pin);
-    } catch (e) { return false; }
+    var s = ambilSesiProfil();
+    return !!(s && s.id && s.pin);
   }
 
   // Strike harian TERSINKRON KE SUPABASE, identitas = alamat IP.
@@ -559,9 +560,24 @@
   function baca(nama) { try { return localStorage.getItem(nama); } catch (e) { return null; } }
   function tulis(nama, nilai) { try { localStorage.setItem(nama, nilai); } catch (e) {} }
 
+  // Baca ulang dari localStorage (bisa beda dengan snapshot `data` kalau
+  // halaman lain/masih lama menulis di tab lain).
+  function bacaStrikeLokal() {
+    try {
+      var d = JSON.parse(localStorage.getItem('strike_harian') || 'null');
+      if (d && typeof d === 'object') {
+        return { tanggal: d.tanggal || '', jumlah: Number(d.jumlah) || 0, pulih: Number(d.pulih) || 0, exp: Math.max(0, Number(d.exp) || 0) };
+      }
+    } catch (e) {}
+    return { tanggal: '', jumlah: 0, exp: 0 };
+  }
+
+  // EXP tidak boleh turun: selalu ambil yang terbesar antara nilai lama & baru.
   function simpanLokal(baru) {
-    data = baru;
-    tulis('strike_harian', JSON.stringify(baru));
+    var lama = bacaStrikeLokal();
+    var exp = Math.max(Number(lama.exp) || 0, Number(baru && baru.exp) || 0);
+    data = Object.assign({}, baru, { exp: exp });
+    tulis('strike_harian', JSON.stringify(data));
   }
 
   var simpanInfo = { ip: null, url: null, key: null };
@@ -617,10 +633,70 @@
     return Promise.all([ambilConfig(), ambilIp()]).then(tulisServer).catch(function () {});
   }
 
+  // RPC tabel profil (fungsi SECURITY DEFINER di profil/setup.sql).
+  function rpcProfil(nama, args) {
+    return ambilConfig().then(function (cfg) {
+      if (!cfg || !cfg.url || !cfg.key) throw new Error('cfg');
+      return fetch(cfg.url + '/rest/v1/rpc/' + nama, {
+        method: 'POST',
+        headers: { apikey: cfg.key, Authorization: 'Bearer ' + cfg.key, 'Content-Type': 'application/json' },
+        body: JSON.stringify(args),
+      }).then(function (r) {
+        if (!r.ok) throw new Error('rpc ' + nama);
+        return r.json();
+      });
+    });
+  }
+
+  // Sinkron EXP dari akun di server (biar HP & ekstensi/PC sama).
+  // Di-throttle 30 detik biar nggak fetch tiap pindah halaman.
+  function sinkronExpProfil(paksa) {
+    var sesi = ambilSesiProfil();
+    if (!sesi || !sesi.id || !sesi.pin) return Promise.resolve();
+    if (!paksa) {
+      var terakhir = Number(baca('fn_exp_sync_at') || 0);
+      if (Date.now() - terakhir < 30000) return Promise.resolve();
+    }
+    return rpcProfil('profil_exp_ambil', { p_id: sesi.id, p_pin: sesi.pin })
+      .then(function (expServer) {
+        tulis('fn_exp_sync_at', String(Date.now()));
+        var s = Number(expServer) || 0;
+        var lokal = bacaStrikeLokal();
+        if (s > lokal.exp) {
+          simpanLokal(Object.assign({}, lokal, { exp: s }));
+          try { window.dispatchEvent(new Event('storage')); } catch (e) {}
+        } else if (lokal.exp > s) {
+          rpcProfil('profil_exp_simpan', { p_id: sesi.id, p_pin: sesi.pin, p_exp: lokal.exp }).catch(function () {});
+        }
+      }).catch(function () {});
+  }
+
+  // +10 EXP harian: server yang menentukan (sekali per tanggal per akun),
+  // fallback ke nilai lokal kalau offline / SQL belum dijalankan.
+  function sinkronExpHarian(hariBaru, expLokalBaru) {
+    var sesi = ambilSesiProfil();
+    if (!sesi || !sesi.id || !sesi.pin) return Promise.resolve(expLokalBaru);
+    var janji = hariBaru
+      ? rpcProfil('profil_exp_harian', { p_id: sesi.id, p_pin: sesi.pin, p_tanggal: today })
+      : rpcProfil('profil_exp_ambil', { p_id: sesi.id, p_pin: sesi.pin });
+    return janji.then(function (expServer) {
+      var s = Number(expServer) || 0;
+      var hasil = Math.max(Number(expLokalBaru) || 0, s);
+      if (hasil > s) {
+        rpcProfil('profil_exp_simpan', { p_id: sesi.id, p_pin: sesi.pin, p_exp: hasil }).catch(function () {});
+      }
+      return hasil;
+    }).catch(function () { return expLokalBaru; });
+  }
+
   // FAST PATH: hari yang sama sudah tercatat di localStorage -> NGGAK ada
   // fetch IP / config / Supabase. Ini yang bikin aplikasi nggak lemot.
   if (data.tanggal === today) {
-    // pakai data lokal, tanpa kerjaan jaringan.
+    // pakai data lokal; cuma sinkron EXP akun dari server (di-throttle).
+    if (sudahLoginId()) {
+      if ('requestIdleCallback' in window) requestIdleCallback(function () { sinkronExpProfil(); }, { timeout: 1500 });
+      else setTimeout(function () { sinkronExpProfil(); }, 400);
+    }
   } else {
     var jalankanStrike = function () {
       Promise.all([ambilConfig(), ambilIp()]).then(function (hasil) {
@@ -648,22 +724,25 @@
                 jumlah = 1;
               }
             }
-            var expBaru = (Number(data.exp) || 0) + (hariBaru ? 10 : 0);
-            return simpanStrike({ jumlah: jumlah, tanggal: today, pulih: pulih, exp: expBaru }).then(function () {
-              if (hariBaru) setTimeout(bukaStrike, 400);
+            var expLokalBaru = bacaStrikeLokal().exp + (hariBaru ? 10 : 0);
+            return sinkronExpHarian(hariBaru, expLokalBaru).then(function (expFinal) {
+              return simpanStrike({ jumlah: jumlah, tanggal: today, pulih: pulih, exp: expFinal }).then(function () {
+                if (hariBaru) setTimeout(bukaStrike, 400);
+              });
             });
           });
       }).catch(function () {
         // Fallback lokal kalau IP/Supabase gagal.
-        if (data.tanggal !== today) {
-          var terakhir = data.tanggal ? new Date(data.tanggal + 'T00:00:00') : null;
+        var lok = bacaStrikeLokal();
+        if (lok.tanggal !== today) {
+          var terakhir = lok.tanggal ? new Date(lok.tanggal + 'T00:00:00') : null;
           var selisih = terakhir ? Math.round((new Date(today + 'T00:00:00') - terakhir) / 86400000) : 999;
-          var lama = Number(data.jumlah) || 0;
+          var lama = Number(lok.jumlah) || 0;
           simpanLokal({
             tanggal: today,
             jumlah: selisih === 1 ? lama + 1 : 1,
             pulih: selisih === 1 ? 0 : lama,
-            exp: (Number(data.exp) || 0) + 10,
+            exp: lok.exp + 10,
           });
           setTimeout(bukaStrike, 400);
         }
