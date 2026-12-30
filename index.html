@@ -684,7 +684,7 @@
       // (aturan di AGENTS.md) supaya gampang cek versi di HP.
       // Format versi seperti APK (semver), bukan "v1/v2".
 // Versi Aplikasi Portofolio & Portal Modul (Semantic Versioning)
-      const VERSI_APP = "1.0.256";
+      const VERSI_APP = "1.0.257";
       const versiEl = document.getElementById("appVersi");
       if (versiEl) versiEl.textContent = "MyLove " + VERSI_APP;
 
@@ -927,6 +927,13 @@
       function bacaNamaProfil() {
         try { return JSON.parse(localStorage.getItem(PROFIL_NAMA_KEY) || 'null'); } catch { return null; }
       }
+      function bacaExpProfil() {
+        try {
+          const d = JSON.parse(localStorage.getItem('strike_harian') || 'null');
+          return Math.max(0, Number(d && d.exp) || 0);
+        } catch { return 0; }
+      }
+      let profilAkunHtmlTerakhir = '';
       function renderProfilAkun() {
         if (!profilAkunTeks) return;
         const sesi = bacaSesiProfil();
@@ -936,12 +943,22 @@
           const cache = bacaNamaProfil();
           if (cache && cache.id === sesi.id && cache.nama) nama = cache.nama;
         }
-        const kiri = 'PROFIL';
-        const kanan = login ? (nama || sesi.id) : 'Belum Login';
         const escHtml = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-        profilAkunTeks.innerHTML =
-          '<span style="font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;font-size:clamp(9px,2.5vw,11px);font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--mori-text);white-space:nowrap;flex-shrink:0">' + kiri + '</span>' +
-          '<span style="font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;font-size:clamp(11px,3vw,13px);font-weight:700;letter-spacing:0.5px;text-transform:uppercase;color:' + (login ? 'var(--mori-accent)' : 'var(--mori-text-2)') + ';white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0;text-align:right">' + escHtml(kanan) + '</span>';
+        const exp = bacaExpProfil();
+        // Sama seperti popup strike: naik level tiap 100 EXP.
+        const level = Math.floor(exp / 100) + 1;
+        const kanan = login ? (nama || sesi.id) : 'Belum Login';
+        const meta = login ? ('LV ' + level + ' · ' + exp + ' EXP') : '';
+        const font = 'font-family:Inter, Segoe UI, system-ui, -apple-system, sans-serif;';
+        const html =
+          '<span style="' + font + 'font-size:clamp(9px,2.5vw,11px);font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--mori-text);white-space:nowrap;flex-shrink:0">PROFIL</span>' +
+          '<span style="display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:1px;flex:1;min-width:0;overflow:hidden">' +
+            '<span style="' + font + 'font-size:clamp(11px,3vw,13px);font-weight:700;letter-spacing:0.5px;text-transform:uppercase;line-height:1.1;color:' + (login ? 'var(--mori-accent)' : 'var(--mori-text-2)') + ';white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%">' + escHtml(kanan) + '</span>' +
+            (meta ? '<span style="' + font + 'font-size:clamp(8px,2.2vw,9px);font-weight:700;letter-spacing:0.6px;text-transform:uppercase;line-height:1.1;color:var(--mori-text-2);white-space:nowrap">' + meta + '</span>' : '') +
+          '</span>';
+        if (html === profilAkunHtmlTerakhir) return;
+        profilAkunHtmlTerakhir = html;
+        profilAkunTeks.innerHTML = html;
       }
       async function muatNamaProfil() {
         const sesi = bacaSesiProfil();
@@ -959,6 +976,9 @@
       window.addEventListener('pageshow', renderProfilAkun);
       window.addEventListener('storage', renderProfilAkun);
       document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') renderProfilAkun(); });
+      // Cek berkala supaya LV/EXP langsung ikut berubah tanpa reload
+      // (renderProfilAkun hanya menulis DOM kalau isinya berubah).
+      setInterval(renderProfilAkun, 2000);
       if (profilAkunEl) {
         profilAkunEl.addEventListener('click', () => { location.href = 'profil/profil.html'; });
         profilAkunEl.addEventListener('keydown', (e) => {
